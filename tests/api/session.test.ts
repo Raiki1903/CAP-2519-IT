@@ -1,6 +1,6 @@
 /**
  * Session and roles: the login cookie, logout, requireAuth (401), requireRole (403), CORS, and the startup check.
- * Covers every route of the approved 13b role table (docs/phase-1c-restructure/02-restructure-log.md, "Route role table"),
+ * Covers every route of the approved 13b role table ("Route role table"),
  * POST /api/auth/login and POST /api/auth/logout, and the SESSION_SECRET check in server/config/env.ts.
  * Workflow: every signed-in screen; the table is the specification, so this file restates it on purpose.
  * Fixtures: the seeded accounts (USERS) and LAB, whose Head the cache test changes. Requests use ids and tags that do not exist and empty bodies, so an

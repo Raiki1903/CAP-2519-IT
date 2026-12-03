@@ -15,7 +15,7 @@ import { Button } from "@web/components/ui/button";
 import { cn } from "@web/components/ui/utils";
 
 /**
- * Clearance print page rendering Doc Joel's Appendix 4 Return and Clearance Form.
+ * Clearance print page rendering AdRIC's Return and Clearance Form (Appendix 4 of the manuscript).
  * Fetches clearance record using POST /api/users/:userId/clearance-record.
  */
 export function ClearancePrintPage() {

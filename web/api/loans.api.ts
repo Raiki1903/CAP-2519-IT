@@ -22,7 +22,7 @@ export function requestLoan(assetTag: string, body: LoanRequestBody): Promise<Ap
 
 /**
  * Lists every loan in the old row shape that today's screens read.
- * TODO(M-02): this still sends every loan to every caller. It goes when Joel's loan screens move to the lists below.
+ * TODO(M-02): this still sends every loan to every caller. It goes when the frontend developer's loan screens move to the lists below.
  *
  * @returns `success` and `loans`
  */

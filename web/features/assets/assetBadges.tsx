@@ -10,7 +10,7 @@ import { ASSET_STATUS_LABELS, type AssetStatus } from "@shared/enums/assetStatus
 
 /** Badge classes per asset status, keyed by the stored value ("AVAILABLE", "ON_LOAN", ...). */
 // LabHeadDashboard, CustodianPortal, and ReturnForm still keep their own copies of
-// these maps; merging them is logged in 02-restructure-log.md, notes.
+// these maps; merging them is future work.
 export const statusBadgeClass: Record<string, string> = {
   AVAILABLE: "bg-emerald-50 text-emerald-700 border-emerald-200",
   ON_LOAN: "bg-blue-50   text-blue-700   border-blue-200",

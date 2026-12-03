@@ -40,7 +40,7 @@ export const PERSONAL_ACCOUNT_MESSAGE = "Use your personal account to borrow.";
  * The word the current loan screens compare against for each loan status ("Pending", "Approved"). An open loan is
  * still "approved" to them. Every other text about a loan uses LOAN_STATUS_LABELS.
  */
-// TODO(H-07): today's loan screens still compare these words in the old GET /api/loans list. The map goes when the last screen moves to the new lists (Joel's loan screens).
+// TODO(H-07): today's loan screens still compare these words in the old GET /api/loans list. The map goes when the last screen moves to the new lists (the frontend developer's loan screens).
 const SCREEN_LOAN_WORDS: Record<asset_loans_status, string> = {
     PENDING_APPROVAL: "Pending",
     PENDING_RELEASE: "Pending release",
@@ -125,7 +125,7 @@ async function loanById(loanId: number, viewer: SessionIdentity): Promise<Loan> 
  * @param viewer the session user
  * @returns one LoanListItem per asset_loans row
  */
-// TODO(M-02): today's Lab Head screens still pick their lab's loans out of this list in the browser. Joel's Requests redesign (#116) reads GET /api/loans/lab-requests instead.
+// TODO(M-02): today's Lab Head screens still pick their lab's loans out of this list in the browser. The frontend developer's Requests redesign (#116) reads GET /api/loans/lab-requests instead.
 export async function listLoans(viewer: SessionIdentity): Promise<LoanListItem[]> {
     const dbLoans = await loansRepository.findAllNewestFirst();
 

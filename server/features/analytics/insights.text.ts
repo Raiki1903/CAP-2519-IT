@@ -60,7 +60,7 @@ export const INSIGHT_ACTIONS: Record<InsightRuleId, Record<InsightAudience, stri
 
 /**
  * One or two other actions the person could take for each rule's note, best first. Same for every audience.
- * From Macy's plan section 5. COND-05 has none there, so its two are ours.
+ * From the team leader's analytics plan, section 5. COND-05 has none there, so its two are ours.
  */
 export const INSIGHT_ALTERNATIVES: Record<InsightRuleId, string[]> = {
     'WAR-01': [

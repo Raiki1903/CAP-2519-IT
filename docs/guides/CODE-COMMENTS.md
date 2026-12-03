@@ -80,8 +80,8 @@ The `TODO(<finding ID>): <what is wrong>. <which phase fixes it>.` format matter
 | Do not write | Why |
 |---|---|
 | `// loop through the assets` | Restates the code |
-| `// moved from server.ts line 934` | History belongs in git and `02-restructure-log.md` |
-| `// edited by Raiki, 2026-09-26` | Same. `git log` knows |
+| `// moved from server.ts line 934` | History belongs in git |
+| `// edited by the reviewer, 2026-09-26` | Same. `git log` knows |
 | `// fixed the borrower bug` | Vague, no finding ID, and it may not be true |
 | Commented-out code | Delete it. Git remembers |
 | Any comment claiming a fix is done when it is not | Worse than no comment. Use `TODO(<ID>)` |

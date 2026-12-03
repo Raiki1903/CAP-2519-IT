@@ -4,8 +4,8 @@
  * Calls the web/api files and session.tsx (the role). Never reads or writes localStorage itself.
  * Used by: every role (asset lists, the notification bell, maintenance tickets, disposals, loan approvals).
  *
- * Temporary home. 01D gives each page its own data loading; these lists move out as the
- * dashboards are split in step 8 and the notification bell is rewritten.
+ * Temporary home. Each page should load its own data; these lists move out as the
+ * dashboards are split and the notification bell is rewritten.
  */
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import * as loansApi from "../api/loans.api";
@@ -174,7 +174,7 @@ export function ServerDataProvider({ children }: { children: React.ReactNode }) 
 
   // Each list has its own try block so one failed request does not stop the
   // others. A list whose request fails keeps what it showed before.
-  // TODO(M-01): six requests on every reload, and GET /api/assets alone reads nine tables. Pages loading their own data (01D), and the asset list rewrite (issue #76).
+  // TODO(M-01): six requests on every reload, and GET /api/assets alone reads nine tables. Pages loading their own data, and the asset list rewrite (issue #76).
   const syncFromDb = async () => {
     lastSyncStartedAt.current = Date.now();
     runningSyncs.current += 1;

@@ -51,8 +51,8 @@ Run typecheck, build, and test before every pull request, and report the three r
 3. **Commit message:** `type(scope): what changed (#issue)`. Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `db`. Example: `fix(inspections): give each queue row a unique ticket ID (#62)`.
 4. **Only change what the issue needs.** If another file must change, say which and why, and wait.
 5. **If a test pins the old behavior,** update that test in the same commit and say so.
-6. **Before the pull request:** pull `main` into the branch (`git pull origin main`, merge, not rebase). On a conflict, stop and ask Raiki.
-7. **Pull request:** fill `.github/pull_request_template.md`. Write `Closes #<issue>`. Raiki reviews and merges.
+6. **Before the pull request:** pull `main` into the branch (`git pull origin main`, merge, not rebase). On a conflict, stop and ask the reviewer.
+7. **Pull request:** fill `.github/pull_request_template.md`. Write `Closes #<issue>`. The reviewer reviews and merges.
 
 ## Code rules
 
@@ -98,6 +98,6 @@ At the end of a task (or a step), report:
 ## More
 
 - Status and history: `docs/README.md`
-- Findings (C-, H-, M-, L- IDs): `docs/phase-1b-deep-map/01B-findings-register.md`
+- Findings (C-, H-, M-, L- IDs): `docs/known-issues/findings-register.md`
 - Local database with demo data: `docs/guides/DATABASE-MIGRATIONS.md`, "A fresh local database with demo data"
 - Test setup: `tests/README.md`

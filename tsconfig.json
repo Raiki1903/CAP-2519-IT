@@ -34,5 +34,5 @@
     "tests",
     "vitest.config.ts"
   ],
-  "exclude": ["node_modules", "dist", "legacy", "scratch"]
+  "exclude": ["node_modules", "dist", "legacy"]
 }
