@@ -33,9 +33,10 @@ your branch          D---E---F----+        (you commit here)
    git config --global user.name "Your Name"
    git config --global user.email "you@example.com"
    ```
-3. `npm install`
-4. Copy `.env.example` to `.env` and fill it in. **Note:** `.env.example` does not exist yet (C-07 in `docs/known-issues/findings-register.md`). Until it does, ask a teammate for the variable names. Never paste real values into a tracked file.
-5. Check you are current: `git switch main`, then `git pull`. `git status` should say "up to date with origin/main".
+3. `npm ci`
+4. Run `npm run prisma:generate`.
+5. Copy `.env.example` to `.env` and fill it in. Never paste real values into a tracked file.
+6. Check you are current: `git switch main`, then `git pull`. `git status` should say "up to date with origin/main".
 
 ## 4. The daily loop
 
