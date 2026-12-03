@@ -1,6 +1,6 @@
 # Asset lifecycle and API contract (batches 2 to 8)
 
-For the frontend and backend developers, to build screens with mock data before the server parts exist. Written in Batch 1 (`feat/batch-1-foundation`). The source of truth for the rules is the Batch 1 brief, `docs/tasks/batch-1-foundation.md`; this file says the same in screen terms.
+For the frontend and backend developers, to build screens with mock data before the server parts exist. Written in Batch 1 (`feat/batch-1-foundation`). This file is the source of truth for the rules, in screen terms.
 
 Every endpoint below is marked **live (Batch 1)** (it exists when Batch 1 merges) or **planned (Batch N)** (it does not exist yet; build against mock data shaped exactly like this). If a planned endpoint needs to differ when it is built, that batch updates this file first.
 

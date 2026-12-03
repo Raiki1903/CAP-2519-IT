@@ -2,8 +2,7 @@
  * Analytics reads: every database query the eight live analytics routes make. Nothing here writes.
  * Layer: repository. Called by analytics.service.ts. Calls config/prisma.ts (the only analytics file that does).
  * Used by: the Director, Lab Head, and Staff analytics views.
- * Analytics is a read model across every table, so these queries read the other features' tables directly, as 01D
- * section 2 plans for features/analytics/. Most of them load whole tables and count in the service. (M-01)
+ * Analytics is a read model across every table, so these queries read the other features' tables directly. Most of them load whole tables and count in the service. (M-01)
  * An asset's status is assets.status, its lab and campus come from its home lab (assets.center_id), and its condition
  * from shared/services/assetState.ts.
  */

@@ -34,7 +34,7 @@ your branch          D---E---F----+        (you commit here)
    git config --global user.email "you@example.com"
    ```
 3. `npm install`
-4. Copy `.env.example` to `.env` and fill it in. **Note:** `.env.example` does not exist yet (01C section 7, C-07). Until it does, ask a teammate for the variable names. Never paste real values into a tracked file.
+4. Copy `.env.example` to `.env` and fill it in. **Note:** `.env.example` does not exist yet (C-07 in `docs/known-issues/findings-register.md`). Until it does, ask a teammate for the variable names. Never paste real values into a tracked file.
 5. Check you are current: `git switch main`, then `git pull`. `git status` should say "up to date with origin/main".
 
 ## 4. The daily loop
@@ -139,7 +139,7 @@ Not sure? Stop and ask. A half-resolved conflict is fixable. See section 14 for 
 | Database dumps, `*.sql` with real data | Personal data |
 | Screenshots showing real names, emails, or IDs | Personal data |
 
-**Heads up:** today `.gitignore` covers `node_modules`, `dist`, and `.env`, but **not** `scratch/backups/` or `pending_registrations.json` (M-19). Fixing that is Tier 1 in `docs/phase-1b-deep-map/01C-security-map.md`. Until it is done, be extra careful with `git add`: never use `git add .` or `git add -A`.
+**Heads up:** today `.gitignore` covers `node_modules`, `dist`, and `.env`, but **not** `scratch/backups/` or `pending_registrations.json` (M-19). It is listed in `docs/known-issues/findings-register.md`. Until it is done, be extra careful with `git add`: never use `git add .` or `git add -A`.
 
 **Check before committing:**
 - `git status` (are there files you do not recognize?)
@@ -147,7 +147,7 @@ Not sure? Stop and ask. A half-resolved conflict is fixable. See section 14 for 
 
 **If one slips in:**
 - **Committed, not pushed:** `git reset --soft HEAD~1`, unstage the file (`git restore --staged <file>`), commit again.
-- **Already pushed:** stop. Tell the team right away. **Rotate the credential.** Removing the file in a new commit does not remove it from history. Anyone who cloned, or a public repo's cache, may already have it. Whether to rewrite history is a team decision with the adviser (01C tier 1, item 4).
+- **Already pushed:** stop. Tell the team right away. **Rotate the credential.** Removing the file in a new commit does not remove it from history. Anyone who cloned, or a public repo's cache, may already have it. Whether to rewrite history is a team decision with the adviser.
 
 This repo is **public**. Treat anything pushed as public forever.
 
@@ -163,7 +163,7 @@ This repo is **public**. Treat anything pushed as public forever.
 **Database changes (Phase 3):**
 - **One migration branch at a time.** Merge it before the next one starts.
 - Never edit a migration that is already merged. Add a new one.
-- After pulling a merged migration, everyone runs it. The database is shared and live (01E section 4), so announce first and never run a migration you have not read.
+- After pulling a merged migration, everyone runs it. The database is shared and live, so announce first and never run a migration you have not read.
 - No `$executeRawUnsafe` scripts in `scratch/` against the live database (H-15).
 
 **Always:** pull after every merge to `main` (`git switch main && git pull`).
@@ -173,7 +173,7 @@ This repo is **public**. Treat anything pushed as public forever.
 - The agent works on a **branch**, never on `main`. Create the branch before you start it.
 - **Review the full diff before committing**, the same as if a teammate wrote it. Agents sometimes touch files you did not expect.
 - **Never let an agent push, force-push, rewrite history, or read `.env`.** You push, after review.
-- Keep the agent's prompt or task brief in `docs/` (task briefs live in `docs/tasks/`) and reference it in the PR description.
+- Keep the agent's prompt or task brief in `docs/` and reference it in the PR description.
 - Use manual or edit-auto permission mode, not auto-approve everything.
 - Agents leave a commit attribution line. Leave it in.
 
@@ -190,7 +190,7 @@ Status checked on 2026-09-26:
    Then delete the remote branch on GitHub (Branches page, trash icon). The tag keeps the commits reachable.
 3. **Local-only leftovers:** `Frontend-Check` and `old-local-main` exist only on some machines. Delete them locally when you no longer need them (`git branch -d <name>`, or `-D` if git refuses and you are sure).
 4. **Turn on branch protection** (section 13).
-5. **Fix `.gitignore`** and untrack the sensitive files (01C tier 1, items 1 to 3). This is separate from git workflow, but nothing in section 9 is safe until it is done.
+5. **Fix `.gitignore`** and untrack the sensitive files. This is separate from git workflow, but nothing in section 9 is safe until it is done.
 
 ## 13. GitHub settings to turn on
 

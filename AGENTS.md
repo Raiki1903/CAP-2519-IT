@@ -98,6 +98,6 @@ At the end of a task (or a step), report:
 ## More
 
 - Status and history: `docs/README.md`
-- Findings (C-, H-, M-, L- IDs): `docs/phase-1b-deep-map/01B-findings-register.md`
+- Findings (C-, H-, M-, L- IDs): `docs/known-issues/findings-register.md`
 - Local database with demo data: `docs/guides/DATABASE-MIGRATIONS.md`, "A fresh local database with demo data"
 - Test setup: `tests/README.md`

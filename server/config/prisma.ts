@@ -23,7 +23,7 @@ const adapter = new PrismaMariaDb({
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 /**
- * The shared Prisma client. Only repository code calls it (01D section 4).
+ * The shared Prisma client. Only repository code calls it.
  */
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 

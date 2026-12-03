@@ -138,7 +138,7 @@ export function readCookie(header: string | undefined, name: string): string | u
  * @param token from createSessionToken
  * @returns the header value
  */
-// No Secure flag until the app is served over HTTPS (01C tier 3 item 17): browsers drop a Secure cookie sent over http.
+// No Secure flag until the app is served over HTTPS: browsers drop a Secure cookie sent over http.
 export function sessionCookieHeader(token: string): string {
     return `${SESSION_COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_LIFETIME_SECONDS}`;
 }

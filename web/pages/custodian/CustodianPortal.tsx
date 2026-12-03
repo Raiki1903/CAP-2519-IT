@@ -580,7 +580,7 @@ export function CustodianPortal({ activeTab }: { activeTab: string }) {
   }
 
   // ── QR Scan ───────────────────────────────────────────────────────────────
-  // TODO(M-15): camera or uploaded picture only; there is no manual tag entry (panel D1). The QR feature in 01D adds it.
+  // TODO(M-15): camera or uploaded picture only; there is no manual tag entry (panel D1). A QR feature would add it.
   if (activeTab === "scan") {
     return (
       <div>

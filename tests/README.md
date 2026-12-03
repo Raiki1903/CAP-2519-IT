@@ -4,8 +4,6 @@ Automated tests for the backend API. They start the real server (`server/main.ts
 
 They run against a **test database on your own computer**, never the shared CCS Cloud database.
 
-The plan of what is tested, endpoint by endpoint, is in [docs/phase-2-tests/01-test-plan.md](../docs/phase-2-tests/01-test-plan.md).
-
 ---
 
 ## One-time setup
