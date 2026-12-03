@@ -1,70 +1,48 @@
-# AdRIC System (combined)
+# CAP-2519-IT: Asset Management System for DLSU CCS AdRIC
 
-Asset Management System for DLSU CCS AdRIC. This is the **combined** project: the
-Vite/React frontend and the Express/Prisma/MariaDB backend now live in one root and
-install from one `package.json`.
+A web app for the DLSU CCS AdRIC research labs to register, tag, lend, return, repair, inspect, and retire assets.
 
-## Layout
+**Release v1.0.0 (turnover build).**
+
+## Stack
+
+| Part | Folder | Technology |
+|---|---|---|
+| Web app | `web/` | React 18 + TypeScript, built with Vite |
+| API | `server/` | Express 5 + TypeScript, one folder per workflow, five layers each |
+| Database | `prisma/` | Prisma 7 with MySQL 8: `schema.prisma`, `migrations/`, `seed.ts` |
+| Shared code | `shared/` | Enums, constants, and types used by the web app and the API |
+| Tests | `tests/` | API tests (Vitest) on a local MySQL test database |
+
+Tool versions are in [VERSIONS.md](VERSIONS.md). A plain SQL copy of the database structure is in [database/schema.sql](database/schema.sql).
+
+## Quick start (local)
 
 ```
-AdRIC_System/
-  index.html            Frontend entry (Vite)
-  vite.config.ts        Frontend build config
-  web/                  Frontend source (React): app shell, pages, features, api, state
-  shared/               Enums and constants used by both frontend and backend
-  server/               Backend API (Express, listens on http://localhost:4000)
-    main.ts             Starts the server (npm run server)
-    app.ts              Express app: middleware, then the routes
-    features/           One folder per workflow (loans, returns, transfers, disposals, repairs, inspections, auth,
-                        assets, analytics), each in five layers: routes, validation, controller, service, repository
-    config/env.ts       Reads and checks .env; the server will not start without the DATABASE_* variables
-    config/prisma.ts    Prisma client wired to the MariaDB adapter (only the repositories import it)
-    shared/             errors/AppError.ts, services/ (mailer.ts, custodyRequestGuard.ts, poolCustodianCheck.ts),
-                        utils/, constants/
-  legacy/               Quarantined code, not built or imported: old analytics screens, widgets, and endpoints
-  prisma.config.ts      Prisma CLI config: takes the database from PRISMA_TARGET_URL only, never .env
-  prisma/schema.prisma  Database schema (the Prisma client is generated from it)
-  prisma/migrations/    The migrations that build the database, starting with 0_init (the baseline)
-  prisma/seed.ts        Demo data for an empty local database (npm run seed)
-  tests/                API tests (npm test), on a local test database built from the migrations
-  generated/prisma/     Generated Prisma client (imported by server/config/prisma.ts)
-  .env                  Database connection settings
-  docs/                 Merge notes + the old FE design schema, kept for reference
+npm ci
+npm run prisma:generate
 ```
 
-## Setup
+Then copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 
-1. Install dependencies (one install now covers both halves):
-   ```
-   npm install
-   ```
-   If React is not pulled in automatically, run `npm install react@18.3.1 react-dom@18.3.1`.
+```
+npm run dev:all
+```
 
-2. Make sure the database connection in `.env` is correct and reachable (the backend
-   reads `DATABASE_HOST/PORT/USER/PASSWORD/NAME`, all five required, see `.env.example`;
-   the port must match your SSH tunnel).
+This starts the web app on port 5173 and the API on port 4000, using the database named in `.env`. For the full setup and the deployment steps, see sections 5 and 6 of the Installation Manual. For a local database with demo data, see "A fresh local database with demo data" in [docs/guides/DATABASE-MIGRATIONS.md](docs/guides/DATABASE-MIGRATIONS.md).
 
-3. Regenerate the Prisma client if needed:
-   ```
-   npm run prisma:generate
-   ```
+## Read first
 
-4. For a local database with demo data, the tests, or any Prisma command that needs a database
-   (migrations), read `docs/guides/DATABASE-MIGRATIONS.md`. Prisma commands never read `.env`.
+1. [AGENTS.md](AGENTS.md): the rules for anyone working in this repo, people and AI agents alike.
+2. [docs/contracts/lifecycle.md](docs/contracts/lifecycle.md): the rules and the data model.
+3. [docs/README.md](docs/README.md): a map of the documentation.
 
-## Running
+## Checks
 
-The frontend calls the backend at `http://localhost:4000`, so both need to run.
+Run all three before every pull request:
 
-- Both at once:
-  ```
-  npm run dev:all
-  ```
-- Or in two terminals:
-  ```
-  npm run server     # Express API on :4000
-  npm run dev        # Vite dev server (frontend)
-  ```
-
-See `docs/phase-0-merge/MERGE_NOTES.md` for exactly how the two projects were combined and which
-conflicting files were resolved.
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | TypeScript check. The count of old errors is in `AGENTS.md` and must not go up |
+| `npm run build` | Production build. Must pass |
+| `npm test` | API tests on the local test database. Setup is in [tests/README.md](tests/README.md) |
