@@ -1,8 +1,11 @@
 /**
- * Short care guidelines per group of asset categories, shown with an asset's details and on the loan release.
- * Layer: shared. Imported by web/ (asset details, Accountability Form). Imports shared/enums/assetCategory.ts.
+ * Short care guidelines per group of asset categories.
+ * Planned for Module 2 (educational reminders): shown to the borrower when TSG releases an asset, and in the asset's details.
+ * Not used yet: no screen imports this file, and nothing in the running app shows these guidelines. The text is ready; a future
+ * change only needs to import careGuidelinesFor() in the release dialog and the asset details.
+ * Listed as future work in the capstone's Recommendations ("Care guidelines per category").
  * A category no group lists, such as one added on the Reference Data page, has no care lines.
- * Used by: borrowers and TSG.
+ * Layer: shared. Imports shared/enums/assetCategory.ts.
  */
 import type { AssetCategory } from '../enums/assetCategory';
 
