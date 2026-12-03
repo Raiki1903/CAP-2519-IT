@@ -153,7 +153,7 @@ This repo is **public**. Treat anything pushed as public forever.
 
 ## 10. Team coordination rules for this project
 
-**During the restructure** (`docs/phase-1c-restructure/PROMPT-2-restructure.md`, branch `refactor/option-a-structure`):
+**During the restructure** (branch `refactor/option-a-structure`):
 - One person owns the restructure branch. Moving files conflicts with anyone editing the same files.
 - **Announce in the group chat before you touch a file that is being moved**, and wait for an ok. Announce again when you merge.
 - One commit per migration step, one PR per step, each independently revertible.
@@ -173,7 +173,7 @@ This repo is **public**. Treat anything pushed as public forever.
 - The agent works on a **branch**, never on `main`. Create the branch before you start it.
 - **Review the full diff before committing**, the same as if a teammate wrote it. Agents sometimes touch files you did not expect.
 - **Never let an agent push, force-push, rewrite history, or read `.env`.** You push, after review.
-- Keep the agent's prompt file in `docs/` (for example `docs/phase-1c-restructure/PROMPT-2-restructure.md`) and reference it in the PR description.
+- Keep the agent's prompt or task brief in `docs/` (task briefs live in `docs/tasks/`) and reference it in the PR description.
 - Use manual or edit-auto permission mode, not auto-approve everything.
 - Agents leave a commit attribution line. Leave it in.
 

@@ -46,7 +46,7 @@ You asked me to recommend, and mentioned feature-based structure. Here is the ch
 
 ### Two structural decisions that follow from your answers
 
-- **ITS and TSG become one role in the app.** You said they do the same job and differ only in name. Today there are two identical route trees, two identical navigation lists, and one shared 2,939-line component ([routes.tsx#L28-L60](../../src/app/routes.tsx#L28-L60), [Sidebar.tsx#L28-L55](../../src/app/components/Sidebar.tsx#L28-L55)). The plan collapses them to one app role, `Staff`, with one route tree at `/staff/*`. The database keeps `ITS_STAFF` and `TSG_STAFF` as separate roles, because who a person works for is still a fact worth recording; both map to the same app role and the same permissions. This alone deletes a third of the routing file and fixes half of finding M-11.
+- **ITS and TSG become one role in the app.** You said they do the same job and differ only in name. Today there are two identical route trees, two identical navigation lists, and one shared 2,939-line component (`routes.tsx#L28-L60`, `Sidebar.tsx#L28-L55`). The plan collapses them to one app role, `Staff`, with one route tree at `/staff/*`. The database keeps `ITS_STAFF` and `TSG_STAFF` as separate roles, because who a person works for is still a fact worth recording; both map to the same app role and the same permissions. This alone deletes a third of the routing file and fixes half of finding M-11.
 - **Dead code is quarantined, not deleted.** You asked to keep it but flag it. It moves to `legacy/analytics-v1/` with a `README.md` stating what it was, why it is not wired up, and which backend endpoints exist only for it. It stays out of the build. Nothing imports it, so moving it is safe.
 
 ---
@@ -176,7 +176,7 @@ CAP-2519-IT/
 | Reference | Adaptation | Reason |
 |---|---|---|
 | `src/server.js` and `src/app.js` | `server/main.ts` and `server/app.ts` | Same idea, TypeScript, and moved under `server/` because `src/` is already the frontend here. Keeping the frontend at `src/` and the backend inside it would be misleading |
-| `src/config/env.js`, `database.js` | `server/config/env.ts`, `server/config/prisma.ts` | Identical intent. `env.ts` is where the fallbacks in [prisma.ts#L5-L15](../../prisma.ts#L5-L15) get deleted and replaced by validation |
+| `src/config/env.js`, `database.js` | `server/config/env.ts`, `server/config/prisma.ts` | Identical intent. `env.ts` is where the fallbacks in `prisma.ts#L5-L15` get deleted and replaced by validation |
 | `src/features/<name>/` with routes, controller, service, repository, validation, test | Same five files per feature, plus a sixth folder `analytics/shared/` | The reference did not anticipate 30 read-only report endpoints sharing aggregation logic |
 | `src/shared/middleware`, `utils`, `errors` | Same, plus `shared/services/` | `mailer.ts` and the "what state is this asset in" rule are shared services, not utilities. That second one is the single most duplicated piece of logic in `server.ts` |
 | `src/db/migrations`, `seeds` | `prisma/migrations/`, `prisma/seed.ts` | Prisma owns this directory by convention and `prisma.config.ts` already points at it. Fighting that convention would cost more than it gains |
@@ -205,7 +205,7 @@ CAP-2519-IT/
 
 ## 5. Worked example: the borrow route
 
-Today, `POST /api/assets/:assetTag/borrow` is one 50-line function ([server.ts#L934-L983](../../server.ts#L934-L983)) that validates, resolves a borrower by splitting a display name, encodes the destination lab into a text field, and inserts a row. Here is the same route after the split. This is an illustration inside a document, not code to copy: the fixes it shows (real borrower id, real destination column, state guard) depend on decisions from Phase 3.
+Today, `POST /api/assets/:assetTag/borrow` is one 50-line function (`server.ts#L934-L983`) that validates, resolves a borrower by splitting a display name, encodes the destination lab into a text field, and inserts a row. Here is the same route after the split. This is an illustration inside a document, not code to copy: the fixes it shows (real borrower id, real destination column, state guard) depend on decisions from Phase 3.
 
 **`server/features/loans/loans.routes.ts`**
 ```ts
@@ -275,7 +275,7 @@ const hasPending = (assetId) =>
 | Current region of `server.ts` | Destination | What has to change |
 |---|---|---|
 | L1-L13 middleware setup | `server/app.ts` | CORS gets an origin allowlist; body limit lowered; `errorHandler` added last |
-| L4753-L4760 listen and startup checks | `server/main.ts` | Port from `env.ts`; the "does user 1 exist" check ([L41](../../server.ts#L41)) is deleted once `DEFAULT_CUSTODIAN_ID` is gone |
+| L4753-L4760 listen and startup checks | `server/main.ts` | Port from `env.ts`; the "does user 1 exist" check (L41) is deleted once `DEFAULT_CUSTODIAN_ID` is gone |
 | L18-L37 constants (`DEFAULT_CUSTODIAN_ID`, `LAGUNA_LABS`, `ASSET_CONDITIONS`) | `shared/enums/`, `shared/constants/labs.ts` | `LAGUNA_LABS` is deleted: campus comes from `research_centers.location`. `DEFAULT_CUSTODIAN_ID` is deleted entirely |
 | L56-L287 `GET /api/assets` | `features/assets/assets.{routes,controller,service,repository}.ts` | The nine-table load becomes repository queries with filters. The per-asset derivation (status, condition number, disposal text parsing) moves to a service mapper. **Rewrite, do not move** |
 | L414-L497 custodian history | `features/assets/` | Strip email and ID number from the response (01C 4.2) |

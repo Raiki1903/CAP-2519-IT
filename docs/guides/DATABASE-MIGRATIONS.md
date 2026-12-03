@@ -371,4 +371,3 @@ Applied in this order by `prisma migrate deploy`. Never edit one that is merged:
 | `prisma/hashExistingPasswords.ts`, `hashTarget.ts` | Hashes the plain passwords of older data, local copies only unless told otherwise |
 | `prisma.config.ts` | Where Prisma finds the schema and the migrations, and `PRISMA_TARGET_URL` |
 | `tests/setup/globalSetup.ts` | Builds the test database from the migrations before every `npm test` |
-| `docs/reference/AdRIC_DB_Schema.sql` | An old record of the structure and demo data. Builds nothing; do not run it |

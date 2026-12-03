@@ -28,13 +28,13 @@ We are keeping **Option A from 01D exactly as written**: one `package.json` at t
 
 Each reason was checked against the code on 2026-09-26.
 
-**One backend endpoint serves many pages.** `GET /api/assets` is fetched from six live places: [ITSDashboard.tsx:366](../../src/app/components/ITSDashboard.tsx#L366), [LabHeadDashboard.tsx:165](../../src/app/components/LabHeadDashboard.tsx#L165), [CustodianPortal.tsx:87](../../src/app/components/CustodianPortal.tsx#L87), [AdRICDirectorDashboard.tsx:179](../../src/app/components/AdRICDirectorDashboard.tsx#L179), [TSGAnalyticsView.tsx:496](../../src/app/components/TSGAnalyticsView.tsx#L496), and [context.tsx:278](../../src/app/context.tsx#L278). Two quarantined files call it as well. Under page-first, that one handler would have to live in one page's folder and be imported by four others, or be copied.
+**One backend endpoint serves many pages.** `GET /api/assets` is fetched from six live places: `ITSDashboard.tsx:366`, `LabHeadDashboard.tsx:165`, `CustodianPortal.tsx:87`, `AdRICDirectorDashboard.tsx:179`, `TSGAnalyticsView.tsx:496`, and `context.tsx:278`. Two quarantined files call it as well. Under page-first, that one handler would have to live in one page's folder and be imported by four others, or be copied.
 
-**Workflows cross roles.** A loan is requested by a Custodian at [LoanForm.tsx:103](../../src/app/components/LoanForm.tsx#L103) and approved by a Lab Head at [LabHeadDashboard.tsx:250](../../src/app/components/LabHeadDashboard.tsx#L250). A disposal is filed by Staff at [ITSDashboard.tsx:2717](../../src/app/components/ITSDashboard.tsx#L2717) and decided by the Director at [AdRICDirectorDashboard.tsx:225](../../src/app/components/AdRICDirectorDashboard.tsx#L225). Neither workflow belongs to one role, so neither belongs in one role folder.
+**Workflows cross roles.** A loan is requested by a Custodian at `LoanForm.tsx:103` and approved by a Lab Head at `LabHeadDashboard.tsx:250`. A disposal is filed by Staff at `ITSDashboard.tsx:2717` and decided by the Director at `AdRICDirectorDashboard.tsx:225`. Neither workflow belongs to one role, so neither belongs in one role folder.
 
 **Authorization is enforced per API action, not per page.** The whole point of [01C section 4](../phase-1b-deep-map/01C-security-map.md#4-authorization-route-by-route) is a route-by-route permission table. `requireRole` attaches to a route, so routes need to be grouped the way permissions are reasoned about, which is by process.
 
-**The same action already has two screens and two endpoints.** Repair progress is updated from [ITSDashboard.tsx:453](../../src/app/components/ITSDashboard.tsx#L453) (`PUT /api/asset_repairs/:id`) and from [TSGAnalyticsView.tsx:80](../../src/app/components/TSGAnalyticsView.tsx#L80) (`PUT /api/asset_repairs/:id/status`), and the two behave differently (H-06). Page-first would legitimize that split by giving each screen its own home. One `repairs` feature makes merging them the obvious fix.
+**The same action already has two screens and two endpoints.** Repair progress is updated from `ITSDashboard.tsx:453` (`PUT /api/asset_repairs/:id`) and from `TSGAnalyticsView.tsx:80` (`PUT /api/asset_repairs/:id/status`), and the two behave differently (H-06). Page-first would legitimize that split by giving each screen its own home. One `repairs` feature makes merging them the obvious fix.
 
 **Mirrored feature names already give one obvious place per process**, and the role-based `web/pages/` layer keeps the per-role view the team is used to navigating. We get the benefit page-first was reaching for without putting backend code inside it.
 
@@ -46,7 +46,7 @@ Each reason was checked against the code on 2026-09-26.
 
 Indented paths read top to bottom, browser to database. Findings named are the ones each destination gives a home to, not fixes performed by the move itself.
 
-### 4a. Asset registration (today: `POST /api/assets`, [server.ts:512](../../server.ts#L512))
+### 4a. Asset registration (today: `POST /api/assets`, `server.ts:512`)
 
 ```
 web/pages/staff/RegisterPage.tsx                     arranges the intake wizard
@@ -59,9 +59,9 @@ web/pages/staff/RegisterPage.tsx                     arranges the intake wizard
               server/features/assets/assets.repository.ts  tag sequence inside the transaction (H-11)
 ```
 
-The second write into the localStorage mock that follows a successful intake today ([ITSDashboard.tsx:583](../../src/app/components/ITSDashboard.tsx#L583) calling `addAsset`) disappears in step 6, when `context.tsx` is split.
+The second write into the localStorage mock that follows a successful intake today (`ITSDashboard.tsx:583` calling `addAsset`) disappears in step 6, when `context.tsx` is split.
 
-### 4b. Repair request and progress (today: `POST /api/assets/:tag/repair` at [server.ts:1078](../../server.ts#L1078), plus two update endpoints)
+### 4b. Repair request and progress (today: `POST /api/assets/:tag/repair` at `server.ts:1078`, plus two update endpoints)
 
 ```
 web/pages/custodian/MyAssetsPage.tsx
@@ -85,7 +85,7 @@ web/pages/staff/RepairsPage.tsx and web/pages/staff/HealthPage.tsx
 
 Two endpoints becoming one is a behavior change, so it is its own commit, not part of a move.
 
-### 4c. Disposal filing and decision (today: `POST /api/assets/:tag/disposal` at [server.ts:1720](../../server.ts#L1720), decision at [server.ts:1824](../../server.ts#L1824))
+### 4c. Disposal filing and decision (today: `POST /api/assets/:tag/disposal` at `server.ts:1720`, decision at `server.ts:1824`)
 
 ```
 web/pages/staff/InventoryPage.tsx
@@ -106,7 +106,7 @@ web/pages/director/ApprovalsPage.tsx
           server/features/disposals/disposals.repository.ts
 ```
 
-The Director's other route to this action today, the notification bell, writes only to localStorage ([context.tsx:813](../../src/app/context.tsx#L813) onward, H-01). In the target structure the bell calls the same `decideDisposal()` as the dashboard, which is what step 6 fixes.
+The Director's other route to this action today, the notification bell, writes only to localStorage (`context.tsx:813` onward, H-01). In the target structure the bell calls the same `decideDisposal()` as the dashboard, which is what step 6 fixes.
 
 ---
 

@@ -1,6 +1,6 @@
 # 01. API Test Plan
 
-Written in Part A of [PROMPT-tests.md](PROMPT-tests.md), 2026-10-08. Branch `test/phase-2-api-tests`.
+Written in Part A of `PROMPT-tests.md` (prompt file removed in the cleanup, see git history at b7f4e511), 2026-10-08. Branch `test/phase-2-api-tests`.
 
 This plan lists all 62 endpoints in `server.ts`: the 40 that get tests, which session writes them, what those tests check, and the 22 that are skipped, with the reason. How to set up and run the tests is in [tests/README.md](../../tests/README.md). Finding IDs refer to [01B-findings-register.md](../phase-1b-deep-map/01B-findings-register.md).
 
@@ -127,7 +127,7 @@ Counts: B1 13 endpoints, B2 9, B3 10, B4 8. Total 40.
 
 22 endpoints get no test. All are analytics.
 
-> **Team decision, 2026-10-08 (covers 3.1 and 3.2).** None of these 22 endpoints is deleted. This replaces the 2026-10-04 decision to delete the 11 in section 3.1. In step 12 the handler code of all 22 moves to `legacy/analytics-endpoints/` with a README (one line per endpoint: path, method, what it computed, which tables it read, and its group, 3.1 or 3.2), and their routes are no longer registered, so calling them answers not found (404). No tests for them in Phase 2. Recorded in the decisions table of [PROMPT-2-restructure.md](../phase-1c-restructure/PROMPT-2-restructure.md) ("Old analytics") and in the [test log](02-test-log.md).
+> **Team decision, 2026-10-08 (covers 3.1 and 3.2).** None of these 22 endpoints is deleted. This replaces the 2026-10-04 decision to delete the 11 in section 3.1. In step 12 the handler code of all 22 moves to `legacy/analytics-endpoints/` with a README (one line per endpoint: path, method, what it computed, which tables it read, and its group, 3.1 or 3.2), and their routes are no longer registered, so calling them answers not found (404). No tests for them in Phase 2. Recorded in the decisions table of `PROMPT-2-restructure.md` ("Old analytics") and in the [test log](02-test-log.md).
 
 ### 3.1 Callers quarantined in `legacy/analytics-v1/` (11): moved to legacy and unregistered in step 12
 

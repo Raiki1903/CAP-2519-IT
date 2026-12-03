@@ -56,7 +56,7 @@ Steps 6, 7, 9, and 13 change behavior on purpose, and so do step 8 part 2 in fiv
 - `strict: false` for now, as 01D step 1 specifies. Turning it on is a separate, later decision; it would add a large number of errors at once.
 - Path aliases: `@/*` (the existing Vite alias, kept so nothing breaks), plus `@server/*`, `@web/*`, and `@shared/*` ready for steps 3, 8, and 10. Pointing an alias at a folder that does not exist yet is harmless.
 - No `baseUrl`. TypeScript 6 deprecates it and errors on it; `paths` resolves relative to this file without it.
-- `allowImportingTsExtensions: true`, because [src/main.tsx:2](../../src/main.tsx#L2) imports `./app/App.tsx` with the extension. Vite supports that, so without this option the typecheck reported a false positive.
+- `allowImportingTsExtensions: true`, because `src/main.tsx:2` imports `./app/App.tsx` with the extension. Vite supports that, so without this option the typecheck reported a false positive.
 - `skipLibCheck: true`, standard practice, and it keeps `@types/react` v19 against the React 18 runtime (L-03) from filling the output with noise. That mismatch is still there and is not fixed here.
 - Excluded: `node_modules`, `dist`, `scratch` (27 one-off scripts that are not part of the running app), and `legacy` (does not exist until step 2, and 01D says it stays out of the build).
 
@@ -120,7 +120,7 @@ Most common codes: 49 of TS2339 (property does not exist), 37 of TS2322 (type no
 
 **Decided 2026-10-04:** the 11 endpoints are deleted when the analytics backend is extracted in step 12, and the screen code stays in `legacy/analytics-v1/`. The README's "Open decision" section was updated to match.
 
-**Changed 2026-10-08:** the 11 endpoints are no longer deleted. In step 12 their handler code moves to `legacy/analytics-endpoints/`, with the 11 analytics endpoints that never had a caller (22 in all), and their routes are no longer registered, so calling them answers not found. See the "Old analytics" row of the [PROMPT-2-restructure.md](PROMPT-2-restructure.md) decisions table and section 3 of the [Phase 2 test plan](../phase-2-tests/01-test-plan.md). The line above is kept as the record of the earlier decision.
+**Changed 2026-10-08:** the 11 endpoints are no longer deleted. In step 12 their handler code moves to `legacy/analytics-endpoints/`, with the 11 analytics endpoints that never had a caller (22 in all), and their routes are no longer registered, so calling them answers not found. See the "Old analytics" row of the `PROMPT-2-restructure.md` (prompt file removed in the cleanup, see git history at b7f4e511) decisions table and section 3 of the [Phase 2 test plan](../phase-2-tests/01-test-plan.md). The line above is kept as the record of the earlier decision.
 
 ---
 
@@ -1165,7 +1165,7 @@ Both are in the notes. The list is kept for the record.
 
 ## Step 13 detail
 
-Step 13 runs in three parts, each its own session, its own run on a fresh `refactor/feature-based-structure`, its own hand checks, and its own pull request (decided 2026-10-13; see the decisions table and the "Step 13 plan" paragraph in [PROMPT-2-restructure.md](PROMPT-2-restructure.md)):
+Step 13 runs in three parts, each its own session, its own run on a fresh `refactor/feature-based-structure`, its own hand checks, and its own pull request (decided 2026-10-13; see the decisions table and the "Step 13 plan" paragraph in `PROMPT-2-restructure.md`):
 
 - **13a:** `errorHandler` only (H-16). Done, below.
 - **13b:** a real session (a signed cookie) plus `requireAuth` and `requireRole` (C-02, C-06, 01C tier 2 items 9, 10, 12). Its first commit is a route-by-route role table for Raiki to approve. Role table approved 2026-10-15 and built the same day (below); all 13 hand checks passed; merged in PR #93.

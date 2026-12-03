@@ -2,7 +2,7 @@
 
 **Owner:** Joel. **Reviewer:** Raiki. **Save as:** `docs/tasks/joel-loan-screens.md` (first commit of Part 1).
 **Server:** Batch 3 (`feat/batch-3-loans`, merging Thu Nov 5 afternoon). Until it merges, use mock data shaped exactly like the types in `shared/types/loans.ts` on that branch (`git fetch origin feat/batch-3-loans`, then open the file with `git show origin/feat/batch-3-loans:shared/types/loans.ts`). After it merges, pull `main` and swap the mock for the functions in `web/api/loans.api.ts`.
-**Rules:** `AGENTS.md` and `docs/guides/TEAMMATES-AI-GUIDE.md`. Screens never work out a status, holder, location or overdue. Show what the server sends, and when it refuses, show its `error` (use `readResult` from `web/api/client.ts`). Option lists come from `shared/` or `GET /api/lookups`, never typed into a page. No em dashes. Typecheck must not go above 25.
+**Rules:** `AGENTS.md`. Screens never work out a status, holder, location or overdue. Show what the server sends, and when it refuses, show its `error` (use `readResult` from `web/api/client.ts`). Option lists come from `shared/` or `GET /api/lookups`, never typed into a page. No em dashes. Typecheck must not go above 25.
 
 **Why the rush:** TSG's UAT is **Fri Nov 6**. Part 1 is what TSG tests, so it must be merged and deployed **Thu night**.
 

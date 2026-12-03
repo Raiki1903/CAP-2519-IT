@@ -1,6 +1,6 @@
 # 02. Test Log
 
-Running record of [PROMPT-tests.md](PROMPT-tests.md). The plan is [01-test-plan.md](01-test-plan.md); setup and running are in [tests/README.md](../../tests/README.md).
+Running record of `PROMPT-tests.md` (prompt file removed in the cleanup, see git history at b7f4e511). The plan is [01-test-plan.md](01-test-plan.md); setup and running are in [tests/README.md](../../tests/README.md).
 
 Branch: `test/phase-2-api-tests`, from `main` after PR #50 (`a02786c8` adds the prompt). Nothing here is pushed by the agent; Raiki pushes and opens the pull requests.
 
@@ -16,7 +16,7 @@ Branch: `test/phase-2-api-tests`, from `main` after PR #50 (`a02786c8` adds the 
 | B3 | Repairs, inspections and reports, disposals | Done | `ab494e76` (repairs), `0e81e87b` (inspections and reports), `13edf79d` (disposals), docs housekeeping | 90 (36 repairs, 29 inspections and reports, 25 disposals) | 2026-10-08 |
 | B4 | Analytics with a live caller, plus the three kept | Done | `fa00fa4c` (analytics), `400c7aea` (comment wording), docs housekeeping | 38 (35 for the five live endpoints, 3 "responds with 200") | 2026-10-09 |
 
-**Phase 2 is done** (2026-10-09): 12 test files, **305 tests**, covering the 40 endpoints in the plan; the 22 analytics endpoints step 12 moves to legacy are skipped, as decided. Next is restructure step 10 in [PROMPT-2-restructure.md](../phase-1c-restructure/PROMPT-2-restructure.md), which must keep `npm test` passing.
+**Phase 2 is done** (2026-10-09): 12 test files, **305 tests**, covering the 40 endpoints in the plan; the 22 analytics endpoints step 12 moves to legacy are skipped, as decided. Next is restructure step 10 in `PROMPT-2-restructure.md`, which must keep `npm test` passing.
 
 ---
 
@@ -79,7 +79,7 @@ A **characterization test** records what the API does today, defects included, s
 
 ### Team decision recorded this session
 
-**The 22 untested analytics endpoints (decided 2026-10-08).** None of the 22 analytics endpoints in sections 3.1 and 3.2 of the test plan is deleted; this replaces the 2026-10-04 decision to delete the 11 in section 3.1. In step 12 the handler code of all 22 moves to `legacy/analytics-endpoints/` with a README (one line per endpoint: path, method, what it computed, which tables it read, and its group, 3.1 or 3.2), and their routes are no longer registered, so calling them answers not found. No tests for them in Phase 2, so B4 does not give the section 3.2 group a "responds with 200" test. `server.ts` is not changed for this now. Also recorded in the plan (sections 3.1 and 3.2) and in the "Old analytics" row of the [PROMPT-2-restructure.md](../phase-1c-restructure/PROMPT-2-restructure.md) decisions table.
+**The 22 untested analytics endpoints (decided 2026-10-08).** None of the 22 analytics endpoints in sections 3.1 and 3.2 of the test plan is deleted; this replaces the 2026-10-04 decision to delete the 11 in section 3.1. In step 12 the handler code of all 22 moves to `legacy/analytics-endpoints/` with a README (one line per endpoint: path, method, what it computed, which tables it read, and its group, 3.1 or 3.2), and their routes are no longer registered, so calling them answers not found. No tests for them in Phase 2, so B4 does not give the section 3.2 group a "responds with 200" test. `server.ts` is not changed for this now. Also recorded in the plan (sections 3.1 and 3.2) and in the "Old analytics" row of the `PROMPT-2-restructure.md` decisions table.
 
 ---
 

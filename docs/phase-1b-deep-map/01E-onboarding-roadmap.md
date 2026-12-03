@@ -55,8 +55,8 @@ flowchart LR
 
 Three facts that explain most of what you will see:
 
-1. **The backend is one file.** [server.ts](../../server.ts) is about 4,760 lines and holds all 62 endpoints, all business rules, and the email triggers. There are no controllers or services yet. [01D](01D-restructure-plan.md) is the plan to split it.
-2. **Some screens write to the browser, not the database.** [src/app/prismaClient.ts](../../src/app/prismaClient.ts) is a fake Prisma client backed by `localStorage`. Several actions still use it, so they appear to work and change nothing real. This is the single biggest source of confusion in the project ([01A section 5.2](01A-system-trace.md#52-actions-that-never-reach-the-server)).
+1. **The backend is one file.** `server.ts` is about 4,760 lines and holds all 62 endpoints, all business rules, and the email triggers. There are no controllers or services yet. [01D](01D-restructure-plan.md) is the plan to split it.
+2. **Some screens write to the browser, not the database.** `src/app/prismaClient.ts` is a fake Prisma client backed by `localStorage`. Several actions still use it, so they appear to work and change nothing real. This is the single biggest source of confusion in the project ([01A section 5.2](01A-system-trace.md#52-actions-that-never-reach-the-server)).
 3. **An asset's current state is not a column.** It is the newest row in `asset_records`. If you want to know whether something is on loan, you read the log, not the asset.
 
 ---
@@ -73,7 +73,7 @@ Derived from [package.json](../../package.json) and the config files, not from t
 ### Steps
 
 1. `npm install`
-2. Create a `.env` file in the project root. There is no `.env.example` yet, so here are the names the code reads: `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME` (used by [prisma.ts](../../prisma.ts)), `DATABASE_URL` (used by [prisma.config.ts](../../prisma.config.ts) for CLI commands), and optionally `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_FROM` for email.
+2. Create a `.env` file in the project root. There is no `.env.example` yet, so here are the names the code reads: `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_NAME` (used by `prisma.ts`), `DATABASE_URL` (used by [prisma.config.ts](../../prisma.config.ts) for CLI commands), and optionally `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_FROM` for email.
 3. `npm run prisma:generate`
 4. `npm run dev:all`, or in two terminals `npm run server` and `npm run dev`.
 5. Open the Vite URL it prints, and log in. Ask a teammate for a working account.
@@ -82,11 +82,11 @@ Derived from [package.json](../../package.json) and the config files, not from t
 
 | Thing | Reality |
 |---|---|
-| `npm run seed` | **Broken.** [test-user.ts](../../test-user.ts) writes columns that no longer exist and throws ([01B L-04](01B-findings-register.md)) |
+| `npm run seed` | **Broken.** `test-user.ts` writes columns that no longer exist and throws ([01B L-04](01B-findings-register.md)) |
 | README's `generated/prisma/` folder | Does not exist. The generator is `prisma-client-js`, so the client lands in `node_modules`. Ignore that line |
 | README says `.env` holds the connection | True in intent, but there is no `.env` in a fresh clone and the app **silently falls back to hardcoded credentials** instead of failing, so it may appear to work without one |
 | Prisma CLI commands | `prisma db pull` and similar need `DATABASE_URL`, which is separate from the five variables the server uses. Set both or the CLI fails while the server works |
-| Creating your own database | The only build script, [docs/reference/AdRIC_DB_Schema.sql](../reference/AdRIC_DB_Schema.sql), **does not run**: it has two syntax errors ([01B H-23](01B-findings-register.md)). This is why everyone shares one remote database, which is also why you should be careful: there is no staging environment |
+| Creating your own database | The only build script, `docs/reference/AdRIC_DB_Schema.sql`, **does not run**: it has two syntax errors ([01B H-23](01B-findings-register.md)). This is why everyone shares one remote database, which is also why you should be careful: there is no staging environment |
 | Type checking | There is no `tsconfig.json` and no typecheck script. Your editor may show errors that the build ignores. Trust the editor, not the build |
 | Tests | There are none |
 
@@ -96,32 +96,32 @@ Derived from [package.json](../../package.json) and the config files, not from t
 
 ### Tour 1: logging in (about 20 minutes)
 
-1. [src/app/components/Login.tsx#L20-L90](../../src/app/components/Login.tsx#L20-L90). The form and the submit handler. Note the fallback to the localStorage mock at the end.
-2. [server.ts#L3886-L3951](../../server.ts#L3886-L3951). The login endpoint. Look at how the password is compared, and how one app role is chosen from a list of database roles.
-3. [src/app/context.tsx#L466-L543](../../src/app/context.tsx#L466-L543). What "being logged in" actually means: three cookies and a lookup by email.
-4. [src/app/layouts/RootLayout.tsx#L14-L26](../../src/app/layouts/RootLayout.tsx#L14-L26). The only route guard in the app.
+1. `src/app/components/Login.tsx#L20-L90`. The form and the submit handler. Note the fallback to the localStorage mock at the end.
+2. `server.ts#L3886-L3951`. The login endpoint. Look at how the password is compared, and how one app role is chosen from a list of database roles.
+3. `src/app/context.tsx#L466-L543`. What "being logged in" actually means: three cookies and a lookup by email.
+4. `src/app/layouts/RootLayout.tsx#L14-L26`. The only route guard in the app.
 
 **What you should conclude:** identity is an email address in a cookie, and the server never verifies it after login. That is finding C-06 and it is why [01C](01C-security-map.md) exists.
 
 ### Tour 2: borrowing an item, end to end (about 40 minutes)
 
-1. [src/app/components/AssetDetailModal.tsx#L380-L400](../../src/app/components/AssetDetailModal.tsx#L380-L400). Where a Custodian gets the "Request Loan" button.
-2. [src/app/components/LoanForm.tsx#L96-L130](../../src/app/components/LoanForm.tsx#L96-L130). The form, the POST, and the extra write to context afterwards.
-3. [server.ts#L934-L983](../../server.ts#L934-L983). The request handler. Notice three things: the borrower is resolved by splitting a typed name, the destination lab is concatenated into the `purpose` text, and nothing checks whether the asset is available.
-4. [server.ts#L986-L1062](../../server.ts#L986-L1062). The Lab Head's decision. This is where custody actually moves, by appending a row to `asset_records`.
-5. [src/app/components/LabHeadDashboard.tsx#L246-L266](../../src/app/components/LabHeadDashboard.tsx#L246-L266). The button that calls it.
+1. `src/app/components/AssetDetailModal.tsx#L380-L400`. Where a Custodian gets the "Request Loan" button.
+2. `src/app/components/LoanForm.tsx#L96-L130`. The form, the POST, and the extra write to context afterwards.
+3. `server.ts#L934-L983`. The request handler. Notice three things: the borrower is resolved by splitting a typed name, the destination lab is concatenated into the `purpose` text, and nothing checks whether the asset is available.
+4. `server.ts#L986-L1062`. The Lab Head's decision. This is where custody actually moves, by appending a row to `asset_records`.
+5. `src/app/components/LabHeadDashboard.tsx#L246-L266`. The button that calls it.
 6. Then read [01D section 5](01D-restructure-plan.md#5-worked-example-the-borrow-route), which shows this same route rewritten in the target structure.
 
 **What you should conclude:** this is the clearest workflow in the codebase and a good model. Its problems (guessed identity, data hidden in text, no availability check) are representative of every other workflow.
 
 ### Tour 3: an admin flow, registering equipment (about 30 minutes)
 
-1. [src/app/components/ITSDashboard.tsx#L840-L1018](../../src/app/components/ITSDashboard.tsx#L840-L1018). The intake wizard. Note the form fields, and note what is missing: there is no custodian field.
-2. [src/app/components/ITSDashboard.tsx#L583-L630](../../src/app/components/ITSDashboard.tsx#L583-L630). The submit handler, which posts and then also writes to the localStorage mock.
-3. [server.ts#L512-L606](../../server.ts#L512-L606). Tag generation, then a transaction writing three tables. This is the best-written handler in the file: read it as the local standard.
+1. `src/app/components/ITSDashboard.tsx#L840-L1018`. The intake wizard. Note the form fields, and note what is missing: there is no custodian field.
+2. `src/app/components/ITSDashboard.tsx#L583-L630`. The submit handler, which posts and then also writes to the localStorage mock.
+3. `server.ts#L512-L606`. Tag generation, then a transaction writing three tables. This is the best-written handler in the file: read it as the local standard.
 4. [prisma/schema.prisma](../../prisma/schema.prisma), models `assets`, `asset_monetary`, `asset_records`.
 
-**What you should conclude:** because intake never asks who holds the item, every asset starts assigned to user 1, a hardcoded constant ([server.ts#L18](../../server.ts#L18)). That single shortcut explains a lot of odd data.
+**What you should conclude:** because intake never asks who holds the item, every asset starts assigned to user 1, a hardcoded constant (`server.ts#L18`). That single shortcut explains a lot of odd data.
 
 ### Tour 4: the shape of the whole thing (about 15 minutes)
 
@@ -141,7 +141,7 @@ Read [01A section 6](01A-system-trace.md#6-feature-catalog) end to end. It catal
 | Add a status or condition value | `schema.prisma` if it is an enum, plus the string literals scattered through `server.ts` and the components | `shared/enums/`, then one migration |
 | Change the lab list | Six different places ([01A section 9.7](01A-system-trace.md#97-the-six-lab-lists)) | `research_centers` table, served through one endpoint |
 | Change who may do something | The `role === ...` checks in components. **Note there is nothing to change on the server, because it enforces nothing** | `server/features/<name>/<name>.routes.ts` with `requireRole` |
-| Change an email | [mailer.ts](../../mailer.ts) for the template, `server.ts` for the trigger points | `server/shared/services/mailer.ts` |
+| Change an email | `mailer.ts` for the template, `server.ts` for the trigger points | `server/shared/services/mailer.ts` |
 | Add a chart | A new endpoint in `server.ts` plus a `useQuery` in the relevant analytics view | `server/features/analytics/`, `web/features/analytics/` |
 
 ---
@@ -215,7 +215,7 @@ Things that look like they work, names that mean something unexpected, and code 
 | Know what is broken and how badly | [01B-findings-register.md](01B-findings-register.md) |
 | Fix the security and privacy problems, in order | [01C-security-map.md](01C-security-map.md), section 9 |
 | Reorganize the code | [01D-restructure-plan.md](01D-restructure-plan.md) |
-| See the original, shallower map | [../01-codebase-map.md](../phase-1-codebase-map/01-codebase-map.md), with corrections listed in [01A section 1](01A-system-trace.md#1-corrections-to-docs01-codebase-mapmd) |
-| Know what the panel asked for | [PROMPT-db-revisions.md](../phase-1-codebase-map/PROMPT-db-revisions.md), which quotes the defense form verbatim |
-| See the database as the team defines it | [../reference/AdRIC_DB_Schema.sql](../reference/AdRIC_DB_Schema.sql), and note it disagrees with `schema.prisma` in six places ([01A section 3.5](01A-system-trace.md#35-the-two-schemas-and-where-they-disagree)) |
-| Follow open decisions | [../HANDOFF.md](../HANDOFF.md) |
+| See the original, shallower map | `../01-codebase-map.md`, with corrections listed in [01A section 1](01A-system-trace.md#1-corrections-to-docs01-codebase-mapmd) |
+| Know what the panel asked for | `PROMPT-db-revisions.md` (prompt file removed in the cleanup, see git history at b7f4e511), which quotes the defense form verbatim |
+| See the database as the team defines it | `../reference/AdRIC_DB_Schema.sql`, and note it disagrees with `schema.prisma` in six places ([01A section 3.5](01A-system-trace.md#35-the-two-schemas-and-where-they-disagree)) |
+| Follow open decisions | `../HANDOFF.md` |
