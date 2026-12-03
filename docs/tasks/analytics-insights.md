@@ -1,10 +1,10 @@
 # Analytics insights brief (rule-based advice notes, plus loans per week)
 
 **Branch:** `feat/analytics-insights` from `main` `15d4e36`, in its own worktree `C:\dev\cap-analytics`.
-**Issue:** #155 (Raiki creates it first). PR title: `feat(analytics): rule-based insights and loans per week (#155)`.
-**Owner:** Raiki's agent (server and screens). Joel is in class.
-**Deadline:** PR ready **Sat Nov 7, 10:00**; merged and deployed by noon (Doc Joel's Director UAT ~3 pm). **Feature freeze Sat 18:00.**
-**Source of intent:** Macy's bundle `AdRIC_AMS_Actionable_Analytics_Implementation_Plan.md` (v2.1, Nov 3). This brief adapts it to the real repo and **wins where they differ**. Repo rules: `AGENTS.md`, `CLAUDE.md`, `docs/contracts/lifecycle.md`.
+**Issue:** #155 (the reviewer creates it first). PR title: `feat(analytics): rule-based insights and loans per week (#155)`.
+**Owner:** the reviewer's agent (server and screens). The frontend developer is in class.
+**Deadline:** PR ready **Sat Nov 7, 10:00**; merged and deployed by noon (the AdRIC Director's Director UAT ~3 pm). **Feature freeze Sat 18:00.**
+**Source of intent:** the team leader's bundle `AdRIC_AMS_Actionable_Analytics_Implementation_Plan.md` (v2.1, Nov 3). This brief adapts it to the real repo and **wins where they differ**. Repo rules: `AGENTS.md`, `CLAUDE.md`, `docs/contracts/lifecycle.md`.
 
 ---
 
@@ -14,12 +14,12 @@ When a TSG staff member, the Secretary, the Director or a Lab Head opens Analyti
 
 Also (P2, cut first): a **loans per week** chart for CAP1DEF comment 8 ("time element for utilization").
 
-## 2. Decisions already made (Raiki, Nov 6)
+## 2. Decisions already made (the reviewer, Nov 6)
 
 | # | Decision |
 |---|---|
-| D1 | **Plain Prisma queries** in `server/features/analytics/` (repository, service). **No stored procedures, views or triggers** (plan 0b). Stored procedures go to Recommendations (Macy writes it). |
-| D2 | **Five rules: WAR-01, LOAN-02, REP-03, LIFE-04, COND-05.** COND-05 replaces DEMAND-05 (Macy's documented fallback). **DEMAND-05 (cross-lab borrowing) goes to Recommendations** (Macy agreed). |
+| D1 | **Plain Prisma queries** in `server/features/analytics/` (repository, service). **No stored procedures, views or triggers** (plan 0b). Stored procedures go to Recommendations (the team leader writes it). |
+| D2 | **Five rules: WAR-01, LOAN-02, REP-03, LIFE-04, COND-05.** COND-05 replaces DEMAND-05 (the team leader's documented fallback). **DEMAND-05 (cross-lab borrowing) goes to Recommendations** (the team leader agreed). |
 | D3 | **LIFE-04 age limits are demo-only**: MONITOR 60, ROUTER 60, DEV_KIT 48 months. Other categories never trigger. The note says "review point, not policy". |
 | D4 | On-request evaluation, nothing stored, no scheduler. |
 | D5 | CAP1DEF 8 chart is **P2**: built only after P1 is done and checked; skipped if it doesn't fit or goes badly. |
@@ -37,7 +37,7 @@ Also (P2, cut first): a **loans per week** chart for CAP1DEF comment 8 ("time el
 | **COND-05** condition dropping | the asset's two latest **TSG** inspections (every type except `SELF_REPORT`) are on different days and the latest condition is worse. Order: Perfect < Operational < Minor Drift < Degraded < Critical Defect | HIGH if the latest is Critical Defect, else MEDIUM | Operational | "Condition dropping" |
 
 Notes on the adaptations (write them in the Decision Log, section 9):
-- LOAN-02 counts Return Requested too, because the asset is still the borrower's until TSG receives it (contract overdue rule). Macy's draft had only On Loan.
+- LOAN-02 counts Return Requested too, because the asset is still the borrower's until TSG receives it (contract overdue rule). The team leader's draft had only On Loan.
 - REP-03 counts every ticket type, not only TSG Maintenance: our server allows only one open ticket per asset, so duplicate borrower reports can't inflate the count, and a borrower report or a damaged return is a real repair incident.
 - Use `COUNT(DISTINCT ...)` or group before joining, so joins never multiply rows.
 
@@ -51,7 +51,7 @@ Notes on the adaptations (write them in the Decision Log, section 9):
 | LIFE-04 | "{asset} was bought {N} months ago, past this category's review point ({L} months, a review point, not policy)." | "Review whether it still suits the lab's work." | "Check its condition if a review is due." | "Review replacement planning. This is not a disposal approval." |
 | COND-05 | "{asset}'s condition went from {prev} to {latest} between its last two TSG inspections." | "Consider asking TSG why the condition dropped." | "Review the inspection history and decide if it needs work." | "Review assets whose condition is dropping." |
 
-Each insight also carries 1 or 2 **alternatives** (Macy's section 5 lists) and **evidence** rows, for example: warranty date; return-by date and borrower name (the borrower's name only, as on the loan screens); ticket ids with dates; purchase date and category; the two inspection dates and conditions.
+Each insight also carries 1 or 2 **alternatives** (the team leader's section 5 lists) and **evidence** rows, for example: warranty date; return-by date and borrower name (the borrower's name only, as on the loan screens); ticket ids with dates; purchase date and category; the two inspection dates and conditions.
 
 ## 4. Who sees what (server-side scope)
 
@@ -117,14 +117,14 @@ Typecheck must stay 25 or lower; build passes; all tests pass.
 - `docs/tasks/analytics-insights.md` = this brief (commit 1), with a **Decision Log** table at the end (date, item, what changed and why), starting with D1 to D5 and the two adaptations in section 3.
 - Contract: the new route(s).
 - AGENTS.md test count.
-- A short "For Macy" note in the task file: what shipped, the rule thresholds, and the Recommendations items (stored procedures or views with an EXECUTE-only reporting account if data grows; DEMAND-05 cross-lab borrowing review; category age limits set by policy; persistent insight history).
+- A short "For the team leader" note in the task file: what shipped, the rule thresholds, and the Recommendations items (stored procedures or views with an EXECUTE-only reporting account if data grows; DEMAND-05 cross-lab borrowing review; category age limits set by policy; persistent insight history).
 
 ## 10. Stops
 
 - **Stop 0 (plan, short):** confirm the repo facts this brief relies on (role checks the analytics routes use, how the Lab Head's lab is found, `released_at`/`closed_at`, condition enum order, where analytics types live), list files, ask only blocking questions in the AGENTS.md format. Commit 1 (the brief) only.
 - **Stop 1:** server P1 (rules, route, tests, contract). Report counts.
 - **Stop 2:** screens P1 (panel, three home previews). Typecheck, build, tests.
-- **Stop 3:** P2 utilization, only if Raiki says go.
+- **Stop 3:** P2 utilization, only if the reviewer says go.
 - **Stop 4:** hand checks with Playwright on local `adric_uat_check` (start script, ports 4000 and 5173 free), one per role at least, a qualifying and a suppressed case per rule where the data allows (create data through the app or API on the local copy only), then docs and the PR text. Never CCS Cloud.
 
 ## 11. Not in this work
@@ -138,19 +138,19 @@ Stored procedures, DEMAND-05, admin-editable thresholds, saved dismissals or ins
 | Date | Item | What changed and why |
 |---|---|---|
 | 2026-11-06 | D1 | Plain Prisma queries in `server/features/analytics/` (repository, service). No stored procedures, views or triggers. Stored procedures go to Recommendations. |
-| 2026-11-06 | D2 | Five rules: WAR-01, LOAN-02, REP-03, LIFE-04, COND-05. COND-05 replaces DEMAND-05 (Macy's documented fallback). DEMAND-05 (cross-lab borrowing) goes to Recommendations. |
+| 2026-11-06 | D2 | Five rules: WAR-01, LOAN-02, REP-03, LIFE-04, COND-05. COND-05 replaces DEMAND-05 (the team leader's documented fallback). DEMAND-05 (cross-lab borrowing) goes to Recommendations. |
 | 2026-11-06 | D3 | LIFE-04 age limits are demo-only: Monitor 60, Router 60, Dev Kit 48 months. Other categories never fire. The note says "review point, not policy". |
 | 2026-11-06 | D4 | Evaluated on request. Nothing stored, no scheduler. |
 | 2026-11-06 | D5 | The loans per week chart (CAP1DEF 8) is P2: built only after P1 is done and checked. |
-| 2026-11-06 | LOAN-02 adaptation | Counts Return Requested as well as On Loan, because the asset is still the borrower's until TSG receives it (the contract's overdue rule). Macy's draft had only On Loan. |
+| 2026-11-06 | LOAN-02 adaptation | Counts Return Requested as well as On Loan, because the asset is still the borrower's until TSG receives it (the contract's overdue rule). The team leader's draft had only On Loan. |
 | 2026-11-06 | REP-03 adaptation | Counts every ticket type, not only TSG Maintenance. The server allows one open ticket per asset, so duplicate borrower reports cannot inflate the count, and a borrower report or a damaged return is a real repair incident. Tickets are read one row each, so no join multiplies rows. |
-| 2026-11-06 | "Today" (Raiki, Q1 = B) | `asOf` comes from `serverToday()` in `assetState.ts`, the server's local day, so LOAN-02 agrees with the overdue flag, the warranty check at receipt and the reminders. The deploy starts the API with `TZ=Asia/Manila` under pm2. DATE columns (`warranty_expiry`, `procurement_date`, `return_by`) are compared as their UTC yyyy-mm-dd, like `dateOnly()` in `assetState.ts`. DateTime columns (`reported_at`, `inspected_at`) use the local day, `serverToday(d)`, as `notifications.service.ts` does. The service still takes `asOf` as a parameter for tests. A fix for `serverToday()` on a UTC host comes after Nov 9. |
+| 2026-11-06 | "Today" (the reviewer, Q1 = B) | `asOf` comes from `serverToday()` in `assetState.ts`, the server's local day, so LOAN-02 agrees with the overdue flag, the warranty check at receipt and the reminders. The deploy starts the API with `TZ=Asia/Manila` under pm2. DATE columns (`warranty_expiry`, `procurement_date`, `return_by`) are compared as their UTC yyyy-mm-dd, like `dateOnly()` in `assetState.ts`. DateTime columns (`reported_at`, `inspected_at`) use the local day, `serverToday(d)`, as `notifications.service.ts` does. The service still takes `asOf` as a parameter for tests. A fix for `serverToday()` on a UTC host comes after Nov 9. |
 | 2026-11-06 | Route answer shape | The fields sit next to `success: true` with no `data` wrapper, as the brief's section 5 shows. The other analytics routes use `{ success, data }`. |
 | 2026-11-06 | Contract row | The planned "Insights" row in `lifecycle.md` section 7.9 (replace soon, most requested, loans per week) is replaced by the section 5 shape. The snapshot and inventory report rows are untouched. The loan-length bullets under the table stay for the loans per week route (P2). |
 | 2026-11-06 | Rule details the brief left open | REP-03: a ticket reported exactly 180 days back counts, 181 does not. LIFE-04: whole months follow the calendar day (bought on the 8th, a month is complete on the 8th). COND-05: "the two latest" means the two newest TSG inspections; if they fall on the same day the rule does not look further back. |
 | 2026-11-06 | Sort order | HIGH, MEDIUM, PLANNING, then a per-rule urgency number (fewest warranty days, most days late, most tickets, most months old, biggest condition drop), then `id`. The brief names no number for COND-05, so the size of the drop is used. Numbers from different rules are compared as they are, which is only a tie-break inside one priority. |
-| 2026-11-06 | Alternatives text | Macy's plan file (`AdRIC_AMS_Actionable_Analytics_Implementation_Plan.md`) was not available to the agent. The one or two alternatives per rule in `insights.text.ts` are written by the agent in neutral words, for Macy to replace or confirm. |
-| 2026-11-06 | Alternatives text (replaced) | Alternatives are from Macy's plan section 5; COND-05 has none there, so its two are ours. They are other actions the person could take, not caveats. This replaces the agent's own draft in the line above. |
+| 2026-11-06 | Alternatives text | The team leader's plan file (`AdRIC_AMS_Actionable_Analytics_Implementation_Plan.md`) was not available to the agent. The one or two alternatives per rule in `insights.text.ts` are written by the agent in neutral words, for the team leader to replace or confirm. |
+| 2026-11-06 | Alternatives text (replaced) | Alternatives are from the team leader's plan section 5; COND-05 has none there, so its two are ours. They are other actions the person could take, not caveats. This replaces the agent's own draft in the line above. |
 | 2026-11-06 | Screens: where the panel goes | Full panel at the top of `StaffAnalyticsView`, `LabHeadAnalyticsView` and `DirectorAnalyticsView` (above the filters and charts). Top 3 on Staff System Overview, Director Overview and the top of `LabHeadLoanRequests` (the Lab Head Requests page). "See all in Analytics" goes to `/staff/health`, `/lab-head/health` and `/adric-director/analytics` by `roleToSlug`. |
 | 2026-11-06 | Screens: lab filter | The Director's existing lab filter picks the lab for the panel (its `centerId` from the lab list). The Staff view has a lab filter made of fixed names with no lab ids, so its panel always shows every lab. A Lab Head sends no lab. |
 | 2026-11-06 | Screens: related chart line | A card names its chart only when that chart is on the page: Staff "Warranties Ending in 90 Days" (warranty) and "Repair Operations Kanban Board" (repairs); Lab Head "Overdue Loans" (overdueLoans). The condition and lifecycle charts do not exist on any page, so those cards show no chart line. The home previews show none. |
@@ -162,7 +162,7 @@ Stored procedures, DEMAND-05, admin-editable thresholds, saved dismissals or ins
 | 2026-11-06 | Stop 3: average and busiest weeks | The average is over loans closed within the weeks shown (the brief did not say all time or the window), whole days from release day to closing day, one decimal, `null` with none. Busiest weeks are the three with most loans out, newer first on a tie, none when all are zero. |
 | 2026-11-06 | Stop 3: no share-of-time figure | The planned `timeOnLoanShare` in the contract (share of time on loan per lab) is not in section 7 and was not built; its contract bullet is gone. The old `averageLoanDays` bullet (open loans counted to now) is replaced by the closed-loans-only rule in section 7. |
 | 2026-11-06 | Stop 3: chart | `LoansPerWeekChart` is a bar chart of loans out per week, the busiest weeks in `primary` and the others in `secondary`, with the busiest weeks and the average loan length written under it. It is on Director Analytics (the existing lab filter picks the lab through its `centerId`, as for insights) and Lab Head Analytics (own lab), after the existing charts of the Director page and under the operational section of the Lab Head page. It has its own loading, error ("Loans per week are currently unavailable.") and empty ("No loans have been handed over in the last 12 weeks.") states. |
-| 2026-11-06 | After the hand checks: two changes to Macy's plan (Raiki) | H1 to H9 all passed on the first layout. Raiki then changed two items from Macy's plan: the landing preview (FR-06) is dropped, and the Operational and Strategic tabs (FR-05) are replaced by priority sections. This reverses the "top 3 on the home screens" part of section 6 of this brief and the "Screens: where the panel goes" row above. The server and the API are unchanged. |
+| 2026-11-06 | After the hand checks: two changes to the team leader's plan (the reviewer) | H1 to H9 all passed on the first layout. The reviewer then changed two items from the team leader's plan: the landing preview (FR-06) is dropped, and the Operational and Strategic tabs (FR-05) are replaced by priority sections. This reverses the "top 3 on the home screens" part of section 6 of this brief and the "Screens: where the panel goes" row above. The server and the API are unchanged. |
 | 2026-11-06 | Rework 1: Insights only on Analytics | The top 3 and its "See all in Analytics" link are removed from Staff System Overview, the Director Overview and the Lab Head Requests page. The preview code that only they used is deleted: the panel's `variant`, `analyticsPath` and `className` props, the preview branch, and the router link. The three home screens are back to their code from before this work. Done as `git revert` of the home-screen commit plus the panel clean-up, in one refactor commit. |
 | 2026-11-06 | Rework 2: Insights block | A header row (title, the count of notes not dismissed, and a Hide or Show button) over one wide card with three sections side by side: High, Medium, Planning, each with its count. Shown by default; Hide collapses it to the header row. Hide and Dismiss are component state only, so a reload brings everything back. The sections stack on a screen narrower than 1024 px (the `lg` breakpoint). |
 | 2026-11-06 | Rework 2: tabs dropped, sections scroll | The Operational and Strategic tabs are gone: Planning is the strategic one, so the "view" of a note no longer shows on screen (the server still sends it, and `?view=` still works). Each section has a fixed height of 31rem, which fits three cards at a 1440 px window (a card is about 155 px there), and scrolls for the rest. An empty section says "None"; when all three are empty the card says "No insights right now." Loading and error states are as before (the skeleton and "Insights are currently unavailable." under the header, with the charts still showing). Why, Dismiss and the related-chart line are kept. |
@@ -171,12 +171,12 @@ Stored procedures, DEMAND-05, admin-editable thresholds, saved dismissals or ins
 
 ---
 
-## For Macy
+## For the team leader
 
 **What shipped (issue #155).**
 
 - `GET /api/analytics/insights`: five rule-based advice notes, read-only, worked out on each request with plain Prisma queries. No stored procedures, views, triggers, AI, email or writes. Each note has a priority, an issue line, a preferred action worded for the viewer's role (Lab Head, TSG Staff and Secretary, Director), a "Why" section with the evidence rows and your section 5 alternatives, and a chart key.
-- The notes show in an Insights block at the top of the Staff, Lab Head and Director Analytics pages: one wide card with High, Medium and Planning side by side, a Hide or Show button, and a scrolling list in each section. Raiki dropped the landing preview (FR-06) and the Operational and Strategic tabs (FR-05) from your plan after the hand checks. A Lab Head sees only the lab they head. Dismiss and Hide last until the page reloads and save nothing.
+- The notes show in an Insights block at the top of the Staff, Lab Head and Director Analytics pages: one wide card with High, Medium and Planning side by side, a Hide or Show button, and a scrolling list in each section. The reviewer dropped the landing preview (FR-06) and the Operational and Strategic tabs (FR-05) from your plan after the hand checks. A Lab Head sees only the lab they head. Dismiss and Hide last until the page reloads and save nothing.
 - `GET /api/analytics/utilization` and the "Loans out per week" chart (CAP1DEF 8) on Director Analytics (with its lab filter) and Lab Head Analytics: loans out and released per week for the last 12 weeks, the three busiest weeks, and the average loan length.
 
 **Rule thresholds.**
@@ -203,7 +203,7 @@ COND-05 replaces DEMAND-05. The alternatives for COND-05 are ours, because your 
 
 ## Stop 4 browser checks
 
-Done by the agent with Playwright on the local `adric_uat_check` copy only (never CCS Cloud), on 2026-11-06, started with `C:\dev\uat-data\start-local-uat.ps1`. Raiki ran `C:\dev\uat-data\uat-insights-setup.sql` first. Its screenshots were deleted after the rework. This is the first layout (home previews and tabs); the reworked layout is checked below.
+Done by the agent with Playwright on the local `adric_uat_check` copy only (never CCS Cloud), on 2026-11-06, started with `C:\dev\uat-data\start-local-uat.ps1`. The reviewer ran `C:\dev\uat-data\uat-insights-setup.sql` first. Its screenshots were deleted after the rework. This is the first layout (home previews and tabs); the reworked layout is checked below.
 
 - **TSG (UAT Staff One):** System Overview shows the top 3 (UATI-005 and UATI-011 High loans, UATI-001 High warranty) and "See all in Analytics". Analytics shows 15 Operational and 1 Strategic. Every qualifying case appears with the right priority. UATI-003 (warranty 91 days) and UATI-006 (loan 7 days late) are absent. Why shows the evidence rows and "Other options", Dismiss lowers the tab count, the Strategic tab shows UATI-008, and the related-chart line shows on a warranty card ("Warranties Ending in 90 Days") and a repair card ("Repair Operations Kanban Board").
 - **Secretary:** not checked in the browser, because the UAT account list has no Secretary account. The Secretary is app role Staff, the same guard and the same panel as TSG, and the API test calls the route as the Secretary. UAT Staff Two (also TSG) was not opened.
@@ -216,7 +216,7 @@ Done by the agent with Playwright on the local `adric_uat_check` copy only (neve
 
 ## Stop 4 hand checks
 
-For Raiki. Database: the **local `adric_uat_check` copy only**, with the test data of `C:\dev\uat-data\uat-insights-setup.sql`. Never CCS Cloud. Start the app with `C:\dev\uat-data\start-local-uat.ps1`. Passwords are in `C:\dev\uat-data\uat-passwords.txt`.
+For the reviewer. Database: the **local `adric_uat_check` copy only**, with the test data of `C:\dev\uat-data\uat-insights-setup.sql`. Never CCS Cloud. Start the app with `C:\dev\uat-data\start-local-uat.ps1`. Passwords are in `C:\dev\uat-data\uat-passwords.txt`.
 
 **Run these on the same day you ran the setup.** The warranty of UATI-003 is set to 91 days away and the loan of UATI-006 to 7 days late, so a day later they are 90 days and 8 days and the two notes start to appear. After the checks, run `C:\dev\uat-data\uat-insights-cleanup.sql`. The demo data has its own notes too (CITe4D-0122, GAME-0001 and others), so the totals below are the totals on 2026-11-06; look for the UATI tags.
 
@@ -236,19 +236,19 @@ For Raiki. Database: the **local `adric_uat_check` copy only**, with the test da
 
 | # | Result (pass or fail) | Notes |
 |---|---|---|
-| H1 | Pass | Raiki: passed on the first layout. Describes the home-screen preview, removed after the rework. |
-| H2 | Pass | Raiki: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
-| H3 | Pass | Raiki: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
-| H4 | Pass | Raiki: passed on the first layout. Describes the home-screen preview, removed after the rework. |
-| H5 | Pass | Raiki: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
-| H6 | Pass | Raiki: passed on the first layout. Describes the home-screen preview, removed after the rework. |
-| H7 | Pass | Raiki: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
-| H8 | Pass | Raiki: passed on the first layout. |
-| H9 | Pass | Raiki: passed on the first layout. |
+| H1 | Pass | The reviewer: passed on the first layout. Describes the home-screen preview, removed after the rework. |
+| H2 | Pass | The reviewer: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
+| H3 | Pass | The reviewer: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
+| H4 | Pass | The reviewer: passed on the first layout. Describes the home-screen preview, removed after the rework. |
+| H5 | Pass | The reviewer: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
+| H6 | Pass | The reviewer: passed on the first layout. Describes the home-screen preview, removed after the rework. |
+| H7 | Pass | The reviewer: passed on the first layout. Describes the Operational and Strategic tabs, replaced after the rework. |
+| H8 | Pass | The reviewer: passed on the first layout. |
+| H9 | Pass | The reviewer: passed on the first layout. |
 
 ## Stop 4 browser checks: reworked layout
 
-Done by the agent with Playwright on the local `adric_uat_check` copy only, on 2026-11-06, with the same test data and a 1440 px window unless said. The app was started with `C:\dev\uat-data\start-local-uat.ps1` (a leftover app of Raiki's was already on ports 4000 and 5173, so the agent stopped it first and started its own). Screenshots are in `%TEMP%\insights-checks\` (`v2-01` to `v2-16`); the screenshots of the first layout were deleted. The agent signed in with a session cookie made by a script outside the repo, so no password was typed into the browser tool.
+Done by the agent with Playwright on the local `adric_uat_check` copy only, on 2026-11-06, with the same test data and a 1440 px window unless said. The app was started with `C:\dev\uat-data\start-local-uat.ps1` (a leftover app of the reviewer's was already on ports 4000 and 5173, so the agent stopped it first and started its own). Screenshots are in `%TEMP%\insights-checks\` (`v2-01` to `v2-16`); the screenshots of the first layout were deleted. The agent signed in with a session cookie made by a script outside the repo, so no password was typed into the browser tool.
 
 - **Home screens:** Staff System Overview, the Lab Head Requests page and the Director Overview have no Insights block and no "See all in Analytics" link.
 - **Staff Analytics:** header "Insights (16)" with Hide. Three sections side by side: High 4, Medium 11, Planning 1. The Medium section scrolls (1870 px of cards in a 496 px box). Hide leaves only the header row with the count and a Show button; Show brings the block back. Dismiss lowers the section count and the total (High 4 to 3, total 16 to 15). Why on a warranty card shows the date and the two other options, and the card names "Warranties Ending in 90 Days".
@@ -259,7 +259,7 @@ Done by the agent with Playwright on the local `adric_uat_check` copy only, on 2
 
 ## Stop 4 hand checks: reworked layout
 
-For Raiki, after the rework. H1 to H9 above were run on the first layout; H1, H4 and H6 describe the home-screen preview that was removed, and H2, H3, H5 and H7 describe the tabs. H10 and up replace them. Database: the **local `adric_uat_check` copy only**, with the test data of `C:\dev\uat-data\uat-insights-setup.sql` (run the checks on the day you ran the setup, or UATI-003 and UATI-006 start to show). Never CCS Cloud. Start the app with `C:\dev\uat-data\start-local-uat.ps1`. The totals are the totals on 2026-11-06, with the demo data's own notes in them.
+For the reviewer, after the rework. H1 to H9 above were run on the first layout; H1, H4 and H6 describe the home-screen preview that was removed, and H2, H3, H5 and H7 describe the tabs. H10 and up replace them. Database: the **local `adric_uat_check` copy only**, with the test data of `C:\dev\uat-data\uat-insights-setup.sql` (run the checks on the day you ran the setup, or UATI-003 and UATI-006 start to show). Never CCS Cloud. Start the app with `C:\dev\uat-data\start-local-uat.ps1`. The totals are the totals on 2026-11-06, with the demo data's own notes in them.
 
 | # | Role and screen | Clicks | What you should see |
 |---|---|---|---|
@@ -277,12 +277,12 @@ For Raiki, after the rework. H1 to H9 above were run on the first layout; H1, H4
 
 | # | Result (pass or fail) | Notes |
 |---|---|---|
-| H10 | Pass | Raiki: passed. |
-| H11 | Pass | Raiki: passed. |
-| H12 | Pass | Raiki: passed. |
-| H13 | Pass | Raiki: passed. |
-| H14 | Pass | Raiki: passed. |
-| H15 | Pass | Raiki: passed. |
-| H16 | Pass | Raiki: passed. |
-| H17 | Pass | Raiki: passed. |
-| H18 | Pass | Raiki: passed. |
+| H10 | Pass | The reviewer: passed. |
+| H11 | Pass | The reviewer: passed. |
+| H12 | Pass | The reviewer: passed. |
+| H13 | Pass | The reviewer: passed. |
+| H14 | Pass | The reviewer: passed. |
+| H15 | Pass | The reviewer: passed. |
+| H16 | Pass | The reviewer: passed. |
+| H17 | Pass | The reviewer: passed. |
+| H18 | Pass | The reviewer: passed. |

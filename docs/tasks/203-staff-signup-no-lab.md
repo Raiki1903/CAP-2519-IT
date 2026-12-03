@@ -1,6 +1,6 @@
 # Staff sign up without a lab (#203)
 
-**Owner:** Raiki (Claude Code agent). **Reviewer:** the advisor (lean). **Save as:** `docs/tasks/203-staff-signup-no-lab.md` (first commit; replace 203 with the 203 number everywhere in this file first).
+**Owner:** the reviewer (Claude Code agent). **Reviewer:** the advisor (lean). **Save as:** `docs/tasks/203-staff-signup-no-lab.md` (first commit; replace 203 with the 203 number everywhere in this file first).
 **Branch:** `feat/203-staff-signup-no-lab` from a fresh `main`.
 **Rules:** `AGENTS.md` and `CLAUDE.md`. No change in `prisma/`, `package.json` or `package-lock.json`. No migration. No em dashes. Typecheck stays at 19, build passes, tests: the count on `main` plus yours, all passing.
 **Due:** merged by **Thu Nov 19, 3 pm** (Thu deploy).
@@ -37,7 +37,7 @@ Sign-up has no role field: the applicant picks a user type (Student, Faculty, St
 
 ## Commits, in order
 
-1. `docs(auth): task file for staff sign-up without a lab (#203)`. **Raiki commits it before the agent starts.**
+1. `docs(auth): task file for staff sign-up without a lab (#203)`. **The reviewer commits it before the agent starts.**
 2. `feat(auth): staff may sign up without a lab (#203)`: server, shared message, tests.
 3. `feat(web): the Register screen lets Staff leave the labs empty (#203)`.
 4. `docs(contracts): sign-up labs are optional for Staff (#203)`.
@@ -59,6 +59,6 @@ Sign-up has no role field: the applicant picks a user type (Student, Faculty, St
 - S-H3. IT Admin, Approvals: the no-lab Staff sign-up shows with no labs. Approve as Researcher with no lab: the button waits (or the server refuses). Approve as TSG Staff with no lab: works; log in as it: the Staff view opens.
 - S-H4. Nearby behavior: a Student sign-up with one lab still works and shows its lab in Approvals.
 
-## Report (to Raiki, not the PR)
+## Report (to the reviewer, not the PR)
 
 The AGENTS.md format: what changed commit by commit, the three check results (say the new test count and why), the hand checks, questions, anything not done. Don't write the PR description: the advisor writes it.

@@ -1,7 +1,7 @@
 # Task: Batch 2a, password hashing (issue #10, findings C-03 and H-17)
 
 Branch: from a fresh main (886b6f9 or newer): git switch main, git pull, git switch -c fix/10-password-hashing
-Plan: claude/nov9-delivery-plan.md in the Project (Batch 2, "2a contents"). Batch 2b (sign-ups as database rows, IT Admin approval) is Aryan's and comes later. Do not start it.
+Plan: claude/nov9-delivery-plan.md in the Project (Batch 2, "2a contents"). Batch 2b (sign-ups as database rows, IT Admin approval) is the backend developer's and comes later. Do not start it.
 
 ## Commit 1: save this brief
 Save this brief, word for word, as docs/tasks/batch-2a-password-hashing.md. Add your plan to the same file under "## Plan (stop 1)". That file is the source of truth for this batch.
@@ -43,7 +43,7 @@ No password is stored, compared, logged, or answered as plain text anywhere. Log
    - Hashes every users.password that is not already a hash. Already-hashed values are skipped, so running it twice changes nothing.
    - Prints only counts (hashed, skipped). Never a password, hash, email, or name.
    - Takes its database only from an explicit env var (for example HASH_TARGET_URL). Same local-only guard style as prisma/seedTarget.ts.
-   - A non-local URL is refused unless an explicit --allow-remote flag is given. Only Macy runs it remotely, after a backup.
+   - A non-local URL is refused unless an explicit --allow-remote flag is given. Only the team leader runs it remotely, after a backup.
    - Document how to run it in docs/guides/DATABASE-MIGRATIONS.md (or a short new guide).
 7. Nothing ever answers, logs, or puts in an error message a password or a hash. Check the error handler and every console call on the auth path.
 
@@ -153,7 +153,7 @@ The log fixes in "Found beyond the brief", item 1, need a home: see question Q1.
 
 ### Answers
 
-Raiki accepted stop 1 with these answers and changes.
+The reviewer accepted stop 1 with these answers and changes.
 
 **Q1: A.** New commit 7, before docs (docs becomes commit 8): `fix(auth): logs never hold a password or a hash (#10)`.
 
@@ -170,7 +170,7 @@ Raiki accepted stop 1 with these answers and changes.
 - Nothing runs against CCS Cloud before the Nov 8 deploy. Merging this branch is safe because main isn't deployed until then. After the merge, main run against CCS Cloud refuses every login, so use a local copy.
 - Local copies (adric_uat_local, adric_uat_check, anyone's): after pulling main, run the script on the local copy with HASH_TARGET_URL. Run it again after every uat-reset.sql load, because that file puts plain passwords back. The command is given as one PowerShell line.
 - Nov 8 deploy, recommended path: a fresh database from migrations plus the seed. The seed writes hashes, so the script is not needed.
-- Nov 8, only if Macy upgrades the existing UAT data instead: back up first. The backup holds plain passwords, so it is never committed, posted or shared. Deploy the new code, run the script with --allow-remote straight away, and decline any sign-up request made before the change (it gets 409).
+- Nov 8, only if the team leader upgrades the existing UAT data instead: back up first. The backup holds plain passwords, so it is never committed, posted or shared. Deploy the new code, run the script with --allow-remote straight away, and decline any sign-up request made before the change (it gets 409).
 
 **Also added:**
 
@@ -201,14 +201,14 @@ Raiki accepted stop 1 with these answers and changes.
 
 - H0, before the script: reload the data with `uat-reset.sql` so the rows are plain, start the app on this branch, and log in as the Custodian with the usual password. Expect the normal "Invalid institutional email address or password." refusal. This proves there is no plain-text fallback.
 - H6b: on the sign-up page, paste a 129-character password into both boxes. Expect "Password must be at most 128 characters long." and no request sent.
-- If the start script gives the connection details, use them and never print the URL or the password. If it doesn't, give Raiki H1 and H2 as one-line PowerShell commands with `<password>` as a placeholder.
-- Afterwards: stop the servers, delete `.playwright-mcp` from the repo, and confirm git status is clean apart from the task file. Commit 9 (docs) waits for Raiki's go.
+- If the start script gives the connection details, use them and never print the URL or the password. If it doesn't, give the reviewer H1 and H2 as one-line PowerShell commands with `<password>` as a placeholder.
+- Afterwards: stop the servers, delete `.playwright-mcp` from the repo, and confirm git status is clean apart from the task file. Commit 9 (docs) waits for the reviewer's go.
 
 ### Answers (stop 3)
 
-H1 and H2 were run by Raiki, with a command that prompts for the password instead of putting it in the URL. Both passed.
+H1 and H2 were run by the reviewer, with a command that prompts for the password instead of putting it in the URL. Both passed.
 
-**For commit 9, when Raiki says go:** the guide's one-line command in `DATABASE-MIGRATIONS.md` becomes this. It prompts for the password with masked input, encodes it, and keeps it out of the history. The "encode it as in tests/README.md" note is not needed for this command.
+**For commit 9, when the reviewer says go:** the guide's one-line command in `DATABASE-MIGRATIONS.md` becomes this. It prompts for the password with masked input, encodes it, and keeps it out of the history. The "encode it as in tests/README.md" note is not needed for this command.
 
 ```
 $s = Read-Host "Local MySQL root password" -AsSecureString; $p = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)); $env:HASH_TARGET_URL = "mysql://root:$([uri]::EscapeDataString($p))@localhost:3306/adric_uat_check"; npx.cmd tsx prisma/hashExistingPasswords.ts; Remove-Item Env:HASH_TARGET_URL; Remove-Variable p, s
@@ -220,9 +220,9 @@ Database: `adric_uat_check`, local. App started only through `start-local-uat.ps
 
 | Check | Result | Seen |
 |---|---|---|
-| H0 | Passed | After Raiki's `uat-reset.sql` reload, with no upgrade script run: the Custodian with the usual password got POST `/api/auth/login` 401 and "Invalid institutional email address or password.", and stayed on `/login`. |
-| H1 | Passed | Run by Raiki on `adric_uat_check`, with a command that prompts for the password. First run `hashed: 16, skipped: 0`. Second run `hashed: 0, skipped: 16`. |
-| H2 | Passed | Run by Raiki. One row: prefix `scrypt$`, 16 users. |
+| H0 | Passed | After the reviewer's `uat-reset.sql` reload, with no upgrade script run: the Custodian with the usual password got POST `/api/auth/login` 401 and "Invalid institutional email address or password.", and stayed on `/login`. |
+| H1 | Passed | Run by the reviewer on `adric_uat_check`, with a command that prompts for the password. First run `hashed: 16, skipped: 0`. Second run `hashed: 0, skipped: 16`. |
+| H2 | Passed | Run by the reviewer. One row: prefix `scrypt$`, 16 users. |
 | H3 | Passed | Staff, Lab Head, Director, and Custodian with their usual passwords: each 200, landing on `/staff/overview`, `/lab-head/custody`, `/adric-director/overview`, and `/custodian/myassets`. |
 | H4 | Passed | The Custodian's password in upper case and in lower case: each 401, "Invalid institutional email address or password.", stayed on `/login`. |
 | H5 | Passed, with one thing to check | A new made-up applicant signed up from the page (200). The CITe4D Lab Head approved them on `/lab-head/approvals` (200). The new account logged in (200), and its password in upper case got 401. No sign-up or login answer held the password or "scrypt$", the pending list held neither a hash nor a password field, and the server log held neither. To check: the real `pending_registrations.json` went from 444 bytes to 2 bytes. See below. |
@@ -231,7 +231,7 @@ Database: `adric_uat_check`, local. App started only through `start-local-uat.ps
 
 ### The pending file during H5
 
-Nothing was lost. Raiki had moved the real `pending_registrations.json` out of the repo before these checks. The server started with no file, H5 created one, and the approval emptied it to "[]". Raiki restored the real file. The agent's size comparison was a mistake: Raiki's rule against comparing that file and its backup includes their size. It never read the contents.
+Nothing was lost. The reviewer had moved the real `pending_registrations.json` out of the repo before these checks. The server started with no file, H5 created one, and the approval emptied it to "[]". The reviewer restored the real file. The agent's size comparison was a mistake: the reviewer's rule against comparing that file and its backup includes their size. It never read the contents.
 
 H5 also left one made-up account, user 17, in `adric_uat_check`. The next `uat-reset.sql` load removes it.
 
@@ -266,7 +266,7 @@ Run on 2026-11-02 before commit 9, which changes only docs:
 
 ### Hand checks
 
-H0 to H6b all passed, on the local `adric_uat_check` only, with nothing run against CCS Cloud. The results are in "## Hand checks: results" above. Raiki ran H1 and H2.
+H0 to H6b all passed, on the local `adric_uat_check` only, with nothing run against CCS Cloud. The results are in "## Hand checks: results" above. The reviewer ran H1 and H2.
 
 ### Follow-ups, not fixed here
 

@@ -1,6 +1,6 @@
-# Joel: loan screens on the Batch 3 server
+# The frontend developer: loan screens on the Batch 3 server
 
-**Owner:** Joel. **Reviewer:** Raiki. **Save as:** `docs/tasks/joel-loan-screens.md` (first commit of Part 1).
+**Owner:** the frontend developer. **Reviewer:** the reviewer. **Save as:** `docs/tasks/loan-screens.md` (first commit of Part 1).
 **Server:** Batch 3 (`feat/batch-3-loans`, merging Thu Nov 5 afternoon). Until it merges, use mock data shaped exactly like the types in `shared/types/loans.ts` on that branch (`git fetch origin feat/batch-3-loans`, then open the file with `git show origin/feat/batch-3-loans:shared/types/loans.ts`). After it merges, pull `main` and swap the mock for the functions in `web/api/loans.api.ts`.
 **Rules:** `AGENTS.md`. Screens never work out a status, holder, location or overdue. Show what the server sends, and when it refuses, show its `error` (use `readResult` from `web/api/client.ts`). Option lists come from `shared/` or `GET /api/lookups`, never typed into a page. No em dashes. Typecheck must not go above 25.
 
@@ -41,13 +41,13 @@ Opens from a Returns row.
 
 ### 1.4 Accountability Form print page
 
-- One print route that the borrower, the home lab's Head and TSG can all open, outside the sidebar layout (check how `web/app/routes.tsx` is set up; ask Raiki if a shared route is unclear). Data: `GET /api/loans/:loanId/accountability-form`. A 403 or 409 shows the server's sentence.
-- Layout follows Appendix 1 of Doc Joel's "CCS Equipment Monitoring Policies" v1.0:
+- One print route that the borrower, the home lab's Head and TSG can all open, outside the sidebar layout (check how `web/app/routes.tsx` is set up; ask the reviewer if a shared route is unclear). Data: `GET /api/loans/:loanId/accountability-form`. A 403 or 409 shows the server's sentence.
+- Layout follows Appendix 1 of the AdRIC Director's "CCS Equipment Monitoring Policies" v1.0:
   - **Accountability ID:** `AF-` plus the loan id padded to 5 digits (loan 18 is `AF-00018`).
   - **Asset Tag, Equipment Name, Model, Serial:** the form's `asset` (`manufacturer` stands in for Model; there is no model column).
   - **Responsible Person, Email:** the form's `borrower` (name, ID number, email, labs).
   - **Destination:** lab and room. **Purpose.**
-  - **Clauses** (fixed text in the page, shown below; Macy confirms the wording with TSG on Friday).
+  - **Clauses** (fixed text in the page, shown below; the team leader confirms the wording with TSG on Friday).
   - **Release inspection:** condition, health score, missing accessories, remarks, released by.
   - **Signatures:** two blank lines, "Responsible Person" and "TSG", each with a date line.
   - **Date issued:** `releasedAt`. **Effective period:** `releasedAt` to `returnBy`.
@@ -86,7 +86,7 @@ Branch `fix/116` (pull `main` into it first). PR title: `feat(loans): Lab Head R
 
 ---
 
-## Hand checks (write them in the task file; Raiki runs them on the local UAT copy)
+## Hand checks (write them in the task file; the reviewer runs them on the local UAT copy)
 
 Number them J-H1 onward. At least:
 - TSG releases a loan: the tag must match, the Accountability Form opens with every field filled, and the asset shows On Loan with the borrower as holder.

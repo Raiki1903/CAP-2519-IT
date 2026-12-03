@@ -1,7 +1,7 @@
 # Batch 3: the loan chain on the server
 
-**Owner:** Raiki (Claude Code agent). **Branch:** `feat/batch-3-loans`, from `main` after PR #141 (Batch 2b) merged (`e755bf9`).
-**Target:** merged Thu Nov 5 night (checkpoint 2). Joel wires his loan screens to it on Thu Nov 5; the loan demo is Thu night (checkpoint 3).
+**Owner:** the reviewer (Claude Code agent). **Branch:** `feat/batch-3-loans`, from `main` after PR #141 (Batch 2b) merged (`e755bf9`).
+**Target:** merged Thu Nov 5 night (checkpoint 2). The frontend developer wires their loan screens to it on Thu Nov 5; the loan demo is Thu night (checkpoint 3).
 **Source of truth:** this file. Contract: `docs/contracts/lifecycle.md` sections 1, 3, 4 (Loan), 5, 6, 7.3 and 7.10. Where this brief and the contract differ, this brief wins and the docs commit updates the contract.
 **Closes:** #87 (two-stage return: return request, then TSG receipt) and #131 (the bell matches people by display name).
 
@@ -92,8 +92,8 @@ One builder in `loans.service.ts` turns a loan row into the contract's `Loan` (s
 | Accountability Form data | `GET /api/loans/:loanId/accountability-form` | the borrower, the Head of the home lab, TSG | contract 7.3; 409 "This loan has not been released yet." |
 | Clearance record | `POST /api/users/:userId/clearance-record` | TSG | `{ person: { userId, name, idNumber, labs }, cleared, loans: Loan[] }` |
 
-- `GET /api/loans` **with no query keeps today's shape and its bridge map** (`SCREEN_LOAN_WORDS`), because screens Batch 3 does not touch still read it. Keep the TODO(H-07) note, reworded: the map goes when the last screen moves to the new lists (Joel's loan screens). With `?status=` it answers the new shape for TSG only.
-- **Accountability Form data** follows Appendix 1 of Doc Joel's "CCS Equipment Monitoring Policies" v1.0 (Accountability ID, asset tag, name, model, serial, Responsible Person and email, clauses, signatures, date issued and effective period). So the answer's `borrower` adds `email` (the borrower's own, shown only to the borrower, the home Head and TSG): `{ userId, name, idNumber, email, labs }`. The asset's `manufacturer` stands in for Model (there is no model column). The clauses are fixed text on Joel's page, not server data.
+- `GET /api/loans` **with no query keeps today's shape and its bridge map** (`SCREEN_LOAN_WORDS`), because screens Batch 3 does not touch still read it. Keep the TODO(H-07) note, reworded: the map goes when the last screen moves to the new lists (the frontend developer's loan screens). With `?status=` it answers the new shape for TSG only.
+- **Accountability Form data** follows Appendix 1 of the AdRIC Director's "CCS Equipment Monitoring Policies" v1.0 (Accountability ID, asset tag, name, model, serial, Responsible Person and email, clauses, signatures, date issued and effective period). So the answer's `borrower` adds `email` (the borrower's own, shown only to the borrower, the home Head and TSG): `{ userId, name, idNumber, email, labs }`. The asset's `manufacturer` stands in for Model (there is no model column). The clauses are fixed text on the frontend developer's page, not server data.
 - **Clearance record:** `cleared` from `isCleared` (`assetState.ts`). `loans`: the person's loans that reached Pending Release or later (released, open or closed after release), newest first. Writes a CLEARANCE_RECORD_PRINTED activity row (actor TSG, target the person, no email). Put the route in the loans feature (it reads loans); the path stays as in the contract.
 - **Overdue in analytics:** `analytics.service.ts` counts a loan as overdue unless it is Returned or Declined (TODO(H-04) there). Make it use the same rule as `isOverdue` (only On Loan or Return Requested past return-by). Its own commit.
 
@@ -108,14 +108,14 @@ One builder in `loans.service.ts` turns a loan row into the contract's `Loan` (s
 
 ## 4. Web (only today's loan screens, moved onto the new steps)
 
-**Joel builds the new loan screens** (TSG Releases and Returns tabs with the release dialog, the Accountability Form print page, the clearance print page, the Lab Head Requests redesign #116, My Loans). Batch 3 does **not** build those. It only keeps today's screens working on the new server, so `main` never breaks:
-- **`web/api/loans.api.ts`:** one function per endpoint in 3.2 to 3.6, typed with `shared/types/loans.ts`, so Joel calls them as they are. Remove `web/api/returns.api.ts` if nothing uses it.
+**The frontend developer builds the new loan screens** (TSG Releases and Returns tabs with the release dialog, the Accountability Form print page, the clearance print page, the Lab Head Requests redesign #116, My Loans). Batch 3 does **not** build those. It only keeps today's screens working on the new server, so `main` never breaks:
+- **`web/api/loans.api.ts`:** one function per endpoint in 3.2 to 3.6, typed with `shared/types/loans.ts`, so the frontend developer calls them as they are. Remove `web/api/returns.api.ts` if nothing uses it.
 - **Loan request form (`LoanForm.tsx`):** destination lab picker lists only the session's `labs`; optional room; sends `destinationCenterId`. Errors through `readResult`.
 - **Lab Head decisions** (today's Custody tab and the bell's buttons): call approve and decline; decline asks for remarks.
 - **Researcher "request return":** calls the return-request endpoint. Remove the browser-stored return requests (`browserOnly.tsx` returns part, `openReturnRequests.ts`).
 - **Staff Pending Returns and "Record Return":** the list from `GET /api/loans?status=RETURN_REQUESTED,ON_LOAN` (a walk-in can be received too), and Record Return calls receive with an inspection (condition, optional remarks; the existing form fields map onto `InspectionInput`). The Staff overview count reads the same list.
 - **The bell (`NotificationCenter.tsx`):** reads `GET /api/notifications/mine` instead of matching names and reading browser storage.
-- **Release has no screen in this batch** (Joel's Releases tab). Hand checks release through the browser console (section 8).
+- **Release has no screen in this batch** (the frontend developer's Releases tab). Hand checks release through the browser console (section 8).
 
 ## 5. Tests
 
@@ -161,13 +161,13 @@ Report typecheck, build and tests after every commit that changes code.
 
 ## 7. Not in Batch 3
 
-- The new loan screens, the Accountability Form and clearance print pages, the Lab Head Requests redesign (Joel, #116).
+- The new loan screens, the Accountability Form and clearance print pages, the Lab Head Requests redesign (the frontend developer, #116).
 - Maintenance receipt that ends a loan (Ended by Maintenance), Missing (Ended by Loss), the maintenance contract shape, `STATUS_CHECK_DUE` (Batch 5).
 - **For Batch 5 to decide:** marking missing or requesting retirement on an asset whose loan is still Pending Approval or Pending Release. Note it in the task file; do not change it here.
-- Removing the old `GET /api/loans` shape and its bridge map (after Joel's screens).
-- The demo seed (Raiki, after Batch 5).
+- Removing the old `GET /api/loans` shape and its bridge map (after the frontend developer's screens).
+- The demo seed (the reviewer, after Batch 5).
 
-## 8. Hand checks (for Raiki, `adric_uat_check` only)
+## 8. Hand checks (for the reviewer, `adric_uat_check` only)
 
 Under the heading **"Batch 3 hand checks"** in `docs/tasks/batch-3-loans.md`, numbered **3-H1** onward, in the order to run them, each with role, screen, clicks, expected result and database. Before them: ports 4000 and 5173 free, start through `C:\dev\uat-data\start-local-uat.ps1`. For release and the Accountability Form, give a one-line browser console command (logged in as TSG, `fetch` with the session cookie) and what it should print. At least:
 - A Researcher requests an asset of another lab: the destination picker lists only their own labs.
@@ -182,7 +182,7 @@ Under the heading **"Batch 3 hand checks"** in `docs/tasks/batch-3-loans.md`, nu
 
 ## Decisions
 
-Made by Raiki at Stop 0 (2026-11-05). Where they differ from the sections above, these win.
+Made by the reviewer at Stop 0 (2026-11-05). Where they differ from the sections above, these win.
 
 **Stop 0 answers:**
 
@@ -248,14 +248,14 @@ Build passes after every code commit. Typecheck stayed at 25 (the same 25 errors
 For the Recommendations document, from Batch 3:
 
 - **A borrower who later heads a lab cannot cancel or ask to return their own loan.** Those two routes are for a Researcher who heads no lab, as agreed at Stop 0. TSG can still receive such a loan as a walk-in.
-- **`GET /api/loans` with no query still sends every loan to every caller (M-02).** Today's screens read it. It goes, with the old row shape and its bridge map of screen words, when Joel's loan screens move to `/mine`, `/lab-requests` and `?status=`.
+- **`GET /api/loans` with no query still sends every loan to every caller (M-02).** Today's screens read it. It goes, with the old row shape and its bridge map of screen words, when the frontend developer's loan screens move to `/mine`, `/lab-requests` and `?status=`.
 - **Marking an asset missing, or requesting its retirement, while its loan is still Pending Approval or Pending Release** is not handled (section 7). Batch 5 decides.
 - **The Researcher's repair cards in the bell** are gone until Batch 5 finds them by user id.
 - **Loans migrated by Batch 1 have no `released_at` and no Loan Release inspection.** Screens that show a release must allow a null.
 
 ## Batch 3 hand checks
 
-Written for Raiki, to run by hand. The agent did not run them. Every check uses **`adric_uat_check` only** (the local copy), started through `C:\dev\uat-data\start-local-uat.ps1` on branch `feat/batch-3-loans`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Batch 3 hand checks` in `docs/tasks/batch-3-loans.md`; each check below names its number (3-H1 to 3-H14).
+Written for the reviewer, to run by hand. The agent did not run them. Every check uses **`adric_uat_check` only** (the local copy), started through `C:\dev\uat-data\start-local-uat.ps1` on branch `feat/batch-3-loans`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Batch 3 hand checks` in `docs/tasks/batch-3-loans.md`; each check below names its number (3-H1 to 3-H14).
 
 **Before the checks**
 
@@ -305,7 +305,7 @@ fetch("http://localhost:4000/api/auth/me",{credentials:"include"}).then(r=>r.jso
 - Database: `SELECT COUNT(*) FROM asset_loans l JOIN assets a ON a.asset_id=l.asset_id WHERE a.asset_tag='<A2>'` shows the same number as before the command.
 
 **3-H6. TSG releases the loan (console): the asset is On Loan with the borrower as holder, and the Accountability Form data comes back.** Role: UAT Staff One. Database: `adric_uat_check` (writes the release, one inspection, one activity row).
-- The bell has a red card "Loan Ready for Release: <A1 name>" with the tag "Waiting for Release". There is no release screen in this batch (Joel builds it), so release from the console:
+- The bell has a red card "Loan Ready for Release: <A1 name>" with the tag "Waiting for Release". There is no release screen in this batch (the frontend developer builds it), so release from the console:
 ```js
 fetch("http://localhost:4000/api/loans/<L1>/release",{method:"PUT",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({inspection:{condition:"OPERATIONAL",remarks:"Batch 3 release"}})}).then(r=>r.json()).then(console.log)
 ```
@@ -383,10 +383,10 @@ Promise.all([["POST","/api/assets/<A1>/borrow"],["PUT","/api/loans/<L1>/decision
 
 ## Batch 3 hand check results
 
-Run by Raiki on `adric_uat_check`. 3-H1 to 3-H14 pass, with these notes.
+Run by the reviewer on `adric_uat_check`. 3-H1 to 3-H14 pass, with these notes.
 
 - **Clearance Holds tab (the Stop 2 question): A.** It stays removed. It matched people by name; the server's overdue cards and the clearance record replace it.
 - **3-H8:** the second submit showed "This asset is not out on loan to you." This is a web check made before anything is sent, not the server's sentence. The database shows the return request was saved.
-- **3-H9:** the success message has no LOAN reference. Joel's Returns dialog replaces this screen.
+- **3-H9:** the success message has no LOAN reference. The frontend developer's Returns dialog replaces this screen.
 - **3-H11:** the overdue step failed on the check constraint `asset_loans_return_by_check` (`return_by >= DATE(requested_at)`), and loan 20 had already been received in 3-H12. Overdue is covered by `notifications.test.ts`. The command in 3-H11 now moves `requested_at` back too, and says to run it before 3-H12.
 - **Before the checks, step 3:** the L1 and L2 notes moved into 3-H1 and 3-H10, where the loans are made.

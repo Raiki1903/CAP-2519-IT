@@ -6,7 +6,7 @@
 
 ## Goal
 
-Remarks on an asset, shown in the asset modal, with a soft delete, and a read-only Asset Inventory page for the IT Admin. One additive migration. No package changes. Raiki approves the schema and migration change described here.
+Remarks on an asset, shown in the asset modal, with a soft delete, and a read-only Asset Inventory page for the IT Admin. One additive migration. No package changes. The reviewer approves the schema and migration change described here.
 
 ## Rules
 
@@ -16,7 +16,7 @@ Remarks on an asset, shown in the asset modal, with a soft delete, and a read-on
 - **Text:** trimmed, required, at most 500 characters (400 otherwise). Unknown asset 404. No editing route. Allowed in every asset status; a remark never changes the asset, so no lifecycle guard and no status change.
 - **History:** an asset with any remark row (deleted or not) counts as having history: `DELETE /api/assets/:assetTag` is refused (409) the same way it is for other history. Check how the delete check works today and extend it.
 
-## What Raiki knows from main (confirm at Stop 0)
+## What the reviewer knows from main (confirm at Stop 0)
 
 - `assets.routes.ts` has the benchmarks route with `requireAnyRole('TSG_STAFF', 'ADRIC_DIRECTOR', 'LAB_HEAD')` and the service keeps a Lab Head to their own lab. Copy that pattern (route-level role list plus the own-lab check in the service). `server/shared/services/permissions.ts` has the Lab Head helpers. Delete needs a service check (author, home Lab Head, or IT Admin), not only a route role list.
 - **Migrations:** the newest is `20261108120000_personal_funding_source`. Yours must have a later timestamp. Follow `docs/guides/DATABASE-MIGRATIONS.md` ("Writing a Phase 3 change", migrate diff against the test DB, read the SQL) and add the row to "The migrations so far". Never `migrate dev`, `db push` or `db pull`.
@@ -40,7 +40,7 @@ Remarks on an asset, shown in the asset modal, with a soft delete, and a read-on
 
 - **Stop 0, Plan:** confirm the facts, list files, the migration SQL you expect, questions in the AGENTS.md format.
 - **Stop 1, Server:** migration, `schema.prisma`, five layers, tests (each add, read and delete rule above, plus a `Promise.all` of two adds at once both saved), typecheck stays 25, build, `npm test` (say the new count).
-- **Stop 2, Web:** the modal section and the IT Admin page, typecheck, build, `npm test`. Then hand checks for Raiki on `adric_uat_check`, with the setup step first (the one-line PowerShell `prisma migrate deploy` on `adric_uat_check`). Checks:
+- **Stop 2, Web:** the modal section and the IT Admin page, typecheck, build, `npm test`. Then hand checks for the reviewer on `adric_uat_check`, with the setup step first (the one-line PowerShell `prisma migrate deploy` on `adric_uat_check`). Checks:
   - TSG, Director and the CITe4D Lab Head add a remark.
   - The HXIL Lab Head and a Researcher see remarks but no add box and no delete buttons.
   - TSG deletes their own remark but not the Director's.
@@ -53,7 +53,7 @@ Remarks on an asset, shown in the asset modal, with a soft delete, and a read-on
   - Deleting an asset with a remark is refused.
 - Don't use Playwright. Don't write PR text.
 
-## Decisions (Raiki, Nov 8)
+## Decisions (the reviewer, Nov 8)
 
 - Q1 (a): the column is `deleted_by_id`, like `resolved_by_id` and `completed_by_id`.
 - Q2 (b): everyone sees every remark author's name, a Researcher too. Only TSG, the Director, the Secretary and Lab Heads can add a remark, so an author is always an official, never a borrower. Holders and borrowers stay hidden as before.
@@ -63,7 +63,7 @@ Remarks on an asset, shown in the asset modal, with a soft delete, and a read-on
 
 ## Stop 2 hand checks
 
-Written for Raiki, to run by hand. Every check uses **`adric_uat_check` only** (the local copy), on branch `feat/169-asset-remarks`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Stop 2 hand checks` in `docs/tasks/169-asset-remarks.md`; the checks are H1 to H12. Each ends with a Pass line.
+Written for the reviewer, to run by hand. Every check uses **`adric_uat_check` only** (the local copy), on branch `feat/169-asset-remarks`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Stop 2 hand checks` in `docs/tasks/169-asset-remarks.md`; the checks are H1 to H12. Each ends with a Pass line.
 
 **Order.** Run them in order and in one sitting: each check uses the remarks the one before it left. The main asset is **CITe4D-0001, "ASUS TUF Gaming A15"** (Available, home lab CITe4D).
 

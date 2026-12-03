@@ -2,7 +2,7 @@
 
 Model: Opus 5.5, effort High.
 
-You work in the worktree `C:\dev\CAP-2519-IT-seed`, branch `feat/176-demo-seed` (from `origin/main` `475ff20c`). Another Claude Code session works in `C:\dev\CAP-2519-IT` on `web/` files at the same time: don't touch `web/`. Both sessions use the same local test database, so **ask Raiki before every `npm test`**.
+You work in the worktree `C:\dev\CAP-2519-IT-seed`, branch `feat/176-demo-seed` (from `origin/main` `475ff20c`). Another Claude Code session works in `C:\dev\CAP-2519-IT` on `web/` files at the same time: don't touch `web/`. Both sessions use the same local test database, so **ask the reviewer before every `npm test`**.
 
 **Commit 1:** this file, `docs/tasks/176-demo-seed.md`, as it is (`docs(tasks): add the demo seed brief (#176)`).
 
@@ -80,12 +80,12 @@ Extend `tests/db/demoSeed.test.ts` (it runs the seed on the emptied test databas
 ## Stops
 
 1. **Plan:** check the facts above against the code (what each service writes per step, the anonymized row, the log details texts, the routine queue rule, the warranty provider text). List the files and ask your questions in the AGENTS.md format. Stop.
-2. **Build:** one change per commit. Typecheck (must stay 25), build, `npm test` (ask Raiki first). Report what the seed prints. Stop.
-3. **Hand checks:** give Raiki one-line PowerShell commands to drop and recreate `adric_uat_check`, run `migrate deploy` and the seed on it (Raiki types the passwords), then checks H1 to H10, **read-only** (only looking at screens), across Staff, Lab Head, Researcher, Director, Secretary and IT Admin: Overview cards, Inventory with photos, an asset modal with history, remarks, project and present value, Loans tabs, Analytics loans per week and Insights, a Disposal Record print, IT Admin Users, Activity Log, Tickets. Read-only, because Raiki dumps this same database for the deploy. Stop.
+2. **Build:** one change per commit. Typecheck (must stay 25), build, `npm test` (ask the reviewer first). Report what the seed prints. Stop.
+3. **Hand checks:** give the reviewer one-line PowerShell commands to drop and recreate `adric_uat_check`, run `migrate deploy` and the seed on it (the reviewer types the passwords), then checks H1 to H10, **read-only** (only looking at screens), across Staff, Lab Head, Researcher, Director, Secretary and IT Admin: Overview cards, Inventory with photos, an asset modal with history, remarks, project and present value, Loans tabs, Analytics loans per week and Insights, a Disposal Record print, IT Admin Users, Activity Log, Tickets. Read-only, because the reviewer dumps this same database for the deploy. Stop.
 
-## Addendum (Raiki, 16:44): use the pre-UAT dump for names and photos
+## Addendum (the reviewer, 16:44): use the pre-UAT dump for names and photos
 
-Raiki says the pre-UAT dump is dummy data, so the seed may use it. This replaces the "first name Demo" part of "Made-up people only", the "Don't read the pre-UAT dump" rule and the Photos line above. The Excel rule (no names or property codes from it) still holds. Raiki tells you where the dump is.
+The reviewer says the pre-UAT dump is dummy data, so the seed may use it. This replaces the "first name Demo" part of "Made-up people only", the "Don't read the pre-UAT dump" rule and the Photos line above. The Excel rule (no names or property codes from it) still holds. The reviewer tells you where the dump is.
 
 - **Read it only with a script you write outside the repo** (for example in `C:\dev\uat-data\`). The script prints only what you need: asset names, categories and photos, and people's first and last names. Never print, copy or save passwords, emails or ID numbers. Don't load the dump into any database.
 - **Names:** new accounts may use first and last names from the dump. Emails stay `demo.*@dlsu.edu.ph`. The 11 existing accounts keep their names. The repo is public, so skip any name that looks like a real person (a team member, an adviser, a Lab Head, a TSG staff member) and anything that looks like a joke.

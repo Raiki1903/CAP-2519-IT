@@ -194,7 +194,7 @@ Status checked on 2026-09-26:
 
 ## 13. GitHub settings to turn on
 
-Someone with admin rights on the repo does these (Raiki, as owner).
+Someone with admin rights on the repo does these (the repo owner).
 
 | Setting | Where |
 |---|---|

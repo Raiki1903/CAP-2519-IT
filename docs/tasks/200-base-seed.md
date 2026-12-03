@@ -1,6 +1,6 @@
 # Base setup: a clean start with no demo data (#200)
 
-**Owner:** Raiki (Claude Code agent). **Reviewer:** the advisor (lean). **Save as:** `docs/tasks/200-base-seed.md` (first commit).
+**Owner:** the reviewer (Claude Code agent). **Reviewer:** the advisor (lean). **Save as:** `docs/tasks/200-base-seed.md` (first commit).
 **Branch:** `feat/200-base-seed` from a fresh `main` (after #186 and #197 are merged, if they are; else from `main` as it is).
 **Rules:** `AGENTS.md` and `CLAUDE.md`. **No change in `prisma/schema.prisma`, `prisma/migrations/`, `package.json` or `package-lock.json`.** No new package. No em dashes. Typecheck stays at 19, build passes, tests: the count on `main` plus yours, all passing.
 **Due:** merged by **Thu Nov 19, 3 pm** so it rides the Thu deploy. If it misses, it can still be pulled onto the server before the clean start (no migration, no web change).
@@ -64,6 +64,6 @@ New file `tests/db/baseSeed.test.ts`, run as a child process the way `tests/db/d
 - B-H4. Sign up a test account, approve it as TSG Staff with no labs, log in as it: Asset Inventory is empty; Reference Data lists 10 labs, **each with a Delete button** (nothing uses them), 20 categories; Register Asset in CITe4D gives the tag `CITe4D-0001`.
 - B-H5. typecheck 19, build passes, tests all pass (say the new count). The demo seed still works on another empty local database.
 
-## Report (to Raiki, not the PR)
+## Report (to the reviewer, not the PR)
 
 The AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. Don't write the PR description: the advisor writes it.

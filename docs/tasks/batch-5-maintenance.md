@@ -1,7 +1,7 @@
 # Batch 5: maintenance, disposal, Missing and Found on the server
 
-**Owner:** Raiki (Claude Code agent). **Branch:** `feat/batch-5-maintenance`, from `main` after PR #145 (`5e01392`).
-**Target:** merged **Fri Nov 6, about 5 pm**, deployed before Saturday's UAT (Lab Heads, then Doc Joel at 3 pm as Director).
+**Owner:** the reviewer (Claude Code agent). **Branch:** `feat/batch-5-maintenance`, from `main` after PR #145 (`5e01392`).
+**Target:** merged **Fri Nov 6, about 5 pm**, deployed before Saturday's UAT (Lab Heads, then the AdRIC Director at 3 pm as Director).
 **Source of truth:** this file. Contract: `docs/contracts/lifecycle.md` sections 3, 4 (Maintenance, Retirement, Missing and Found, Inspection types), 7.4, 7.5, 7.6 and 7.10. Where this brief and the contract differ, this brief wins and the docs commit updates the contract.
 **Closes:** nothing by number. Fixes H-05 (a second open ticket; inspections outside the step's transaction), H-06 (two ways to change a ticket), H-07 (maintenance texts, priority, retirement skipping Approved), M-07 (in-memory repeat check), M-13 (pathway packed into text), H-20 (unescaped disposal email).
 
@@ -11,7 +11,7 @@ Read first, fully: `AGENTS.md`, `CLAUDE.md`, `docs/contracts/lifecycle.md`, `doc
 
 ## 1. Why
 
-The frozen manuscript (1.3.4, 1.6.2.2, 1.6.2.4, 1.7 "Flexible Routine Health Inspections") and CAP1DEF comments 5 (warranty goes to the seller) and 6 (predefined issue options with suggested actions) need maintenance with issue types and warranty, a two-step disposal that the requester can't approve, Missing and Found, and routine inspections that skip assets that are out, in repair or retired. Batch 1 already added every column. Batch 5 builds the steps on the server and moves **today's** maintenance, disposal and inspection screens onto them, because Joel has no time for new ones before Saturday.
+The frozen manuscript (1.3.4, 1.6.2.2, 1.6.2.4, 1.7 "Flexible Routine Health Inspections") and CAP1DEF comments 5 (warranty goes to the seller) and 6 (predefined issue options with suggested actions) need maintenance with issue types and warranty, a two-step disposal that the requester can't approve, Missing and Found, and routine inspections that skip assets that are out, in repair or retired. Batch 1 already added every column. Batch 5 builds the steps on the server and moves **today's** maintenance, disposal and inspection screens onto them, because the frontend developer has no time for new ones before Saturday.
 
 Core principle: approval permits; TSG confirms the physical step; history is never overwritten.
 
@@ -108,7 +108,7 @@ Like Batch 3 section 4: no redesign, only enough for every role to do its part o
 
 - **`web/api/maintenance.api.ts`:** one function per endpoint in 3.2, typed from `shared/types`.
 - **Report an issue (`RepairForm.tsx`, and the "flag for repair" in `ReturnForm.tsx` if it still makes sense; say at Stop 0):** an issue type select from `issueTypes` that shows the chosen type's suggested action under it, and a description. It says "The asset stays with you until TSG receives it." Remove the dead outcome fields (#137) while there.
-- **Repairs board (Staff) and `RepairProgressDialog.tsx`:** columns by the new statuses and labels. Buttons follow the allowed moves only: Receive (inspection fields, reused from `IntakeWizard.tsx` or the shared component Joel may have added; check `main`), Start (stage, provider, warranty override reason when under warranty, with the "Under warranty until <date>" line shown), Change stage, Complete (outcome, remarks, inspection), Cancel. Each card shows the issue type, not a priority.
+- **Repairs board (Staff) and `RepairProgressDialog.tsx`:** columns by the new statuses and labels. Buttons follow the allowed moves only: Receive (inspection fields, reused from `IntakeWizard.tsx` or the shared component the frontend developer may have added; check `main`), Start (stage, provider, warranty override reason when under warranty, with the "Under warranty until <date>" line shown), Change stage, Complete (outcome, remarks, inspection), Cancel. Each card shows the issue type, not a priority.
 - **`StaffAnalyticsView.tsx` board:** drag and drop that called `updateRepairStatus` is removed; cards open the dialog instead (the server decides the moves).
 - **Researcher and Lab Head:** their ticket lists read the new list.
 
@@ -175,10 +175,10 @@ Report typecheck, build and tests after every code commit.
 
 - New maintenance or disposal screens (after Nov 9; today's screens move instead).
 - Evidence files, external service dates, a missing-case table, audit (P3, likely no-go).
-- Removing the old `GET /api/loans` shape (after Joel's loan screens).
-- The demo seed (Raiki, next).
+- Removing the old `GET /api/loans` shape (after the frontend developer's loan screens).
+- The demo seed (the reviewer, next).
 
-## 8. Hand checks (for Raiki, `adric_uat_check` only)
+## 8. Hand checks (for the reviewer, `adric_uat_check` only)
 
 Under the heading **"Batch 5 hand checks"**, numbered **5-H1** onward, in run order, each with role, screen, clicks, expected result and database. **Only setup goes before the checks** (ports, start script, accounts). Each value to write down (a tag, a ticket id) is noted inside the check where it first appears, and a later check names where it came from. Any database write is one line, on `adric_uat_check` only, and respects the table's check constraints. At least:
 - A Researcher reports an issue on an asset they hold: the issue type shows its suggested action; the asset stays On Loan and with them; a second report is refused with the server's sentence.
@@ -193,7 +193,7 @@ Under the heading **"Batch 5 hand checks"**, numbered **5-H1** onward, in run or
 
 ## Decisions
 
-Made by Raiki at Stop 0 (2026-11-05). Where they differ from the sections above, these win.
+Made by the reviewer at Stop 0 (2026-11-05). Where they differ from the sections above, these win.
 
 **Stop 0 answers:**
 
@@ -225,7 +225,7 @@ Made by Raiki at Stop 0 (2026-11-05). Where they differ from the sections above,
 - **History labels:** "Maintenance cancelled by" (kind `MAINTENANCE_CANCELLED`) and "Maintenance completed (<outcome>) by". A cancelled ticket keeps who cancelled it in `completed_by_id` and `completed_at`.
 - **Report checks who first, then the asset's status:** a Researcher who does not hold a Retired asset gets 403; TSG on the same asset gets 409.
 - **Test seed:** the seeded disposal now has a plain reason, pathway Recycle, a disposition reference, and TSG as the one who completed it. Tests that read the packed reason, the waiting-loan block or the word "reject" were updated.
-- **Shared `InspectionFields`** (condition and remarks) in `web/features/inspections/`, used by receive, complete, Found and the routine queue. `main` has no shared component from Joel.
+- **Shared `InspectionFields`** (condition and remarks) in `web/features/inspections/`, used by receive, complete, Found and the routine queue. `main` has no shared component from the frontend developer.
 
 **Accepted after commits 6 and 7:**
 
@@ -248,19 +248,19 @@ Made by Raiki at Stop 0 (2026-11-05). Where they differ from the sections above,
 2. **A metric recorded before the asset's category changed is still listed,** so no recorded value disappears.
 3. **A category with metrics never flags a health score** (only a category with no metrics flags a score below `HEALTH_SCORE_FLAG_BELOW`).
 
-**Accepted after Stop 2 (the merge of `main` with Joel's loan screens):**
+**Accepted after Stop 2 (the merge of `main` with the frontend developer's loan screens):**
 
-1. **Q1: A.** The Researcher's My Loans screen gets a "Report an issue" button on each On Loan and Return Requested row. It opens the existing asset detail, whose Request Repair button opens the same report form the old My Assets cards opened. No new form, no new types. Commit `6268233e`, in Joel's `web/features/loans/ResearcherMyLoans.tsx` (approved by Raiki).
+1. **Q1: A.** The Researcher's My Loans screen gets a "Report an issue" button on each On Loan and Return Requested row. It opens the existing asset detail, whose Request Repair button opens the same report form the old My Assets cards opened. No new form, no new types. Commit `6268233e`, in the frontend developer's `web/features/loans/ResearcherMyLoans.tsx` (approved by the reviewer).
 2. **Q2: A.** My Loans History also lists loans Ended by Maintenance and Ended by Loss, with the status label the server sends. Commit `ad051ef5`, same file.
 3. **Q3: left for after Nov 9.** The asset detail offers the report form only to Staff and Researcher views, so a Lab Head cannot report an issue from the screen, although the server allows it (the Head of the asset's home lab). It was like this before the merge. 5-H17 checks the Lab Head's report by console only.
 
-**Run order:** commits 1 to 5, then Stop 1. After Raiki's go: 9 and 10 (P1 web), then 6, 7 and 11 (P2), then 8 (P3), then 12 (docs), then Stop 2. If time runs short, cut from the bottom (8, then 11, 7, 6) and say so.
+**Run order:** commits 1 to 5, then Stop 1. After the reviewer's go: 9 and 10 (P1 web), then 6, 7 and 11 (P2), then 8 (P3), then 12 (docs), then Stop 2. If time runs short, cut from the bottom (8, then 11, 7, 6) and say so.
 
 **Issues:** the pull request also closes #65 (the 8-second repair guard) and #66 (the board statuses). The results in this file name both.
 
 ## Results (after commit 12)
 
-Branch `feat/batch-5-maintenance`, from `main` at `6a2376b3`. Nothing pushed (Raiki pulls `main` into the branch, pushes and opens the pull request). No schema change, no new package, nothing run against CCS Cloud. The pull request closes #65 (the 8-second repair guard) and #66 (the board statuses). Hand checks 5-H1 onward come at Stop 2 and have not been run.
+Branch `feat/batch-5-maintenance`, from `main` at `6a2376b3`. Nothing pushed (the reviewer pulls `main` into the branch, pushes and opens the pull request). No schema change, no new package, nothing run against CCS Cloud. The pull request closes #65 (the 8-second repair guard) and #66 (the board statuses). Hand checks 5-H1 onward come at Stop 2 and have not been run.
 
 | # | Commit | Hash | Typecheck | Tests | One line |
 |---|---|---|---|---|---|
@@ -297,7 +297,7 @@ Build passes after every code commit. Test moves from 631 to 690 (+59): commit 2
 
 ## Batch 5 hand checks
 
-Written for Raiki, to run by hand. The agent did not run them. Every check uses **`adric_uat_check` only** (the local copy), started through `C:\dev\uat-data\start-local-uat.ps1` on branch `feat/batch-5-maintenance`, after `main` was pulled in (Joel's #147 and #148 are in). Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Batch 5 hand checks` in `docs/tasks/batch-5-maintenance.md`; each check below names its number (5-H1 to 5-H20).
+Written for the reviewer, to run by hand. The agent did not run them. Every check uses **`adric_uat_check` only** (the local copy), started through `C:\dev\uat-data\start-local-uat.ps1` on branch `feat/batch-5-maintenance`, after `main` was pulled in (the frontend developer's #147 and #148 are in). Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Batch 5 hand checks` in `docs/tasks/batch-5-maintenance.md`; each check below names its number (5-H1 to 5-H20).
 
 **Order.** TSG first (5-H1 to 5-H10), then the Secretary and the Director (5-H11, 5-H12), then TSG once more (5-H13), then the Researcher and the Lab Heads (5-H14 to 5-H17), then three general checks (5-H18 to 5-H20). Two steps leave the by-role order because they need an earlier step by someone else: Complete Disposal (5-H13) needs the Director's approval from 5-H12, and the loan ending on receipt (5-H15) needs the Researcher's report, so TSG receives inside 5-H15.
 
@@ -315,7 +315,7 @@ Written for Raiki, to run by hand. The agent did not run them. Every check uses 
 7. **To read the database**, SELECT only, never a `password` column. PowerShell, it asks for the root password: `& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p adric_uat_check -e "<SELECT>"`. One check (5-H14) runs a single UPDATE on `adric_uat_check`, and says so. `condition` is a reserved word, so the SELECTs in 5-H8 and 5-H14 write it with backticks. PowerShell drops a single backtick inside double quotes, so in the command type each one twice (``` ``condition`` ```).
 8. These checks leave loans, tickets, disposals, inspections and activity rows in `adric_uat_check`. The next UAT reset removes them.
 
-**5-H1. TSG releases a loan on Joel's Releases tab; the merge left his screen working.** Role: UAT Staff One. Screen: "Asset Loans", Releases tab. Database: `adric_uat_check` (writes two releases, two Loan Release inspections).
+**5-H1. TSG releases a loan on the frontend developer's Releases tab; the merge left their screen working.** Role: UAT Staff One. Screen: "Asset Loans", Releases tab. Database: `adric_uat_check` (writes two releases, two Loan Release inspections).
 - The sidebar has one "Asset Loans" item and no "Pending Returns" item. The Releases tab lists L1 (A1) and L2 (M1).
 - On A1's row click Release. In the dialog type a wrong tag: "Confirm & Release Asset" stays disabled. Type A1's tag: it turns on. Leave the condition Operational, click it.
 - Expect: the green line "Loan #<L1> released successfully. Opening Accountability Form...", and a new browser tab with the Accountability Form for A1 (allow pop-ups for `localhost:5173` if the browser blocks it), borrower UAT Custodian One. The row leaves the Releases tab. Close the form tab. Release M1 (L2) the same way.

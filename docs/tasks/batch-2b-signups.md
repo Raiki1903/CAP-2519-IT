@@ -1,6 +1,6 @@
 # Batch 2b: sign-ups in the database, IT Admin approvals, login limit
 
-**Owner:** Raiki (Claude Code agent). **Branch:** `feat/batch-2b-signups`, from `main` **after Batch 1 (PR #139) merges**.
+**Owner:** the reviewer (Claude Code agent). **Branch:** `feat/batch-2b-signups`, from `main` **after Batch 1 (PR #139) merges**.
 **Target:** merged Wed Nov 4 (plan 0c: 2b right after Batch 1, then Batch 3).
 **Source of truth:** this file. Contract: `docs/contracts/lifecycle.md` sections 4 ("Sign-up and account"), 6, 7.1 and 7.7. Where this brief and the contract differ, this brief wins and commit 9 updates the contract.
 **Closes:** #136 (login rate limit). Folds in the 2a follow-ups and Stop 4 answer V.
@@ -49,7 +49,7 @@ New feature folder `server/features/users/` with the five layers.
 | Approve | `PUT /api/users/:userId/approve` | `{ role, centerIds: [] }` | `{ user: User }` | 400; 403; 404; 409 not Pending |
 | Reject | `PUT /api/users/:userId/reject` | `{ remarks? }` | `{ user: User }` | 403; 404; 409 not Pending |
 
-- `GET /api/users` in 2b answers only `status=PENDING`. Any other query answers 400 "Only status=PENDING is available for now." Module 6 (Aryan) widens it.
+- `GET /api/users` in 2b answers only `status=PENDING`. Any other query answers 400 "Only status=PENDING is available for now." Module 6 (the backend developer) widens it.
 - `User` is the contract shape (section 7, "Common objects"). It goes only to the IT Admin.
 - **Approve:** `role` is one of RESEARCHER, TSG_STAFF, ADRIC_DIRECTOR, ADRIC_SECRETARY, IT_ADMIN (there is no Lab Head role; heading a lab is set in module 6). `centerIds`: **at least one lab for RESEARCHER; zero or more for the other roles** (the seed's IT Admin, Director and Secretary have no lab). This clarifies the contract's "one or more labs"; commit 9 updates the contract. In one transaction, with the user row locked (`SELECT ... FOR UPDATE`) so two approvals can't both pass the Pending check: set `account_status` ACTIVE, `status_decided_at` now, `status_decided_by_id` the IT Admin; add the `user_roles` row; replace `user_centers` with `centerIds`; write SIGNUP_APPROVED (actor the IT Admin, target the user, details: the role key and lab codes).
 - **Reject:** same lock and Pending check; `account_status` REJECTED, decided at and by; `user_centers` rows removed; SIGNUP_REJECTED with the remarks in `details` (trimmed, at most 500 characters).
@@ -70,7 +70,7 @@ Today `appRoleFor` makes IT_ADMIN and ADRIC_SECRETARY accounts "Staff". Change i
 ### 3.5 Remove
 
 - `/api/auth/pending-registrations`, `/api/auth/approve-registration`, `/api/auth/reject-registration` (answer 404 after, like other removed routes).
-- Everything that reads or writes `pending_registrations.json` (`auth.repository.ts` load and save, the service's list, approve and reject). Keep the `.gitignore` line. Do not open or delete the file itself; Raiki moves it.
+- Everything that reads or writes `pending_registrations.json` (`auth.repository.ts` load and save, the service's list, approve and reject). Keep the `.gitignore` line. Do not open or delete the file itself; the reviewer moves it.
 - Types only used by those (`PendingRegistration`, `PendingRegistrationView`, `ApproveRegistrationInput` and the like).
 
 ### 3.6 Logs across the server (2a follow-up, widened)
@@ -82,7 +82,7 @@ Every `console.log`, `console.warn` and `console.error` in `server/`: no emoji; 
 ### 4.1 IT Admin view
 
 - New route group `/it-admin` with its own layout and nav, like the other views. The IT Admin lands on `/it-admin/approvals` after login. Other roles opening `/it-admin/*` see `NoAccess`. The IT Admin opening another view's URL sees `NoAccess`.
-- Nav for now: **Approvals** (with the count of pending sign-ups) and Account. Aryan's Users, Activity Log and Tickets pages join this nav in module 6; put pages in `web/pages/it-admin/` so his work slots in.
+- Nav for now: **Approvals** (with the count of pending sign-ups) and Account. The backend developer's Users, Activity Log and Tickets pages join this nav in module 6; put pages in `web/pages/it-admin/` so his work slots in.
 - **Approvals page** (`web/pages/it-admin/ApprovalsPage.tsx`), page title from the shared page titles: a table of pending sign-ups (name, email, ID number, user type, requested labs, requested on), oldest first.
   - **Approve** opens a dialog: Role (select, labels from shared constants), Labs (multi-select from `GET /api/lookups`, prefilled with the requested labs; required for Researcher), Approve. On success the row leaves the list.
   - **Reject** opens a dialog with optional remarks and Confirm.
@@ -140,9 +140,9 @@ Update tests that pin the old behavior in the same commit (AGENTS rule 5). New t
 
 Report typecheck, build and tests after every commit that changes code. Typecheck must stay at 32 or lower.
 
-## 8. Hand checks (for Raiki, `adric_uat_check` only)
+## 8. Hand checks (for the reviewer, `adric_uat_check` only)
 
-Under the heading **"Batch 2b hand checks"** in `docs/tasks/batch-2b-signups.md`, each with role, screen, clicks, expected result and database. Before them, Raiki moves `pending_registrations.json` out of the repo folder to `C:\dev\uat-data\`, then starts the app through `C:\dev\uat-data\start-local-uat.ps1` (ports 4000 and 5173 free). At least:
+Under the heading **"Batch 2b hand checks"** in `docs/tasks/batch-2b-signups.md`, each with role, screen, clicks, expected result and database. Before them, the reviewer moves `pending_registrations.json` out of the repo folder to `C:\dev\uat-data\`, then starts the app through `C:\dev\uat-data\start-local-uat.ps1` (ports 4000 and 5173 free). At least:
 - **2b-H1** Signed out, Sign Up: a new Student with two labs. The success text shows; the database has a PENDING row with those two labs.
 - **2b-H2** Sign Up again with the same email: the 409 sentence, no raw text. A non-DLSU email: the 400 sentence.
 - **2b-H3** Log in as the new account: "Your sign-up is waiting for IT Admin approval."
@@ -156,12 +156,12 @@ Under the heading **"Batch 2b hand checks"** in `docs/tasks/batch-2b-signups.md`
 
 ## 9. Not in 2b
 
-- Users page, role and lab changes, Head changes, deactivate, reactivate, anonymize, activity log page, tickets (module 6, Aryan).
+- Users page, role and lab changes, Head changes, deactivate, reactivate, anonymize, activity log page, tickets (module 6, the backend developer).
 - Email notifications (Recommendations: Mailgun). An in-app bell entry for new sign-ups (the count on the nav is enough for now).
-- Moving the Secretary to the oversight view (Joel, Batch 6 area).
+- Moving the Secretary to the oversight view (the frontend developer, Batch 6 area).
 ## Decisions
 
-Made by Raiki before and at Stop 0 (2026-11-03). Where they differ from the sections above, these win.
+Made by the reviewer before and at Stop 0 (2026-11-03). Where they differ from the sections above, these win.
 
 **Before Stop 0:**
 
@@ -228,7 +228,7 @@ For the Recommendations document, from Batch 2b:
 
 ## Batch 2b hand checks
 
-Written for Raiki, to run by hand. The agent did not run them. Every check uses **`adric_uat_check` only** (the local copy), started through `C:\dev\uat-data\start-local-uat.ps1`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Batch 2b hand checks` in `docs/tasks/batch-2b-signups.md`; each check below names its number.
+Written for the reviewer, to run by hand. The agent did not run them. Every check uses **`adric_uat_check` only** (the local copy), started through `C:\dev\uat-data\start-local-uat.ps1`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Batch 2b hand checks` in `docs/tasks/batch-2b-signups.md`; each check below names its number.
 
 **Before the checks**
 
@@ -297,7 +297,7 @@ Written for Raiki, to run by hand. The agent did not run them. Every check uses 
 
 ## Batch 2b hand checks: results
 
-Run by Raiki on 2026-11-04, on `adric_uat_check` (local) only, started through `start-local-uat.ps1`. Nothing was run against CCS Cloud. All checks passed.
+Run by the reviewer on 2026-11-04, on `adric_uat_check` (local) only, started through `start-local-uat.ps1`. Nothing was run against CCS Cloud. All checks passed.
 
 | Check | Result | Seen |
 |---|---|---|

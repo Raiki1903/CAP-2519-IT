@@ -3,7 +3,7 @@
 Running record of the migration in [01D section 9](../phase-1b-deep-map/01D-restructure-plan.md#9-ordered-migration-steps).
 Decision and comment standard: [01-restructure-decision.md](01-restructure-decision.md), [../guides/CODE-COMMENTS.md](../guides/CODE-COMMENTS.md).
 
-Branch: `refactor/feature-based-structure` from step 3 on (steps 0 to 2 were on `refactor/option-a-structure`, merged in PR #4). Steps 3 to 5 were merged into `main` in PR #15 and step 6 in PR #16. The fixes for issues #25 and #26 were merged in PR #33 (their own branch); step 8 continues from that merge. Step 8 part 1 was merged in PR #45, and part 2 continues from that merge (`9db4a4d7`). Step 8 part 2 was merged in PR #46, and step 9 continues from that merge (`8db5a88f`). Step 9 was merged in PR #50 and the Phase 2 API tests in PR #52; step 10 starts from that merge (`dd6db809`), on a fresh `refactor/feature-based-structure`. Step 10 was merged in PR #56; step 11 starts from that merge (`2256e0ad`), again on a fresh `refactor/feature-based-structure`. Step 11 was merged in PR #58; step 12 starts from that merge (`6cf95b29`), again on a fresh `refactor/feature-based-structure`, and runs in batches (batch 1: returns, transfers, disposals). Batch 1 was merged in PR #61; batch 2 (repairs, inspections) starts from that merge (`d571d697`), again on a fresh `refactor/feature-based-structure`. Batch 2 was merged in PR #64; batch 3 (auth, assets, and the borrowed reads) starts from that merge (`e3ac3e3f`), again on a fresh `refactor/feature-based-structure`. Batch 3 was merged in PR #77; batch 4 (analytics, the last batch) starts from that merge (`c407a232`), again on a fresh `refactor/feature-based-structure`. Batch 4 was merged in PR #90; step 13 runs in three parts (13a, 13b, 13c), each its own session and pull request, and 13a starts from that merge (`c8f50cfb`), again on a fresh `refactor/feature-based-structure`. 13a was merged in PR #91; 13b starts from that merge (`2c107afc`), again on a fresh `refactor/feature-based-structure`. 13b was merged in PR #93; 13c starts from that merge (`5ac94dcd`), again on a fresh `refactor/feature-based-structure`. 13c was merged in PR #97; step 14 starts from that merge (`3b5ed0b0`), again on a fresh `refactor/feature-based-structure`. From step 10 on, `npm test` runs after every commit and must stay at 305 passed; from step 13a on, at 309 (4 errorHandler tests added); from 13c on, at 385. Nothing here is pushed by the agent; Raiki pushes and opens the pull requests.
+Branch: `refactor/feature-based-structure` from step 3 on (steps 0 to 2 were on `refactor/option-a-structure`, merged in PR #4). Steps 3 to 5 were merged into `main` in PR #15 and step 6 in PR #16. The fixes for issues #25 and #26 were merged in PR #33 (their own branch); step 8 continues from that merge. Step 8 part 1 was merged in PR #45, and part 2 continues from that merge (`9db4a4d7`). Step 8 part 2 was merged in PR #46, and step 9 continues from that merge (`8db5a88f`). Step 9 was merged in PR #50 and the Phase 2 API tests in PR #52; step 10 starts from that merge (`dd6db809`), on a fresh `refactor/feature-based-structure`. Step 10 was merged in PR #56; step 11 starts from that merge (`2256e0ad`), again on a fresh `refactor/feature-based-structure`. Step 11 was merged in PR #58; step 12 starts from that merge (`6cf95b29`), again on a fresh `refactor/feature-based-structure`, and runs in batches (batch 1: returns, transfers, disposals). Batch 1 was merged in PR #61; batch 2 (repairs, inspections) starts from that merge (`d571d697`), again on a fresh `refactor/feature-based-structure`. Batch 2 was merged in PR #64; batch 3 (auth, assets, and the borrowed reads) starts from that merge (`e3ac3e3f`), again on a fresh `refactor/feature-based-structure`. Batch 3 was merged in PR #77; batch 4 (analytics, the last batch) starts from that merge (`c407a232`), again on a fresh `refactor/feature-based-structure`. Batch 4 was merged in PR #90; step 13 runs in three parts (13a, 13b, 13c), each its own session and pull request, and 13a starts from that merge (`c8f50cfb`), again on a fresh `refactor/feature-based-structure`. 13a was merged in PR #91; 13b starts from that merge (`2c107afc`), again on a fresh `refactor/feature-based-structure`. 13b was merged in PR #93; 13c starts from that merge (`5ac94dcd`), again on a fresh `refactor/feature-based-structure`. 13c was merged in PR #97; step 14 starts from that merge (`3b5ed0b0`), again on a fresh `refactor/feature-based-structure`. From step 10 on, `npm test` runs after every commit and must stay at 305 passed; from step 13a on, at 309 (4 errorHandler tests added); from 13c on, at 385. Nothing here is pushed by the agent; the reviewer pushes and opens the pull requests.
 
 ---
 
@@ -25,8 +25,8 @@ Branch: `refactor/feature-based-structure` from step 3 on (steps 0 to 2 were on 
 | 10 | Create the `server/` skeleton | Done (hand checks passed; 4 skipped, no Mailgun; 6 a team action) | `584d0c5f`, `7a40911b`, `5fd47ff0` (moves); `bd242d15` (behavior change, C-07) | `77f68fa7` | **71** (unchanged, same errors); `npm test` **305 passed** after every commit | 2026-10-09 |
 | 11 | Extract one backend feature end to end (loans) | Done (all 8 hand checks passed), merged in PR #58 | `0ba5feda`, `b3212304`, `2261a0dd` (moves and types) | `4a51c67a` | **71** (unchanged, same errors); `npm test` **305 passed** after every commit | 2026-10-09 |
 | 12 | Extract the remaining backend features | Batch 1 done (returns, transfers, disposals; all 9 hand checks passed), merged in PR #61. Batch 2 done (repairs, inspections; all 9 hand checks passed), merged in PR #64. Batch 3 done (auth with registrations, assets, and the borrowed reads folded; all 11 hand checks passed, 1 and 2 without their reload part, blocked by issue #49), merged in PR #77. Batch 4 done (analytics, the startup check, two folds, the backup job; `remainingRoutes.ts` deleted; all 10 hand checks passed, 2026-10-13), merged in PR #90. **Step 12 complete** | Batch 1: `86d166ee` (email lookups), `02147897` (returns), `574ded38` (transfers), `9e81ffc6` (disposals). Batch 2: `d4a473d6` (repairs), `3d8d4547` (inspections). Batch 3: `5b94aa9b` (auth), `c6cf958f` (assets), `569a175d` (borrowed reads). Batch 4: `9265911f` (analytics), `c5ff5d27` (behavior change: 22 old endpoints to legacy, unregistered), `94374139` (startup check), `13c33c2c` (two folds), `1a3b3bbd` (behavior change: backup job deleted, F-39) | Batch 1: `5dc2f47a`. Batch 2: `e30282a5`, `edad3003` (issue #53). Batch 3: `39bc37eb`; the hand checks and issue numbers recorded in a later docs commit. Batch 4: `1c83c84d`; the hand checks recorded in a later docs commit | Batches 1 to 3: **71** (unchanged, same errors). Batch 4: **68** (the three `is_documented` errors moved into `legacy/`, see detail); `npm test` **305 passed** after every commit | 2026-10-09, 2026-10-10, 2026-10-11 |
-| 13 | Add `errorHandler` and `requireAuth` (in three parts: 13a `errorHandler`, 13b session and roles, 13c the session user) | 13a and 13b done (merged in PR #91 and PR #93); 13c built 2026-10-15 (stop 2), plus the Return button `922096c8` (2026-10-16); all 17 hand checks passed (1 to 5 Raiki on CCS Cloud, 6 to 17 the agent in a browser on the local test database, 2026-10-16); merged in PR #97 (`3b5ed0b0`). **Step 13 complete** | 13a: `9c462ac9` (behavior change: body parser errors answer JSON), `62350584` to `7f56a1f8` (9 behavior changes, one per feature: generic 500s, H-16); docs `4f7bd647` (decisions). 13b: `fab7825a` to `680cd60a`, and `a984ffb2` (15 labelled behavior changes, among them the issue #49 fix and nine per-feature enforcement commits; see detail), tests `076490b7` and `68b5e20b`; docs `50889595`, `b4c83a76` (role table); after the hand checks, `128896fb` and `4c6bbc83` (2 more behavior changes), and after hand check 9, `4b5386d8` (1 more). 13c: docs `f42292b4` (plan), `3d618e05` (answers); `99325ed5` to `a77424ab` (21 labelled behavior changes, see detail), and `922096c8` (1 more, the Return button); tests `85818f81`, `5456eeed` | 13a: `b72cf6c3`. 13b: `50f33ac3`. 13c: `22f8bf17` | 13a: **68** (unchanged, same errors); `npm test` **309 passed** (305 plus 4 new errorHandler tests) from `9c462ac9` on. 13b: **68** (unchanged, same errors); **309**, then **372** from `68b5e20b` (63 new tests), **375** from `128896fb` (3 cache tests). 13c: **68** to **66** at `03a4bb20` (two H-13 errors removed with their lines; `85818f81` alone showed 79, fixed in `5456eeed`); **375**, **374** from `c31dabfa`, **372** from `4d04801a`, **385** from `85818f81` (13 new tests) | 2026-10-14, 2026-10-15 |
-| 14 | Baseline the migrations, add `prisma/seed.ts` | Built (stop 2, 2026-10-16); **all 6 hand checks passed** (Raiki, 2026-10-16, see "Step 14 hand checks: results"); pull request next. No change to the running app | Plan `a86ad23d`, answers `af20c294`; `e8ea5510` (schema key name), `cc0943f1` (Prisma CLI target), `dbd39cf7` (`.gitattributes`), `86ef314d` (baseline), `407d5224` (tests on migrations), `1e85f590` (seed), `ed9ad5f9` (`test-user.ts` deleted), `94eb672c` (SQL header, `prisma:pull` removed), `cc594a84` (seed tests), `33a61dab` (separator escape) | `27d94f04` | **66** to **65** at `ed9ad5f9` (the `test-user.ts` error, by message); `npm test` **385**, **391** from `cc594a84` (6 seed tests) | 2026-10-16 |
+| 13 | Add `errorHandler` and `requireAuth` (in three parts: 13a `errorHandler`, 13b session and roles, 13c the session user) | 13a and 13b done (merged in PR #91 and PR #93); 13c built 2026-10-15 (stop 2), plus the Return button `922096c8` (2026-10-16); all 17 hand checks passed (1 to 5 the reviewer on CCS Cloud, 6 to 17 the agent in a browser on the local test database, 2026-10-16); merged in PR #97 (`3b5ed0b0`). **Step 13 complete** | 13a: `9c462ac9` (behavior change: body parser errors answer JSON), `62350584` to `7f56a1f8` (9 behavior changes, one per feature: generic 500s, H-16); docs `4f7bd647` (decisions). 13b: `fab7825a` to `680cd60a`, and `a984ffb2` (15 labelled behavior changes, among them the issue #49 fix and nine per-feature enforcement commits; see detail), tests `076490b7` and `68b5e20b`; docs `50889595`, `b4c83a76` (role table); after the hand checks, `128896fb` and `4c6bbc83` (2 more behavior changes), and after hand check 9, `4b5386d8` (1 more). 13c: docs `f42292b4` (plan), `3d618e05` (answers); `99325ed5` to `a77424ab` (21 labelled behavior changes, see detail), and `922096c8` (1 more, the Return button); tests `85818f81`, `5456eeed` | 13a: `b72cf6c3`. 13b: `50f33ac3`. 13c: `22f8bf17` | 13a: **68** (unchanged, same errors); `npm test` **309 passed** (305 plus 4 new errorHandler tests) from `9c462ac9` on. 13b: **68** (unchanged, same errors); **309**, then **372** from `68b5e20b` (63 new tests), **375** from `128896fb` (3 cache tests). 13c: **68** to **66** at `03a4bb20` (two H-13 errors removed with their lines; `85818f81` alone showed 79, fixed in `5456eeed`); **375**, **374** from `c31dabfa`, **372** from `4d04801a`, **385** from `85818f81` (13 new tests) | 2026-10-14, 2026-10-15 |
+| 14 | Baseline the migrations, add `prisma/seed.ts` | Built (stop 2, 2026-10-16); **all 6 hand checks passed** (the reviewer, 2026-10-16, see "Step 14 hand checks: results"); pull request next. No change to the running app | Plan `a86ad23d`, answers `af20c294`; `e8ea5510` (schema key name), `cc0943f1` (Prisma CLI target), `dbd39cf7` (`.gitattributes`), `86ef314d` (baseline), `407d5224` (tests on migrations), `1e85f590` (seed), `ed9ad5f9` (`test-user.ts` deleted), `94eb672c` (SQL header, `prisma:pull` removed), `cc594a84` (seed tests), `33a61dab` (separator escape) | `27d94f04` | **66** to **65** at `ed9ad5f9` (the `test-user.ts` error, by message); `npm test` **385**, **391** from `cc594a84` (6 seed tests) | 2026-10-16 |
 
 Steps 6, 7, 9, and 13 change behavior on purpose, and so do step 8 part 2 in five labelled commits (team decisions H-18 and F-28, and M-07) and step 10 in one (C-07, the database fallbacks that 01D section 6 deletes). Every other step is a move or an addition. Step 11 has no behavior change, and neither have step 12 batches 1, 2, and 3. Step 12 batch 4 has two labelled behavior-change commits, both team decisions: the 22 old analytics endpoints answer 404 (`c5ff5d27`, 2026-10-08), and the backup job is deleted (`1a3b3bbd`, F-39, 2026-10-09). Step 13a has ten, all part of the step 13 decisions (2026-10-13): a body the parsers cannot read answers JSON (`9c462ac9`), and each feature's 500s answer a generic message instead of the raw error text (H-16, one commit per feature). Step 13b has eighteen, all from the 13b decisions (2026-10-13 and 2026-10-15): the session cookie, logout, CORS, the web changes, the issue #49 fix, one enforcement commit per feature, the per-login token, and, after the hand checks, the 60-second session lookup cache, a restore that survives a slow server, and the "session ended" notice in a tab logged out from another tab. Step 13c has twenty-one, all from the 13c decisions and answers (2026-10-13 and 2026-10-15): who acted comes from the session (six commits, one per feature), `/me` and the account update act on the caller only, user 1 becomes the named-for-no-one placeholder `POOL_CUSTODIAN_ID`, no id numbers in the custodian history, only the holder may request a transfer, four D2 commits hiding other people's names from a Custodian, and five web commits.
 
@@ -176,7 +176,7 @@ After this step, a search for `asset_loans` or `/borrow` in `src/` and `web/` fi
 
 **Verified (database unreachable on 2026-10-01, so no end-to-end run):** `npm run typecheck` reports 98. `npm run build` passes. `npx tsx server.ts` starts and listens on port 4000, and `PUT /api/asset_loans/abc/decision` answers with the expected "Invalid loan id" JSON.
 
-**Hand checks: passed.** Raiki ran the step 3 and step 4 hand checks against the database on 2026-10-02 and all passed. The list is kept for the record:
+**Hand checks: passed.** the reviewer ran the step 3 and step 4 hand checks against the database on 2026-10-02 and all passed. The list is kept for the record:
 
 1. As a Custodian, open an available asset and submit a borrow request. Expect the success screen, and a new `pending` row in `asset_loans`.
 2. Submit a borrow request with a field left empty or for a bad asset. Expect the error message under the form, not a blank screen.
@@ -225,7 +225,7 @@ Query strings for the three dashboard endpoints are still built at the call site
 
 **Not verified:** nothing was clicked in a browser and no request reached the database in this session.
 
-**Hand checks: passed.** Raiki ran the ten checks below against the database and all passed (reported 2026-10-03). Step 5 was merged into `main` in PR #15. The list is kept for the record:
+**Hand checks: passed.** the reviewer ran the ten checks below against the database and all passed (reported 2026-10-03). Step 5 was merged into `main` in PR #15. The list is kept for the record:
 
 1. *Assets.* Log in as each role and open the inventory. The asset list loads. Open one asset and check the custodian history loads. As Staff, register a new asset, edit it, then delete it.
 2. *Assets, error path.* Stop the server and try to register an asset. The form shows an error message, not a blank screen.
@@ -252,7 +252,7 @@ Query strings for the three dashboard endpoints are still built at the call site
 | `8dcd6120` | Types only | Two declared types are corrected to match the code |
 | `f8f43435` | Comments | File headers, TSDoc, inline comments |
 
-**A decision was asked for first.** The session's instruction was to stop and ask before deleting any localStorage-only action whose feature has no database replacement. Three were found. Raiki's answer (2026-10-03): **keep all three, isolated, with no behavior change; the team decides the real fix later.** They are recorded as open team decisions in the notes below.
+**A decision was asked for first.** The session's instruction was to stop and ask before deleting any localStorage-only action whose feature has no database replacement. Three were found. The reviewer's answer (2026-10-03): **keep all three, isolated, with no behavior change; the team decides the real fix later.** They are recorded as open team decisions in the notes below.
 
 **The team accepted all three changes that went beyond the plan (2026-10-04):** bell transfer buttons for the Lab Head only (item 3 below), the removal of `toggleClearanceHold` (item 7), and the two temporary state files `serverData.tsx` and `browserOnly.tsx`.
 
@@ -321,7 +321,7 @@ No new error appeared. 14 messages now name the type `SessionUser` where they sa
 
 ### Step 6 hand checks: passed
 
-Raiki ran the eleven checks below against the database and all passed. Step 6 was merged into `main` in PR #16. The list is kept for the record.
+The reviewer ran the eleven checks below against the database and all passed. Step 6 was merged into `main` in PR #16. The list is kept for the record.
 
 Two bugs were found while running them. Both exist on `main` before step 6 and are not caused by it, so they are fixed on their own branch after step 7, not in the restructure:
 
@@ -378,7 +378,7 @@ Someone using a real account sees no difference. A demo account that also exists
 
 ### Step 7 hand checks: passed
 
-Raiki ran the five checks below against the database and all passed (reported 2026-10-05): real logins work for each role, the old demo accounts are refused, a wrong password is refused, a login with the server stopped stays on the login page with an error, and the `dlsu_equipment_ms_db_v2` key does not come back. The list is kept for the record.
+The reviewer ran the five checks below against the database and all passed (reported 2026-10-05): real logins work for each role, the old demo accounts are refused, a wrong password is refused, a login with the server stopped stays on the login page with an error, and the `dlsu_equipment_ms_db_v2` key does not come back. The list is kept for the record.
 
 1. *Real accounts.* Log in as Staff (ITS and TSG), Lab Head, Custodian, and Director. Each lands on its own dashboard, and a reload keeps you logged in.
 2. *Old demo accounts.* Try two or three of the 11 accounts that were in the fake database (the list is in `git show fbfcccda:src/app/prismaClient.ts`, around line 200). Each is refused with "Invalid institutional email address or password." unless that same email and password also exist in the real database, in which case it logs in normally.
@@ -450,7 +450,7 @@ Same 93 errors, compared by file name, position, and message after each commit. 
 
 ### Step 8 part 1 hand checks: passed
 
-Raiki ran the seven checks below and all passed (reported 2026-10-07). Step 8 part 1 was merged into `main` in PR #45. The list is kept for the record.
+The reviewer ran the seven checks below and all passed (reported 2026-10-07). Step 8 part 1 was merged into `main` in PR #45. The list is kept for the record.
 
 Two bugs were found while running them. Both exist before step 8 and are not caused by the move, so they are tracked as GitHub issues #43 and #44 and are not fixed in the restructure:
 
@@ -544,7 +544,7 @@ Compared error by error after every commit, by file and message. No error was ad
 
 ### Step 8 part 2 hand checks: passed
 
-Raiki ran the thirteen checks below and all passed (reported 2026-10-08). Step 8 part 2 was merged into `main` in PR #46. The team's decisions on the part 2 notes are recorded in the notes table (Inspector Role, `RepairAlertCard`, the repeating intake serial) and in behavior change 2 above (the Inspections tab). The list is kept for the record.
+The reviewer ran the thirteen checks below and all passed (reported 2026-10-08). Step 8 part 2 was merged into `main` in PR #46. The team's decisions on the part 2 notes are recorded in the notes table (Inspector Role, `RepairAlertCard`, the repeating intake serial) and in behavior change 2 above (the Inspections tab). The list is kept for the record.
 
 **Restart the dev server first** (`npm run dev:all`); `vite.config.ts` and `tsconfig.json` changed. Log in as ITS and as TSG; every check applies to both unless it says otherwise.
 
@@ -618,7 +618,7 @@ Compared error by error after every commit, by file and message. No error was ad
 
 ### Step 9 hand checks: partly run
 
-Step 9 was merged into `main` in PR #50. Raiki reported the results on 2026-10-09, in this list's numbering:
+Step 9 was merged into `main` in PR #50. The reviewer reported the results on 2026-10-09, in this list's numbering:
 
 - **Passed:** 1, 2, 3, 9, 10, 11, and 12 (build).
 - **4, blocked** by issue #49 (a typed URL logs you out; pre-existing, not caused by step 9). The `/its` and `/tsg` redirects were **not checked by hand**. The evidence for them is the agent's check with React Router's own matcher (`matchRoutes`), under "Verified" above.
@@ -721,9 +721,9 @@ Compared after every commit, by file and message. The eight `server.ts` errors a
 
 ### Step 10 hand checks: passed, one skipped
 
-Raiki ran them on 2026-10-09:
+The reviewer ran them on 2026-10-09:
 
-- **Passed:** 1, 2, 3, 5, and 7 (`npm test`: 305 passed on Raiki's machine).
+- **Passed:** 1, 2, 3, 5, and 7 (`npm test`: 305 passed on the reviewer's machine).
 - **4, skipped:** Mailgun is not set up yet, so no email path was exercised by hand (the tests run with mail off too).
 - **6, a team action:** announced in the PR description; each teammate checks their own `.env` after pulling.
 
@@ -801,7 +801,7 @@ Compared after every commit, by file and message: the same 71 errors. None of th
 
 ### Step 11 hand checks: passed
 
-Raiki ran all eight checks below and all passed (reported 2026-10-09). During checks 5 to 7 a pre-existing refresh gap between the bell and the Custody tab was found: a loan decided in one does not update the other until a reload. It is not caused by step 11 (the web bundle is identical to `main`) and is filed as issue #57, to be fixed with #55 (see notes). The list is kept for the record.
+The reviewer ran all eight checks below and all passed (reported 2026-10-09). During checks 5 to 7 a pre-existing refresh gap between the bell and the Custody tab was found: a loan decided in one does not update the other until a reload. It is not caused by step 11 (the web bundle is identical to `main`) and is filed as issue #57, to be fixed with #55 (see notes). The list is kept for the record.
 
 **Stop any running server and restart** (`npm run dev:all`). A server started before this step still runs the old loan code.
 
@@ -870,7 +870,7 @@ Compared after every commit, by file and message: the same 71 errors. None of th
 
 ### Step 12 batch 1 hand checks: passed
 
-Raiki ran all nine checks below and all passed (reported 2026-10-09). Two pre-existing gaps were found while running them, neither caused by step 12 (the web bundle is identical to `main`): the return form shows a random `CLR-` placeholder before finalizing (issue #59), and the issue #57 refresh gap between the bell and the Custody tab also affects transfers (added to #57). Both are in the notes. The list is kept for the record.
+The reviewer ran all nine checks below and all passed (reported 2026-10-09). Two pre-existing gaps were found while running them, neither caused by step 12 (the web bundle is identical to `main`): the return form shows a random `CLR-` placeholder before finalizing (issue #59), and the issue #57 refresh gap between the bell and the Custody tab also affects transfers (added to #57). Both are in the notes. The list is kept for the record.
 
 **Stop any running server and restart** (`npm run dev:all`). A server started before this step still runs the old code.
 
@@ -893,7 +893,7 @@ On a fresh `refactor/feature-based-structure` from the PR #61 merge (`d571d697`)
 | `d4a473d6` | Move | The four repair routes leave `remainingRoutes.ts` for `server/features/repairs/` (five files). Adds `shared/types/repairs.ts`; `web/api/repairs.api.ts` takes its two request types from there |
 | `3d8d4547` | Move | The three inspection routes leave for `server/features/inspections/`. Adds `shared/types/inspections.ts`; `web/api/inspections.api.ts` takes its request type from there |
 | `e30282a5` | Comments | Headers, TSDoc, TODOs on the 12 new files; stale headers in `app.ts`, `config/prisma.ts`, `remainingRoutes.ts`, `AppError.ts`, `defaultCustodian.ts`, `assetCondition.ts`; the H-06 and L-07 TODOs in the two web API files and `useRepairTickets.ts`, which promised a merge in step 12; this log, `docs/README.md`, `docs/HANDOFF.md`, and the prompt's history line |
-| `edad3003` | Comments | Issue #53 named at the inspection condition fallback (`TODO(H-07)` in `inspections.validation.ts`, `fileReport`'s TSDoc), once Raiki confirmed what it covers; the docs to match. Compiles to the same JavaScript |
+| `edad3003` | Comments | Issue #53 named at the inspection condition fallback (`TODO(H-07)` in `inspections.validation.ts`, `fileReport`'s TSDoc), once the reviewer confirmed what it covers; the docs to match. Compiles to the same JavaScript |
 
 #### Where the code is now
 
@@ -941,7 +941,7 @@ Compared after every commit, by file and message: the same 71 errors. None of th
 
 #### Step 12 batch 2 hand checks: passed
 
-Raiki ran all nine checks below and all passed (reported 2026-10-10). Notes from the run, by check number:
+The reviewer ran all nine checks below and all passed (reported 2026-10-10). Notes from the run, by check number:
 
 - **Check 6:** one `asset_reports` row per custodian report (row 34). It first looked as if the report saved twice; the second write is the asset's newest `asset_records` row being updated with the report's condition, which is the route's design (H-14 is about that update being in place).
 - **Check 7:** passed, but the Staff "Submit & Finalize Inspection" button saved the same report twice (`asset_reports` rows 35 and 36, one second apart). Pre-existing: the button's handler waits for `syncFromDb()` before posting and does not lock the button meanwhile, so a second click posts again. Not caused by the batch: `web/features/inspections/InspectionQueue.tsx` is unchanged and the web bundle is identical to `main`. Issue #63.
@@ -1029,7 +1029,7 @@ Compared after every commit, by file and message: the same 71 errors. Five moved
 
 #### Step 12 batch 3 hand checks: passed
 
-Raiki ran all 11 checks below and all passed (reported 2026-10-11). Notes from the run, by check number:
+The reviewer ran all 11 checks below and all passed (reported 2026-10-11). Notes from the run, by check number:
 
 - **Check 1:** login works for every role, and a wrong password shows the message. The reload part could not be checked: a reload logs you out, which is issue #49 (pre-existing, see the step 9 hand checks), not batch 3. `/me` itself answers.
 - **Check 2:** the name and picture save, and the terminal shows the update line. The reload part is blocked by issue #49, as in check 1.
@@ -1037,7 +1037,7 @@ Raiki ran all 11 checks below and all passed (reported 2026-10-11). Notes from t
 - **Check 5:** the first run failed, for a pre-existing reason, now issue #68. After a sign-up, `Register.tsx` adds its own copy to the list with its own id (`REG-<timestamp>`), while the server saved `REG-<6 digits>`. Approving or rejecting in that same tab therefore sends the wrong id: the approval creates the user through the C-05 fallback and leaves the request in the file; the rejection removes nothing on the server. After a restart the list came from the server and showed all three requests. Rejecting them from that list, then restarting, removed all three: the file is read and written correctly when the id matches. Passed.
 - **Checks 6 and 7:** passed.
 - **Check 8:** the first run deleted an asset that had an `asset_reports` row: 500, "Foreign key constraint violated on the fields: (`asset_id`)" at `tx.assets.delete` (H-03, now issue #69). The transaction rolled back, so nothing was deleted. Redone with a freshly registered, unedited asset: deleted. Passed.
-- **Checks 9, 10, and 11:** passed (`npm test`: 305 passed on Raiki's machine).
+- **Checks 9, 10, and 11:** passed (`npm test`: 305 passed on the reviewer's machine).
 
 None of this was caused by batch 3: the web bundle is identical to `main`, and the side-by-side runs found no difference in the server. Issues #68 and #69 are in the notes. The list is kept for the record.
 
@@ -1138,10 +1138,10 @@ Compared after every commit, by file and message. `9265911f`: 71, the same list 
 
 #### Step 12 batch 4 hand checks: passed
 
-Raiki ran all 10 checks below and all passed (reported 2026-10-13). Notes from the run, by check number:
+The reviewer ran all 10 checks below and all passed (reported 2026-10-13). Notes from the run, by check number:
 
 - **Check 6:** run in full: the transfer request and the Lab Head's approval both worked.
-- **Check 9:** Raiki removed `BACKUP_DIR` from their own `.env`. **Teammates still need to do the same after pulling** (it is ignored, so leaving it does no harm, but `.env.example` no longer lists it).
+- **Check 9:** the reviewer removed `BACKUP_DIR` from their own `.env`. **Teammates still need to do the same after pulling** (it is ignored, so leaving it does no harm, but `.env.example` no longer lists it).
 - **During the checks,** two pre-existing bugs were found, neither caused by batch 4 (it changed `web/` only in two comments in `web/api/analytics.api.ts`):
   - **Issue #89:** the asset detail modal shows an old status until a reload. After a Lab Head approved a loan, My Assets showed `CITe4D-0001` as On Loan, but its modal showed Active with Request Loan. `AssetDetailModal.tsx` (line 98) prefers the shared `web/state/serverData.tsx` list, and `CustodianPortal.tsx` refreshes only its own list (`fetchDbAssets`), not `syncFromDb`. Same family as issue #57.
   - **Issue #88:** Send Inspection Report lists the custodian's assets that are under maintenance (`custodianAssets` hides only Disposed), falls back to every asset when the custodian holds none, and the server accepts a report for an asset in any status.
@@ -1168,7 +1168,7 @@ Both are in the notes. The list is kept for the record.
 Step 13 runs in three parts, each its own session, its own run on a fresh `refactor/feature-based-structure`, its own hand checks, and its own pull request (decided 2026-10-13; see the decisions table and the "Step 13 plan" paragraph in `PROMPT-2-restructure.md`):
 
 - **13a:** `errorHandler` only (H-16). Done, below.
-- **13b:** a real session (a signed cookie) plus `requireAuth` and `requireRole` (C-02, C-06, 01C tier 2 items 9, 10, 12). Its first commit is a route-by-route role table for Raiki to approve. Role table approved 2026-10-15 and built the same day (below); all 13 hand checks passed; merged in PR #93.
+- **13b:** a real session (a signed cookie) plus `requireAuth` and `requireRole` (C-02, C-06, 01C tier 2 items 9, 10, 12). Its first commit is a route-by-route role table for the reviewer to approve. Role table approved 2026-10-15 and built the same day (below); all 13 hand checks passed; merged in PR #93.
 - **13c:** the session user replaces the typed-name and email lookups (issue #32, H-10), `/me` stops trusting `?email=` (C-06), and `DEFAULT_CUSTODIAN_ID` goes (01C tier 2 item 11). Also, decided 2026-10-15: the server stops sending other people's names to a Custodian in the asset, loan, and transfer lists (D2; answer 1 of the 13b questions). Plan proposed and answered 2026-10-15, built the same day (below); all 17 hand checks passed on 2026-10-16; pull request next.
 
 Password hashing (issue #10, C-03) is not part of step 13; it gets its own security branch afterward.
@@ -1201,7 +1201,7 @@ As instructed, every place where a non-AppError message reached the browser on p
 - **AppError statuses:** only 400 (29 places), 401 (1), 404 (18), and 409 (3). None is 500.
 - **Text written for the user in a 500 branch:** 25 of the 39 branches sent `error.message ||` a fallback, used only when the error's message was empty, which Prisma errors and TypeErrors never are. Nine texts: "Database execution failed." (17 places), "Registration failed.", "Failed to submit registration request.", "Failed to approve registration.", "Authentication error.", "Failed to fetch user profile.", "Failed to update account details.", "Failed to fetch custodian history.", and "Failed to save inspection report.".
 
-The session stopped and asked. **Decided 2026-10-14 (Raiki): the generic message replaces them,** and they went with their branches. (The question in chat said 26 places; the recount is 25.)
+The session stopped and asked. **Decided 2026-10-14 (the reviewer): the generic message replaces them,** and they went with their branches. (The question in chat said 26 places; the recount is 25.)
 
 #### What errorHandler answers
 
@@ -1263,7 +1263,7 @@ Compared after every commit, by file and message: the same 68 errors. `errorHand
 
 #### Step 13a hand checks: passed
 
-Raiki ran all 9 checks below and all passed (reported 2026-10-15). Check 2 was run on an asset with an inspection report: the dialog showed the generic message, the asset stayed, and the terminal showed the full Prisma error. The list is kept for the record.
+The reviewer ran all 9 checks below and all passed (reported 2026-10-15). Check 2 was run on an asset with an inspection report: the dialog showed the generic message, the asset stayed, and the terminal showed the full Prisma error. The list is kept for the record.
 
 **Stop any running server and restart** (`npm run dev:all`). A server started before this branch still runs the old code.
 
@@ -1285,7 +1285,7 @@ Raiki ran all 9 checks below and all passed (reported 2026-10-15). Check 2 was r
 
 ### 13b: session, requireAuth, requireRole
 
-**Stop 1 of 2: the route role table, proposed and approved 2026-10-15.** On a fresh `refactor/feature-based-structure` from the PR #91 merge (`2c107afc`). Stop 1 wrote no code (`50889595`). Raiki answered the twelve questions the same day; the table below shows the **approved** roles, and each answer is recorded under its question. Stop 2 builds it.
+**Stop 1 of 2: the route role table, proposed and approved 2026-10-15.** On a fresh `refactor/feature-based-structure` from the PR #91 merge (`2c107afc`). Stop 1 wrote no code (`50889595`). The reviewer answered the twelve questions the same day; the table below shows the **approved** roles, and each answer is recorded under its question. Stop 2 builds it.
 
 What 13b does (decided 2026-10-13, PROMPT-2 decisions table): login issues a signed cookie holding the user id and an expiry (HMAC from Node's built-in `crypto`, `HttpOnly`, `SameSite=Lax`, no `Secure` until HTTPS, 8 hours); a new `POST /api/auth/logout` clears it and keeps it on an in-memory "logged out" list until it would have expired; every route except the three public ones needs a session; CORS answers only `WEB_ORIGIN`, with credentials; `requireAuth` and `requireRole` throw `AppError(401)` and `AppError(403)`, which 13a's errorHandler already answers. New `.env` variables: `SESSION_SECRET` (required) and `WEB_ORIGIN` (default `http://localhost:5173`). No cookie-parser (dependencies are frozen): a small helper of ours reads the `Cookie` header.
 
@@ -1354,7 +1354,7 @@ Two callers reach most lists for every role: `web/state/serverData.tsx` loads as
 
 **Where the table changes a screen.** Row 22: the bell offers Staff an Approve button on loan cards. With L only, Staff pressing it would get a 403 and the card would stay, so the stop 2 web commit hides that button for Staff (answer 7, a labelled behavior change).
 
-#### Questions for Raiki, and the answers (2026-10-15)
+#### Questions for the reviewer, and the answers (2026-10-15)
 
 1. **`GET /api/assets`, `GET /api/asset_loans`, `GET /api/asset_transfers` (D2).** All three send other people's names to whoever calls them: loans send each borrower's name, transfers each from and to name, and the asset list each asset's custodian, every record's custodian, every transfer's from and to, every report's reporter, and who decommissioned it. Every role's screens read them (the bell's own-request cards and the Custodian's "Your request is pending" tile need loans and transfers). Options: (a) any signed-in role, names as today (proposed for 13b: only anonymous callers lose access); (b) any signed-in role, but the server removes other people's names for a Custodian, which needs the session user and fits 13c; (c) 01C's narrow lists (Lab Head and Staff, plus participants), which needs a new "my requests" source for the Custodian's bell and tile. **Recommendation: (a) now, (b) in 13c.** The same question for row 10, the custodian history, which sends every holder's email and id number (issue #72): proposed any signed-in role, per 01C.
    **Answer:** (a) for 13b, names as today; (b) goes to 13c (recorded in the 13c line at the top of the step 13 detail). Row 10: any signed-in role.
@@ -1464,7 +1464,7 @@ The commits after approval, in order. **One change from the suggested order, and
 
 #### Stop 2: what was built (2026-10-15)
 
-On the same branch, after Raiki's approval. Every code commit that changes behavior has `!` in its title.
+On the same branch, after the reviewer's approval. Every code commit that changes behavior has `!` in its title.
 
 | Commit | Kind | What it does |
 |---|---|---|
@@ -1544,7 +1544,7 @@ The same 68 errors after every commit.
 
 Against CCS Cloud with `npm run dev:all`, after adding `SESSION_SECRET` and restarting. **Nothing below changes shared data except check 4**, which only files one loan request and declines it (a request's status, no custody change). Refusals are read-only requests. DevTools means the browser's developer tools (F12): the Application tab lists cookies, the Network tab lists requests, the Console runs commands.
 
-**Raiki on the real app (5):**
+**The reviewer on the real app (5):**
 
 1. **Login and logout, every role.** Log in as a Staff, a Lab Head, a Custodian, and a Director account, one at a time, at `http://localhost:5173/login`. Each lands on its own dashboard. DevTools, Application, Cookies, `http://localhost:5173`: `adric_session` is there with HttpOnly ticked and an expiry 8 hours ahead. Press Log Out in the sidebar: the login page opens, `adric_session` is gone, and the Network tab shows `POST /api/auth/logout` 200.
 2. **A reload keeps you logged in (issue #49).** As the Lab Head, open Inventory and press F5: you stay on Inventory (a short "Restoring your session..." first). Type `http://localhost:5173/lab-head/health` in the address bar: Health opens. Type `http://localhost:5173/staff/overview`: you are sent to `/lab-head/custody`. Log out, then type `http://localhost:5173/lab-head/custody`: the login page.
@@ -1565,13 +1565,13 @@ Against CCS Cloud with `npm run dev:all`, after adding `SESSION_SECRET` and rest
 
 #### Step 13b hand checks: results (2026-10-15)
 
-Raiki ran checks 1 to 5 on CCS Cloud (`npm run dev:all`), from off the DLSU network. **All five passed for what they test.**
+The reviewer ran checks 1 to 5 on CCS Cloud (`npm run dev:all`), from off the DLSU network. **All five passed for what they test.**
 
 - **4:** the Decline worked, and the request showed as Declined on Custody. The bell was too slow to show the change (the bell and Custody tab not updating each other is issue #57).
 - **What they found besides:** dashboards took 10 to 90 seconds, several lists answered 500, and the server terminal showed Prisma's P2039 "pool timeout: failed to retrieve a connection from pool after 10001ms (pool connections: active=8 idle=0 limit=20)" on `GET /api/asset_loans` and `GET /api/asset_disposals`. And after a reload or a typed URL, a valid `adric_session` cookie (8 hours, not logged out, one browser, one tab) was often sent to the login page. CCS Cloud is slow on and off the DLSU network (issue #8); the two fixes below reduce what 13b added, they do not fix the link:
   - `128896fb` **fix(step 13b)!: remember the session lookup for 60 seconds.** `requireAuth` had added one query to every request; the lookup is now kept per cookie for 60 seconds.
   - `4c6bbc83` **fix(step 13b)!: a slow or failing server no longer logs you out on reload.** The page load treated a 500 or no answer from `/me` as logged out; now only a 401 does, and anything else is retried.
-- **Checks 6 to 13:** run later the same day in a browser on the local test database; see "Step 13b hand checks 6 to 13: results" below (9 failed first, then a fix, then all passed). **Checks 2 and 5** were re-run by Raiki on CCS Cloud (`npm run dev:all`) after `128896fb` and `4c6bbc83`: **both passed**. A slow load showed "Restoring your session..." and then the dashboard, never the login page.
+- **Checks 6 to 13:** run later the same day in a browser on the local test database; see "Step 13b hand checks 6 to 13: results" below (9 failed first, then a fix, then all passed). **Checks 2 and 5** were re-run by the reviewer on CCS Cloud (`npm run dev:all`) after `128896fb` and `4c6bbc83`: **both passed**. A slow load showed "Restoring your session..." and then the dashboard, never the login page.
 
 #### Step 13b after the hand checks: the two fixes
 
@@ -1605,11 +1605,11 @@ Screenshots are kept outside the repository, on the agent's machine (`%TEMP%\adr
 
 **Why check 9 failed.** The 401 handler in `web/state/session.tsx` showed the notice only while the `session_user_email` cookie was still there. Every tab of a browser shares that cookie, and the logout in the first tab had already erased it, so the second tab was sent to `/login` (the logout itself worked) without saying why. It failed the same way every time, for every role.
 
-**The fix:** `4b5386d8` **fix(step 13b)!: the "session ended" notice shows in every tab that was logged in.** Behavior change. The handler now shows the notice when this tab had a session to lose: a role or a current user in memory, **or a page load restoring one**. That last part is added to the rule Raiki gave: on a reload (check 8) the 401 comes from the restore's `/me` call, before any role is in memory, and without it check 8 would lose its notice. The value is read through a ref, because the handler is registered once at mount. A 401 on a tab where nobody was logged in (the login page) still shows no notice. After the fix: typecheck **68**, same errors; build passes; `npm test` **375**.
+**The fix:** `4b5386d8` **fix(step 13b)!: the "session ended" notice shows in every tab that was logged in.** Behavior change. The handler now shows the notice when this tab had a session to lose: a role or a current user in memory, **or a page load restoring one**. That last part is added to the rule the reviewer gave: on a reload (check 8) the 401 comes from the restore's `/me` call, before any role is in memory, and without it check 8 would lose its notice. The value is read through a ref, because the handler is registered once at mount. A 401 on a tab where nobody was logged in (the login page) still shows no notice. After the fix: typecheck **68**, same errors; build passes; `npm test` **375**.
 
 **Seen besides:** the Lab Head and Director dashboards ask for the same lists several times right after login (the Director: 39 GET requests in about 5 seconds, `assets` and `asset_disposals` 9 times each). Each request costs a database round trip on CCS Cloud (issue #8). **Read from the code afterwards: not caused by 13b.** Login goes to `/adric-director`, whose index route redirects to `/overview`; `RootLayout` keys its page wrapper by the path inside `AnimatePresence mode="wait"`, and the leaving wrapper's `<Outlet />` already renders the new route, so the dashboard mounts twice (once in the leaving wrapper, once in the new one). Each mount runs two effects (`[]` and `[activeTab]`), and each effect calls `fetchDbAssets()`, `fetchDbDisposals()`, and `syncFromDb()`, which asks for both lists again: 2 x 2 x 2 = 8 of each. The ninth is `serverData.tsx`'s load when the role is set, the 13b replacement for `main`'s load at app start (`2c107afc` sent it on `/login`, before login). So `main` sent 9 of each per Director login too, one of them earlier. The Lab Head's 3, 5, and 5 (assets, loans, transfers) follow the same pattern. None of these files changed in 13b except `serverData.tsx`'s one moved load. Filed as issue #92.
 
-#### Questions for Raiki (stop 2)
+#### Questions for the reviewer (stop 2)
 
 1. **How long `SESSION_SECRET` must be.** The secret is the password the server signs every login cookie with; anyone who knows it can make a cookie for any account, the Director's included. It affects every teammate's `.env` once, not any screen or role. (a) Keep the rule added in `fab7825a`: the server refuses to start with a secret shorter than 32 characters, and its message gives the one-line command that makes one. (b) Drop the rule and accept any non-empty secret, as the decision literally said. **Recommendation: (a)**, because a short secret like "adric" can be guessed, and then the session protects nothing.
    **Answer (2026-10-15):** (a). The 32-character minimum stays.
@@ -1623,7 +1623,7 @@ Screenshots are kept outside the repository, on the agent's machine (`%TEMP%\adr
 
 ### 13c: the session user
 
-**Stop 1 of 2: the plan, proposed 2026-10-15 (`f42292b4`). No code. Raiki answered the eight questions the same day, after talking with the team leader; the answers are under each question, and items 2, 3, 6, and 7 are revised to match.** On a fresh `refactor/feature-based-structure` from the PR #93 merge (`5ac94dcd`). Read from the code on that commit; line numbers are from it. Stop 2 builds it after Raiki's answers.
+**Stop 1 of 2: the plan, proposed 2026-10-15 (`f42292b4`). No code. The reviewer answered the eight questions the same day, after talking with the team leader; the answers are under each question, and items 2, 3, 6, and 7 are revised to match.** On a fresh `refactor/feature-based-structure` from the PR #93 merge (`5ac94dcd`). Read from the code on that commit; line numbers are from it. Stop 2 builds it after the reviewer's answers.
 
 What 13c does (decided 2026-10-13 and 2026-10-15, PROMPT-2 decisions table): the session user (`req.sessionUser = { userId, role, staffUnit }`, set by `requireAuth` since 13b) replaces the typed names and emails that decide who acted (issue #32, H-10), updating the tests that pin them in the same commits; `GET /api/auth/me` stops trusting `?email=` and `PUT /api/auth/account` changes only the caller's account (C-06); the `DEFAULT_CUSTODIAN_ID` fallback and its startup check go (01C tier 2 item 11); and the server stops sending other people's names to a Custodian in `GET /api/assets`, `GET /api/asset_loans`, and `GET /api/asset_transfers` (D2). Not in 13c: password hashing (issue #10).
 
@@ -1762,7 +1762,7 @@ Expected after stop 2: 375 minus 3 plus about 12, about **384**; exact count in 
 
 **Revised by the answers (2026-10-15).** The commits in order. Every behavior commit has `!` in its title, changes one thing, and updates the tests it breaks in the same commit; `npm run typecheck` (68), `npm run build`, and `npm test` after every commit. The server commits come first and accept the old request bodies, so the web keeps working at every commit; the web commits come last.
 
-1. `docs(step 13c)`: Raiki's answers, and this revised plan.
+1. `docs(step 13c)`: the reviewer's answers, and this revised plan.
 2. `feat(step 13c)!`: **loans**: the borrower is the session user (issue #32, H-10). 5 tests, among them the three pinning ones.
 3. `feat(step 13c)!`: **repairs**: the reporter is the session user. 4 tests.
 4. `feat(step 13c)!`: **inspections**: the reporter is the session user; `reporterEmail` and `reportedById` ignored. 7 tests.
@@ -1788,13 +1788,13 @@ Expected after stop 2: 375 minus 3 plus about 12, about **384**; exact count in 
 24. `docs(step 13c)`: file headers and TSDoc; the `TODO(H-10)`, `TODO(C-06)`, and `TODO(C-02)` lines rewritten or removed where 13c fixes them.
 25. `docs(step 13c)`: this log, `docs/README.md`, `docs/HANDOFF.md`, the prompt's history line, `tests/README.md`, and the hand checks.
 
-**Verification planned:** a probe of every changed route, as each role, against a server on the local `AdRIC_DB_test`; a recorded full test run checking that no test depends on a name the server no longer reads. **No browser run in stop 2** (Raiki, 2026-10-15): the browser hand checks wait until the advisor has reviewed the push.
+**Verification planned:** a probe of every changed route, as each role, against a server on the local `AdRIC_DB_test`; a recorded full test run checking that no test depends on a name the server no longer reads. **No browser run in stop 2** (the reviewer, 2026-10-15): the browser hand checks wait until the advisor has reviewed the push.
 
-**Hand checks**, split as in 13b; the list comes with stop 2, with Raiki's marked.
+**Hand checks**, split as in 13b; the list comes with stop 2, with the reviewer's marked.
 
 **Not in 13c** (noted, not planned): password hashing (issue #10); recording who approved or declined a decision (no column for it; 01C tier 2 item 15, an audit log); lab scoping (item 5; needs a `lab_id` on assets, after step 14); the bell's own `user_id` and `center_id` reads (H-13); the other endpoints of issue #72 ("endpoints send passwords, emails, ID numbers"); a person picker for the edit dialog's custodian, and appending a record instead of overwriting (H-14), on a branch after 13c (answer 8); the loan list's seeded loan 9 (H-08); an asset with no custodian at all (a nullable `current_custodian`, after step 14).
 
-#### 8. Questions for Raiki
+#### 8. Questions for the reviewer
 
 1. **Who holds an asset that nobody holds.** Today a newly registered asset and every returned asset are put under user 1 (the ADMIN account), which is why the server checks at startup that user 1 exists; the decision removes that check, so something else must hold these assets. It affects Staff (Register, and Returns when finalizing) and what every role sees as the custodian in Inventory. (a) The Staff member who registered or finalized it (the session user): the Inventory shows that Staff member as the custodian until a loan or transfer moves the asset. (b) Keep user 1 as a fixed "pool" account under a clearer name, and keep a startup check for it: only the "who acted" fallback goes, which is less than the decision says. (c) A new `.env` setting naming the pool account: every teammate adds one line. **Recommendation: (a)**, because it needs no special account and matches the planned custodianship queue, where released assets go to Staff (issue #22).
    **Answer (2026-10-15): (b), changed.** The team wants an available asset to have no custodian at all, but `asset_records.current_custodian` is required and 13c changes no schema. So user 1 stays as a placeholder for "nobody holds it", with its startup check; the constant is renamed (`POOL_CUSTODIAN_ID`) with a comment that it goes when `current_custodian` may be empty (after step 14). Rule: every "who acted" fallback becomes the session user; every "who holds it" fallback (a new asset, a finalized return, an asset with no record) stays the placeholder. And the asset list sends no custodian name for an asset the placeholder holds; the screens show "None" there. Item 3 is revised to match.
@@ -1815,11 +1815,11 @@ Expected after stop 2: 375 minus 3 plus about 12, about **384**; exact count in 
 
 #### Stop 2: what was built (2026-10-15)
 
-On the same branch, after Raiki's answers. Every commit that changes behavior has `!` in its title. Nothing was pushed.
+On the same branch, after the reviewer's answers. Every commit that changes behavior has `!` in its title. Nothing was pushed.
 
 | Commit | Kind | What it does |
 |---|---|---|
-| `3d618e05` | Docs | Raiki's eight answers, and items 2, 3, 6, and 7 revised to match |
+| `3d618e05` | Docs | The reviewer's eight answers, and items 2, 3, 6, and 7 revised to match |
 | `99325ed5` | **Behavior change** | Loans: the borrower is the session user; `borrower` no longer required or read. Adds `sessionUserOf(req)` next to `requireAuth`. The three tests that pinned the typed-name lookup (issue #32) now check the session user |
 | `62d6cf0b` | **Behavior change** | Repairs: the reporter is the session user, so a ticket Staff file is under the Staff member (answer 7) |
 | `60c61116` | **Behavior change** | Inspections: the reporter is the session user; `reporterEmail` and `reportedById` ignored |
@@ -1884,7 +1884,7 @@ On the same branch, after Raiki's answers. Every commit that changes behavior ha
 - **The comment commit** changes comment lines only (checked line by line in its diff).
 - `.env` and `pending_registrations.json` were not opened. Nothing was sent to CCS Cloud.
 
-**Not verified in the agent session:** nothing was clicked in a browser (Raiki asked for the browser checks to wait until the advisor reviews the push). The hand checks below cover it.
+**Not verified in the agent session:** nothing was clicked in a browser (the reviewer asked for the browser checks to wait until the advisor reviews the push). The hand checks below cover it.
 
 #### What every teammate must do
 
@@ -1893,9 +1893,9 @@ On the same branch, after Raiki's answers. Every commit that changes behavior ha
 
 #### Step 13c hand checks
 
-**All 17 passed** (2026-10-16; see "Step 13c hand checks: results" below). **Raiki's, on CCS Cloud (`npm run dev:all`), all read-only:** 1 to 5. **The agent's, in a browser (Playwright MCP) on the local test database:** 6 to 17.
+**All 17 passed** (2026-10-16; see "Step 13c hand checks: results" below). **The reviewer's, on CCS Cloud (`npm run dev:all`), all read-only:** 1 to 5. **The agent's, in a browser (Playwright MCP) on the local test database:** 6 to 17.
 
-**Raiki on CCS Cloud (5, nothing submitted):**
+**The reviewer on CCS Cloud (5, nothing submitted):**
 
 1. **Startup.** `npm run server` (or `dev:all`) prints "✅ Pool custodian check passed: user_id 1 (...) stands for "nobody holds it"" instead of the old "Default custodian check passed".
 2. **Log in once, then a reload keeps you in.** Open `http://localhost:5173` with the browser you used before: you land on the login page (the old cookies are erased). Log in as any role. DevTools, Application, Cookies, `http://localhost:5173`: `session_active` (value 1) and `adric_session`; no `session_user_email`, `session_created`, or `session_last_activity`. Press F5: you stay on the page. The sidebar's account panel shows your email, and no "Session Created" or "Last Activity" lines.
@@ -1920,7 +1920,7 @@ On the same branch, after Raiki's answers. Every commit that changes behavior ha
 
 #### After stop 2: the Return button (2026-10-16)
 
-Asked by Raiki before the agent's hand checks, as one small labelled commit:
+Asked by the reviewer before the agent's hand checks, as one small labelled commit:
 
 | Commit | Kind | What it does |
 |---|---|---|
@@ -1930,11 +1930,11 @@ Check 7 above now covers it.
 
 #### Step 13c hand checks: results
 
-**1 to 5: passed** (Raiki, on CCS Cloud, `npm run dev:all`, reported 2026-10-16).
+**1 to 5: passed** (the reviewer, on CCS Cloud, `npm run dev:all`, reported 2026-10-16).
 
 **6 to 17: all passed** (the agent, 2026-10-16), on the local `AdRIC_DB_test` only: a real browser (Chrome, driven by the Playwright MCP) against the Vite dev server at `http://localhost:5173` and `server/main.ts` on port 4000. A start script outside the repository (`%TEMP%\adric-13c-handchecks\start.mts`, built on 13b's) used the test harness (the guard, `resetDatabase`, the seed, `buildServerEnv`) to empty and seed the database, added three assets (TEST-0901 on loan to Custodian B, TEST-0902 on loan to Custodian A, TEST-0903 in the pool), moved the eight fixture emails to `@dlsu.edu.ph` (the login page accepts only those), and started the server from a temporary working folder. Database reads for the checks went through a read-only helper beside it (`q.mts`, SELECT only, through the same guard). Screenshots are in `%TEMP%\adric-13c-handchecks\screenshots\`, the browser's console logs in `playwright-logs\` beside it; `.playwright-mcp` was deleted from the repository afterwards. The QR Scan tab has no tag box, so checks 7 to 9 uploaded a QR image of `https://adric.dlsu.edu.ph/assets/<tag>` (the format the Staff QR tags use), drawn in the page by the app's own `qrcode.react`. `.env` and `pending_registrations.json` were not opened.
 
-**Before the run, a near miss (see the notes):** a `npm run dev:all` from 2026-10-15 23:33 was still running and held ports 4000 and 5173, so the agent's server could not take port 4000 and still printed "actively listening". Two login attempts (the browser's and one `curl`, both for `custodian.a@dlsu.edu.ph`, both refused with 401) reached that older server, which reads Raiki's `.env` and so most likely CCS Cloud. A refused login only reads; nothing was written there. The agent stopped its own server; Raiki closed the older `dev:all`; the checks below ran only after ports 4000 and 5173 were confirmed to be the agent's processes.
+**Before the run, a near miss (see the notes):** a `npm run dev:all` from 2026-10-15 23:33 was still running and held ports 4000 and 5173, so the agent's server could not take port 4000 and still printed "actively listening". Two login attempts (the browser's and one `curl`, both for `custodian.a@dlsu.edu.ph`, both refused with 401) reached that older server, which reads the reviewer's `.env` and so most likely CCS Cloud. A refused login only reads; nothing was written there. The agent stopped its own server; the reviewer closed the older `dev:all`; the checks below ran only after ports 4000 and 5173 were confirmed to be the agent's processes.
 
 | Check | Result | What was seen | Screenshots |
 |---|---|---|---|
@@ -1953,7 +1953,7 @@ Check 7 above now covers it.
 
 **Seen besides, not caused by 13c:** the browser console showed only React's development warning about `ref` and a 404 for `/favicon.ico`, both from before; no 401, 403, or 500 except the refusals the checks asked for. My Vite process outlived its stopped wrapper and was ended by its PID, after the run.
 
-#### Questions for Raiki (stop 2)
+#### Questions for the reviewer (stop 2)
 
 None.
 
@@ -1961,7 +1961,7 @@ None.
 
 ## Step 14 detail
 
-**Stop 1 of 2: the plan, proposed 2026-10-16 (`a86ad23d`). No code, no migration run, no database touched.** On a fresh `refactor/feature-based-structure` from the PR #97 merge (`3b5ed0b0`). Read from the code on that commit; line numbers are from it. **Raiki answered the seven questions the same day, and ran the read-only CCS Cloud check (answer 1); the answers are under each question, and items 1 and 7 are revised to match.** Stop 2 builds it.
+**Stop 1 of 2: the plan, proposed 2026-10-16 (`a86ad23d`). No code, no migration run, no database touched.** On a fresh `refactor/feature-based-structure` from the PR #97 merge (`3b5ed0b0`). Read from the code on that commit; line numbers are from it. **The reviewer answered the seven questions the same day, and ran the read-only CCS Cloud check (answer 1); the answers are under each question, and items 1 and 7 are revised to match.** Stop 2 builds it.
 
 What step 14 does (01D section 9, row 14): it gives the database a starting point that tools can rebuild, so the team can make Phase 3 changes as reviewed files instead of by hand (H-15, "no migrations"). Three terms, used below:
 
@@ -1984,7 +1984,7 @@ Two files describe the database today:
 | `asset_returns.condition` | `MINOR_DRIFT`, `CRITICAL_DEFECT` (underscores), may be empty | `MINOR DRIFT`, `CRITICAL DEFECT` (spaces), required. This is H-21, "two return conditions cannot be saved", if CCS Cloud has the spaces |
 | Foreign key names | `fk_reports_reporter`; the project link is `fk_assets_project`, with an index `fk_records_project` | `fk_reports_user`; the project link is `fk_records_project` |
 | Anything else in it | Structure only | Starts with `DROP DATABASE IF EXISTS AdRIC_DB`; holds account rows with names, emails, and plain-text passwords; its roles list leaves out `ITS_STAFF` |
-| Matches CCS Cloud? | **Probably, not checked.** It has the shape `prisma db pull` writes (the team's old workflow was "ALTER by hand, then `db pull`", H-15; `package.json` still has `prisma:pull`), and the app runs against CCS Cloud with it every day | **No.** Issue #24, "SQL file doesn't match the live database" (Raiki, 2026-10-02: other Lab Head accounts, other passwords, the Director's role) |
+| Matches CCS Cloud? | **Probably, not checked.** It has the shape `prisma db pull` writes (the team's old workflow was "ALTER by hand, then `db pull`", H-15; `package.json` still has `prisma:pull`), and the app runs against CCS Cloud with it every day | **No.** Issue #24, "SQL file doesn't match the live database" (the reviewer, 2026-10-02: other Lab Head accounts, other passwords, the Director's role) |
 
 **Proposed: build the baseline from `prisma/schema.prisma`.** It runs, the code and the 385 tests already use it, and it is the closest thing in the repository to the live schema. This differs from 01D, whose row 14 says to fix the SQL file's two errors and make it the first migration; the notes table below already says step 14 should baseline from the live schema, not from that file (the `AdRIC_DB_Schema.sql` row). What happens to the SQL file is question 7.
 
@@ -2001,7 +2001,7 @@ npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prism
 
 **This needs the Prisma CLI to read `.env` and connect to CCS Cloud, so I have not run it** (question 1). If it shows a difference, question 2.
 
-**Result (Raiki ran it on 2026-10-16, answer 1):** one difference, and only a name. CCS Cloud calls the foreign key from `asset_reports.reported_by_id` to `users` `fk_reports_user`; `schema.prisma` calls it `fk_reports_reporter`. The full output was a `DROP FOREIGN KEY fk_reports_user` and an `ADD CONSTRAINT fk_reports_reporter` on the same column and target, `ON DELETE NO ACTION ON UPDATE NO ACTION`. Everything else matches: the return conditions, the picture and remarks columns, every other key and index. So **H-21 ("two return conditions cannot be saved") does not occur on CCS Cloud**: its `asset_returns.condition` uses the same values as `schema.prisma` (`MINOR_DRIFT`, `CRITICAL_DEFECT`, with underscores). H-21 came from the SQL file, which does not match CCS Cloud (issue #24). Answer 2: `schema.prisma` takes CCS Cloud's name in its own commit before the baseline.
+**Result (the reviewer ran it on 2026-10-16, answer 1):** one difference, and only a name. CCS Cloud calls the foreign key from `asset_reports.reported_by_id` to `users` `fk_reports_user`; `schema.prisma` calls it `fk_reports_reporter`. The full output was a `DROP FOREIGN KEY fk_reports_user` and an `ADD CONSTRAINT fk_reports_reporter` on the same column and target, `ON DELETE NO ACTION ON UPDATE NO ACTION`. Everything else matches: the return conditions, the picture and remarks columns, every other key and index. So **H-21 ("two return conditions cannot be saved") does not occur on CCS Cloud**: its `asset_returns.condition` uses the same values as `schema.prisma` (`MINOR_DRIFT`, `CRITICAL_DEFECT`, with underscores). H-21 came from the SQL file, which does not match CCS Cloud (issue #24). Answer 2: `schema.prisma` takes CCS Cloud's name in its own commit before the baseline.
 
 #### 2. The baseline migration
 
@@ -2117,7 +2117,7 @@ The commits in order. After every commit: `npm run typecheck` (66, then 65 from 
 
 **Revised by the answers (2026-10-16).** The Prisma CLI change (answer 6) moves up to commit 3, before the baseline, so every later Prisma command in this step, the agent's and the test setup's, already goes through the new variable and never loads `.env`.
 
-1. `docs(step 14)`: Raiki's answers, and this plan revised to match.
+1. `docs(step 14)`: the reviewer's answers, and this plan revised to match.
 2. `fix(step 14)`: **`schema.prisma` names the reporter key `fk_reports_user`**, as CCS Cloud does (answer 2): `map` on the `users` relation of `asset_reports`. A name only, so not a behavior change and no `!`; nothing in the code uses the name.
 3. `chore(step 14)`: **Prisma CLI commands read `PRISMA_TARGET_URL` only** (answer 6), a variable `.env` does not set; `prisma.config.ts` stops loading `.env`; `.env.example`; the test setup passes the new variable to its one Prisma command.
 4. `chore(step 14)`: `.gitattributes` (LF for `prisma/migrations/`).
@@ -2134,15 +2134,15 @@ The commits in order. After every commit: `npm run typecheck` (66, then 65 from 
 
 **Hand checks (planned; the final list comes with stop 2):**
 
-1. **Raiki, on CCS Cloud, read-only:** `npm run dev:all` as usual; the startup lines are the same as before step 14 ("Pool custodian check passed"); log in as any role and open one tab. Nothing changes, because step 14 touches no app code.
-2. **Raiki, on your machine:** `npm test` passes with the count from the stop 2 report, and its first lines say the migrations were applied (if question 3 is (b)).
-3. **Raiki, a fresh local database from the guide:** create an empty local database, run the two commands in item 5, then start the server against it (the guide shows how to point `DATABASE_*` at it for one command). Log in as the demo Director: 100 assets in 10 labs, all available ("None" as custodian).
-4. **Raiki, the seed refuses:** run `npm run seed` with no `SEED_DATABASE_URL`, then again on the database from check 3: both stop with a message and write nothing.
+1. **The reviewer, on CCS Cloud, read-only:** `npm run dev:all` as usual; the startup lines are the same as before step 14 ("Pool custodian check passed"); log in as any role and open one tab. Nothing changes, because step 14 touches no app code.
+2. **The reviewer, on your machine:** `npm test` passes with the count from the stop 2 report, and its first lines say the migrations were applied (if question 3 is (b)).
+3. **The reviewer, a fresh local database from the guide:** create an empty local database, run the two commands in item 5, then start the server against it (the guide shows how to point `DATABASE_*` at it for one command). Log in as the demo Director: 100 assets in 10 labs, all available ("None" as custodian).
+4. **The reviewer, the seed refuses:** run `npm run seed` with no `SEED_DATABASE_URL`, then again on the database from check 3: both stop with a message and write nothing.
 
-#### 8. Questions for Raiki
+#### 8. Questions for the reviewer
 
 1. **How to check that `schema.prisma` matches CCS Cloud.** The baseline is generated from `schema.prisma`, so before CCS Cloud is ever marked as "already at the baseline", someone must confirm both have the same tables, columns, indexes, and keys; any way of reading CCS Cloud needs its login, which is in `.env`. It affects no screen; it decides whether the baseline is known to be true. (a) You run one read-only command on your machine, `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`, and paste its output to me: it prints SQL statements only, no data or passwords, and "This is an empty migration" means they match. (b) You let me run that same command: the Prisma CLI then reads `.env` in my session (I would still never open or print the file). (c) You export CCS Cloud's structure only, no data (for example phpMyAdmin, Export, "Structure" only), save it outside the repository, and I compare it with the local test database; this also shows character sets and collations, which (a) cannot. (d) Skip the check in step 14; it then happens only when the team marks CCS Cloud. **Recommendation: (a)**, because it is one read-only command, I never touch the CCS Cloud login, and the output holds no secrets.
-   **Answer (2026-10-16): (a).** Raiki ran it on CCS Cloud. The only difference is the name of the reporter foreign key on `asset_reports` (`fk_reports_user` on CCS Cloud); see item 1, "Result".
+   **Answer (2026-10-16): (a).** the reviewer ran it on CCS Cloud. The only difference is the name of the reporter foreign key on `asset_reports` (`fk_reports_user` on CCS Cloud); see item 1, "Result".
 2. **What to do if the check finds a difference.** The likeliest one is the return conditions Minor Drift and Critical Defect: the SQL file spells them with spaces in the database and `schema.prisma` with underscores, and if CCS Cloud has the spaces, Staff cannot finalize a return in either condition there today (H-21, "two return conditions cannot be saved"). It affects Staff finalizing returns on CCS Cloud, and whether the baseline can honestly be marked as applied there. (a) Change `schema.prisma` to describe CCS Cloud, one commit per difference, before the baseline is generated; a change that alters what the app writes (H-21's would, and it would fix those two returns on CCS Cloud) is labelled as a behavior change and updates its tests. (b) Baseline `schema.prisma` as it is, and change CCS Cloud by hand once, before marking, to match it: an edit by hand, which the team decided against. (c) Stop step 14 and decide each difference with the team first. **Recommendation: (a)**, because a baseline that differs from CCS Cloud cannot be marked as applied there, and the app already runs on what `schema.prisma` says.
    **Answer (2026-10-16): (a).** One commit before the baseline: `schema.prisma` names that key `fk_reports_user` (`map` on the `users` relation of `asset_reports`). A name only, not a behavior change: no `!`, and the commit body says so. Then `0_init` is generated; no second fix migration is needed. Stop and ask if anything contradicts this.
 3. **How the tests build their database.** Before every `npm test`, the test setup loads the tables into the local test database straight from `schema.prisma` (`prisma db push`); step 14 adds migration files that should build the same tables. It affects every teammate running `npm test`, and how Phase 3 migrations get tested. (a) Keep `db push`: nothing in the tests changes, but no test ever runs the migration files, so a wrong migration is found only on CCS Cloud. (b) Apply the migrations instead: the setup drops the test tables and runs `prisma migrate deploy`, then stops the run if `schema.prisma` has a change that no migration contains; a few seconds more per run. **Recommendation: (b)**, because it makes "tested on the local test database first" true for every migration, on every run.
@@ -2158,11 +2158,11 @@ The commits in order. After every commit: `npm run typecheck` (66, then 65 from 
 
 #### Stop 2: what was built (2026-10-16)
 
-On the same branch, after Raiki's answers. No commit changes the running app, so none has `!` in its title. Nothing was pushed.
+On the same branch, after the reviewer's answers. No commit changes the running app, so none has `!` in its title. Nothing was pushed.
 
 | Commit | Kind | What it does |
 |---|---|---|
-| `af20c294` | Docs | Raiki's seven answers and the CCS Cloud check result; the stop 2 plan revised (the Prisma CLI change moved before the baseline) |
+| `af20c294` | Docs | The reviewer's seven answers and the CCS Cloud check result; the stop 2 plan revised (the Prisma CLI change moved before the baseline) |
 | `e8ea5510` | Schema, name only | `schema.prisma` names the `asset_reports` reporter key `fk_reports_user`, as CCS Cloud does (answer 2). Same column, target, and rules; nothing in the code uses the name |
 | `cc0943f1` | Tooling | Prisma CLI commands read `PRISMA_TARGET_URL` only, and `prisma.config.ts` no longer loads `.env` (answer 6). `.env.example` explains it; the test setup passes it |
 | `dbd39cf7` | Tooling | `.gitattributes`: LF line endings in `prisma/migrations/` |
@@ -2181,10 +2181,10 @@ On the same branch, after Raiki's answers. No commit changes the running app, so
 1. **`prisma.config.ts` no longer loads `.env` at all**, not only "reads a new variable". Answer 6 asked for a variable `.env` does not set; dropping the `dotenv` import as well means even a `PRISMA_TARGET_URL` line someone adds to `.env` is ignored, and the `DOTENV_CONFIG_PATH` workaround of item 2 was not needed. The variable is named `PRISMA_TARGET_URL`, as proposed.
 2. **The seed is three files**, not one: `prisma/seed.ts` runs it, `prisma/seedTarget.ts` holds the checks that need no database (so `tests/db/seedTarget.test.ts` can import them without running the seed), and `prisma/seedData.ts` holds the labs, accounts, and assets.
 3. **`SEED_PASSWORD` must be at least 8 characters.** Not in the plan; a one-letter demo password is easy to set by mistake. An unexpected error is printed with the password and the URL hidden, since a Prisma error can quote the values it was given.
-4. **New, found while testing the guide's commands: on Windows, a local database's name must be written in lower case for `migrate diff`.** With the name as `TEST_DATABASE_URL` writes it (`AdRIC_DB_test`), Prisma did not see the test database's foreign keys and printed all 20 as missing; with `adric_db_test` the result was empty. The test setup already used the stored (lower-case) name, which is why its check passes. The guide's commands lower-case the name. CCS Cloud is not affected: Raiki's check found the one real difference, not 20.
+4. **New, found while testing the guide's commands: on Windows, a local database's name must be written in lower case for `migrate diff`.** With the name as `TEST_DATABASE_URL` writes it (`AdRIC_DB_test`), Prisma did not see the test database's foreign keys and printed all 20 as missing; with `adric_db_test` the result was empty. The test setup already used the stored (lower-case) name, which is why its check passes. The guide's commands lower-case the name. CCS Cloud is not affected: the reviewer's check found the one real difference, not 20.
 5. **The tests' Prisma child no longer gets `DOTENV_CONFIG_PATH`** (item 4 said it would): with point 1 there is no `.env` loading left to block.
 6. **`tests/db/` is a new folder**, as the decisions table lists (`tests/db/`, `tests/api/`, `tests/setup/`); it holds the one seed test file.
-7. **Six hand checks, not four**: Raiki's rerun of the CCS Cloud check (asked for in the stop 2 message), and a check that a Prisma command with no target stops.
+7. **Six hand checks, not four**: the reviewer's rerun of the CCS Cloud check (asked for in the stop 2 message), and a check that a Prisma command with no target stops.
 8. **Not changed, on purpose:** the header of `server/config/prisma.ts` still names `test-user.ts` among its importers. Step 14 leaves `server/` untouched (`git diff 3b5ed0b0 -- server web shared` is empty); noted below. The Phase 2 test title in `tests/api/returns.test.ts` ("H-21 cannot be reproduced here") stays: true on the test database, and now known to be true on CCS Cloud too.
 9. **An em dash slipped into `prisma/seed.ts`, and one into a commit message.** My tool turns a typed Unicode escape (backslash, u, 2014) into the character itself before it reaches the file, so `1e85f590` wrote the separator as a literal em dash instead of the escape asked for. Found by a final search for em dashes; `33a61dab` writes the escape, built from character codes, and a reseed of the test database showed the same bytes. The message of `33a61dab` itself has one em dash where it names the escape, for the same reason. History was not rewritten, as instructed. Every other backslash in step 14's code was checked and is as written.
 
@@ -2229,7 +2229,7 @@ On the same branch, after Raiki's answers. No commit changes the running app, so
 
 #### Step 14 hand checks
 
-All Raiki's. Commands for PowerShell in VS Code, from the repository root; the Git Bash forms are in the guide. 1 and 2 touch CCS Cloud, read-only; 3 to 6 are local.
+All the reviewer's. Commands for PowerShell in VS Code, from the repository root; the Git Bash forms are in the guide. 1 and 2 touch CCS Cloud, read-only; 3 to 6 are local.
 
 1. **CCS Cloud still matches, on this branch** (read-only). PowerShell: `$env:PRISMA_TARGET_URL = node -e "process.stdout.write(require('dotenv').parse(require('fs').readFileSync('.env')).DATABASE_URL)"`, then `npx.cmd prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`, then `Remove-Item Env:PRISMA_TARGET_URL`. The first line reads your own `.env`'s `DATABASE_URL` into the variable without showing it (if your `.env` no longer has that line, set the variable to the CCS Cloud URL by hand instead). Expected: **"-- This is an empty migration."** (In Git Bash: `PRISMA_TARGET_URL="$(node -e "process.stdout.write(require('dotenv').parse(require('fs').readFileSync('.env')).DATABASE_URL)")" npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script`.)
 2. **The app on CCS Cloud is unchanged** (read-only). In a new terminal (no `PRISMA_TARGET_URL`): `npm.cmd run dev:all`. The startup lines are as before step 14 ("Pool custodian check passed: user_id 1 (...)" with your real admin name). Log in as any role and open one tab; nothing submitted.
@@ -2240,20 +2240,20 @@ All Raiki's. Commands for PowerShell in VS Code, from the repository root; the G
 
 #### Step 14 hand checks: results
 
-**All 6 passed** (Raiki, 2026-10-16).
+**All 6 passed** (the reviewer, 2026-10-16).
 
 | Check | Run by, on | Result |
 |---|---|---|
-| 1. CCS Cloud still matches | Raiki, CCS Cloud, read-only (`prisma migrate diff` with `PRISMA_TARGET_URL` set for that one command) | Passed: "This is an empty migration" |
-| 2. The app on CCS Cloud is unchanged | Raiki, CCS Cloud, read-only (`npm run dev:all`) | Passed: the startup lines as before; logged in as TSG Staff and opened one tab; nothing submitted |
-| 3. `npm test` | Raiki, the local `AdRIC_DB_test` | Passed: 391, the migrations applied |
-| 4. A fresh local database from the guide | Raiki, a new local `AdRIC_DB_dev` | Passed: `migrate deploy` and the seed worked; the app ran on it ("Demo Admin"); TSG Staff, Director, and Custodian C logged in and saw the expected screens |
-| 5. The seed refuses | Raiki, the local `AdRIC_DB_dev` | Passed: refused with no `SEED_DATABASE_URL`, and refused on `AdRIC_DB_dev` because `users` already has rows; nothing written |
-| 6. A Prisma command with no target stops | Raiki, no database (nothing set) | Passed: `prisma migrate status` stopped with "datasource.url property is required" |
+| 1. CCS Cloud still matches | The reviewer, CCS Cloud, read-only (`prisma migrate diff` with `PRISMA_TARGET_URL` set for that one command) | Passed: "This is an empty migration" |
+| 2. The app on CCS Cloud is unchanged | The reviewer, CCS Cloud, read-only (`npm run dev:all`) | Passed: the startup lines as before; logged in as TSG Staff and opened one tab; nothing submitted |
+| 3. `npm test` | The reviewer, the local `AdRIC_DB_test` | Passed: 391, the migrations applied |
+| 4. A fresh local database from the guide | The reviewer, a new local `AdRIC_DB_dev` | Passed: `migrate deploy` and the seed worked; the app ran on it ("Demo Admin"); TSG Staff, Director, and Custodian C logged in and saw the expected screens |
+| 5. The seed refuses | The reviewer, the local `AdRIC_DB_dev` | Passed: refused with no `SEED_DATABASE_URL`, and refused on `AdRIC_DB_dev` because `users` already has rows; nothing written |
+| 6. A Prisma command with no target stops | The reviewer, no database (nothing set) | Passed: `prisma migrate status` stopped with "datasource.url property is required" |
 
-**Seen besides, during check 4 (Raiki):** a browser logged in on one database stays logged in as the same user id after the server is switched to another, because the session cookie holds only the user id (and an expiry), not which database it came from. Harmless in deployment, which has one database; noted below for later. Also, `DATABASE_PASSWORD` (the MySQL root password) is easy to confuse with `SEED_PASSWORD` (the demo accounts' password). The guide's "A fresh local database with demo data", step 4, now warns about both and shows how to copy the root password from `TEST_DATABASE_URL`; check 4 above says the same.
+**Seen besides, during check 4 (the reviewer):** a browser logged in on one database stays logged in as the same user id after the server is switched to another, because the session cookie holds only the user id (and an expiry), not which database it came from. Harmless in deployment, which has one database; noted below for later. Also, `DATABASE_PASSWORD` (the MySQL root password) is easy to confuse with `SEED_PASSWORD` (the demo accounts' password). The guide's "A fresh local database with demo data", step 4, now warns about both and shows how to copy the root password from `TEST_DATABASE_URL`; check 4 above says the same.
 
-#### Questions for Raiki (stop 2)
+#### Questions for the reviewer (stop 2)
 
 None.
 
@@ -2327,7 +2327,7 @@ A line-by-line comparison shows the same 93 errors after each commit. `npm run b
 
 ### Bug fix #25 and #26 hand checks: first round
 
-Raiki ran the first round on 2026-10-06:
+The reviewer ran the first round on 2026-10-06:
 
 - 1, 2, 4, 5, 6, 8, 9: passed.
 - 7: skipped. A Custodian cannot reach a Maintenance or Disposed asset's request buttons in the UI, and the server test above already covers the refusal.
@@ -2380,15 +2380,15 @@ Kept here instead of being fixed, per 01D section 11 ("scope creep into Phase 3"
 | `LabHeadAnalyticsView.tsx` `handleLoanDecision` is defined but nothing calls it, so it is dead code. It would also fail if wired up: it sends `"reject"`, and the server only accepts `"approve"` or `"decline"` (400). Converted to the client anyway so no loan URL is left outside `web/api/`; `decideLoan` takes a plain string for that reason. **Not done in step 11**, which moved the server side only; `shared/types/loans.ts` now has `LoanDecision`, which `decideLoan` can take once the dead handler is gone. **Not done in step 12 batch 4,** which moved server code only | n/a (new) | Small web fix branch, with `handleTransferDecision`, or when the analytics view is split |
 | Most call sites check only `success` in the body, not the HTTP status. A minority check the status or content type, or never read the answer at all (corrected in step 5: the step 4 version of this note said no site checks the status, which was true for loans only). The client keeps both styles for now, through plain and `Raw` calls, so steps 4 and 5 stay behavior-neutral. **Step 13a** did the server half: every failure now answers JSON with `success: false` (a 500 with `code: "SERVER_ERROR"` and a generic message, a body that cannot be read with `code: "BAD_REQUEST"`), and refusals keep their status and message. `web/` was not changed, as instructed: the 15 `Raw` functions stay (`web/api/analytics.api.ts` 7, `assets.api.ts` 3, `auth.api.ts` 2, `repairs.api.ts` 2, `inspections.api.ts` 1, over `apiGetRaw`, `apiPostRaw`, and `apiPutRaw` in `client.ts`) | H-16 | Server side done (13a). Left: typed errors in `web/api/client.ts`, then remove the `Raw` calls. Not part of 13b or 13c; noted for later; when is not decided yet (most likely a web branch after step 13) |
 | `web/api/*.api.ts` return a loose `ApiResult` (any extra fields). The real request and response shapes belong in `shared/types/`. **Step 11:** `shared/types/loans.ts` holds the loan shapes and the server uses them; the web side uses the request type only (see the step 11 note below). **Step 12 batch 1:** the same for returns, transfers, and disposals. **Batches 2 and 3:** repairs, inspections, auth, and assets. **Batch 4:** `shared/types/analytics.ts` holds the response data of the eight live analytics routes, used by the server; the web side builds query strings and sends no body, so it uses none yet | H-13 | Done on the server side; the web responses with step 13 (typed client) |
-| `docs/reference/AdRIC_DB_Schema.sql` does not match the live database. The live database has different Lab Head accounts (`labhead.bio`, `labhead.car`, and so on, with no `labhead.cite4d`) and different seed passwords, and the Director already holds `ADRIC_DIRECTOR`. Logging in with the credentials from the file fails and silently falls back to the mock login. Reported by Raiki on 2026-10-02. Not part of the restructure, not fixed. **Step 14 should baseline from the live schema, not from this file.** **Done in step 14:** the baseline was generated from `schema.prisma`, which Raiki's read-only check showed matches CCS Cloud after one key name (`e8ea5510`, `86ef314d`); the file has a header saying it builds nothing (`94eb672c`); its typos stay. The check also showed H-21 does not occur on CCS Cloud | H-23, H-22 (H-22 is already fixed in the live data), H-21, issue #24 | Done (issue #24 can be closed) |
+| `docs/reference/AdRIC_DB_Schema.sql` does not match the live database. The live database has different Lab Head accounts (`labhead.bio`, `labhead.car`, and so on, with no `labhead.cite4d`) and different seed passwords, and the Director already holds `ADRIC_DIRECTOR`. Logging in with the credentials from the file fails and silently falls back to the mock login. Reported by the reviewer on 2026-10-02. Not part of the restructure, not fixed. **Step 14 should baseline from the live schema, not from this file.** **Done in step 14:** the baseline was generated from `schema.prisma`, which the reviewer's read-only check showed matches CCS Cloud after one key name (`e8ea5510`, `86ef314d`); the file has a header saying it builds nothing (`94eb672c`); its typos stay. The check also showed H-21 does not occur on CCS Cloud | H-23, H-22 (H-22 is already fixed in the live data), H-21, issue #24 | Done (issue #24 can be closed) |
 | Five endpoints put the asset tag into the URL without encoding it (`custodian-history`, `transfer`, `return`, `repair`, `inspection`), while five others encode it (`borrow`, `disposal`, and asset create, edit, delete). Harmless with tags like `EQ-2024-001`; a tag containing `/`, `?`, or `#` would break the unencoded ones. Each API function keeps what its call site did. **Step 12 batch 1** left `return` and `transfer` unencoded: encoding changes which URL such a tag reaches, so it is a behavior change on the web side, not part of a backend move | n/a (new) | A small web fix, one commit for all five |
 | The pending disposals list (now in `web/state/serverData.tsx`) is built from the API without `lastCustodian`, `breakdownReasons`, and `disposalPathway`, which the `PendingDisposal` type requires, so the variable stays annotated `any`. Step 6 moved the block but did not fix it: making the type truthful means changing the bell, which reads two of those fields and so shows "undefined" in every disposal card | H-13, M-13 | The bell rewrite (01D section 8) |
 | `approveRegistration` returns the server's answer and accepts an object, but its declared type said it takes a string and returns nothing. **Fixed in step 6** (`8dcd6120`): the declared type now matches and the `any` is gone | H-13 | Done |
 | `handleTransferDecision` in `LabHeadAnalyticsView.tsx` is dead code like `handleLoanDecision`, and also sends `"reject"` where the server only accepts `"decline"`. Disposals are the opposite: the server wants `"reject"`. Three workflows, two words for the same decision. **Still there after step 8 part 1** (deleting code is not a move); an inline comment now marks them. Not done in step 8 part 2 or step 12 batch 4 (server code only) | n/a (new) | Small web fix branch, with the two dead handlers |
 | The lab-head analytics endpoint is fetched five separate times by five widgets on the same screen, four of them with an identical query. `TODO(M-01)` on `LabHeadAnalyticsView` since step 8 part 1. Not done in step 12 batch 4 (server code only; the endpoint itself is unchanged) | M-01 (same family) | When the analytics view is split, or a small web fix |
-| **Open team decision 1: custodian return requests.** A request is saved only in the browser that made it (`ems_returns`), so Staff on another machine never see it. Worse, the Pending Returns list is the only place Staff can open the finalize form, so on another machine a return cannot be finalized in the app at all. The database cannot hold a pending return today: `asset_returns` has no status column. Kept as is in `web/state/browserOnly.tsx` (Raiki, 2026-10-03). **Direction agreed 2026-10-04:** `asset_returns` already stores finalized returns, so only the request stage is missing. Phase 3 most likely adds `status`, `requested_by`, `requested_at`, and `loan_id` columns to `asset_returns` instead of a new table; the loan link also addresses H-04 | H-02, H-04 | Phase 3 |
-| **Team decision 2: Staff inspection log. Decided 2026-10-06.** The log table on the Staff inspections tab reads the browser's own copy (`ems_inspections`). The real reports are saved to `asset_reports`, and the dashboard already fetches them (`dbReports` in `ITSDashboard.tsx`) but never shows them. Kept as is until the decision (Raiki, 2026-10-03). **Decision:** point the table at the database reports (`dbReports`) instead of the browser copy, as its own labelled behavior-change commit when the inspections tab is split. The cycle type column (Annual or Trimestral) is dropped, because `asset_reports` does not store it. **It may come back:** that needs a cycle type column on `asset_reports`, and a cycle setting shared by everyone instead of the per-browser `pref_cycle_mode` cookie (F-38). Tracked in issue #34. **Done in step 8 part 2** (`82bc2e8e`, and `c5936be0` stops writing the unread browser copy) | F-28, F-38 in 01A | Done; the cycle type column with issue #34 |
-| **Open team decision 3: manual clearance holds.** Holds are stored only in the browser (`ems_manual_clearance_holds`) and no screen can create one: the Director dashboard imported `toggleClearanceHold` but never called it. The list is kept readable for the bell (Raiki, 2026-10-03). The action was removed in step 6 because it looked people up in the fake user table. `AdRICDirectorDashboard.tsx` still has two unused state variables left from a holds screen (`selectedHoldAffiliate`, `overrideNotes`). A real hold feature is panel comment D2. **Still open on 2026-10-06, waiting on the team.** Step 8 moves this code as is, with no behavior change, and does not wait for the decision | F-37 in 01A | Team decision, then Phase 3 |
+| **Open team decision 1: custodian return requests.** A request is saved only in the browser that made it (`ems_returns`), so Staff on another machine never see it. Worse, the Pending Returns list is the only place Staff can open the finalize form, so on another machine a return cannot be finalized in the app at all. The database cannot hold a pending return today: `asset_returns` has no status column. Kept as is in `web/state/browserOnly.tsx` (the reviewer, 2026-10-03). **Direction agreed 2026-10-04:** `asset_returns` already stores finalized returns, so only the request stage is missing. Phase 3 most likely adds `status`, `requested_by`, `requested_at`, and `loan_id` columns to `asset_returns` instead of a new table; the loan link also addresses H-04 | H-02, H-04 | Phase 3 |
+| **Team decision 2: Staff inspection log. Decided 2026-10-06.** The log table on the Staff inspections tab reads the browser's own copy (`ems_inspections`). The real reports are saved to `asset_reports`, and the dashboard already fetches them (`dbReports` in `ITSDashboard.tsx`) but never shows them. Kept as is until the decision (the reviewer, 2026-10-03). **Decision:** point the table at the database reports (`dbReports`) instead of the browser copy, as its own labelled behavior-change commit when the inspections tab is split. The cycle type column (Annual or Trimestral) is dropped, because `asset_reports` does not store it. **It may come back:** that needs a cycle type column on `asset_reports`, and a cycle setting shared by everyone instead of the per-browser `pref_cycle_mode` cookie (F-38). Tracked in issue #34. **Done in step 8 part 2** (`82bc2e8e`, and `c5936be0` stops writing the unread browser copy) | F-28, F-38 in 01A | Done; the cycle type column with issue #34 |
+| **Open team decision 3: manual clearance holds.** Holds are stored only in the browser (`ems_manual_clearance_holds`) and no screen can create one: the Director dashboard imported `toggleClearanceHold` but never called it. The list is kept readable for the bell (the reviewer, 2026-10-03). The action was removed in step 6 because it looked people up in the fake user table. `AdRICDirectorDashboard.tsx` still has two unused state variables left from a holds screen (`selectedHoldAffiliate`, `overrideNotes`). A real hold feature is panel comment D2. **Still open on 2026-10-06, waiting on the team.** Step 8 moves this code as is, with no behavior change, and does not wait for the decision | F-37 in 01A | Team decision, then Phase 3 |
 | **Users are identified by display name in several places (issue #32).** For example the borrow form's typed name decides the loan's `borrower_id` (H-10, row below), and My Assets and the notification bell decide which assets are "mine" by comparing the asset's custodian name with the logged-in user's name (`CustodianPortal.tsx` `custodianAssets`, several checks in `NotificationCenter.tsx`). Two people can share a name. The fix is to use the user id from the session. **Step 11 did not apply it to loans:** the server has no acting user until `requireAuth`, and the Phase 2 tests pin the typed-name lookup (step 11 detail, "Differences from 01D"). **Decided 2026-10-09:** step 13 switches to the session user for loans and for every feature step 12 extracts (step 12 moves the name lookups unchanged), and updates the three Phase 2 tests that pin the typed-name lookup in the same commit | H-10, issue #32 | Step 13 (loans and every step 12 feature, with the three tests) |
 | `web/state/serverData.tsx` is a temporary home for the lists several screens share. 01D has no such file: each page should load its own data. Unchanged by step 8 part 1 and part 2. Since part 2 the Staff pages load their own lists through feature hooks, but serverData still feeds the bell, the asset fallback, and `syncFromDb()` | n/a | Shrinks as pages are split (step 8 part 2 and later), goes with the bell rewrite |
 | The bell decides which transfers a Lab Head sees by the literal text "CITe4D", not by the Lab Head's own lab. Now that the bell's buttons are real, any Lab Head can approve a CITe4D transfer from the bell, and a Lab Head of another lab sees no transfers there. The Custody tab scopes by branch correctly (in the browser only, M-02). The server checks nothing either way (C-02). Since 2026-10-04 transfers are to be replaced by a custodianship queue (issue #22), so step 12 moves the transfer code without adding an approval rule. **Done that way in step 12 batch 1** (`574ded38`) | F-31 in 01A, M-02 | The bell rewrite, and the custodianship queue (issue #22) |
@@ -2439,7 +2439,7 @@ Kept here instead of being fixed, per 01D section 11 ("scope creep into Phase 3"
 | **Step 11, new:** the web loan responses are not typed. Typing them would add type errors at existing mismatches: `DirectorAnalyticsView.tsx` compares loans by an `asset_tag` field the list never sends (the match works through `assetId`, so those comparisons are dead), and `LabHeadAnalyticsView.tsx`'s unused handler sends "reject". Not done in step 12 batch 4 (server code only) | H-13 | A web fix, with the dead handlers |
 | **Step 11, new:** a borrow request's due date is checked for presence only, not that it is a date or in the future (01D section 5 lists the minimum date) | n/a | Phase 3, or a small fix with the loans validation |
 | **Step 11, new:** the loan approval reads the asset's latest record by `date_logged` only, while the H-05 guard and `GET /api/assets` also tie-break on `asset_record_id`. Two records in the same second could hand the approval the wrong condition or location. `TODO(M-09)` marks it in `loans.repository.ts`. **Step 12 batch 1:** the return, the transfer request and approval, and the disposal approval read the latest record the same way; `TODO(M-09)` marks each in its repository. The transfer and disposal lists also order by one-second columns with no tie-break, so rows filed in the same second come back in no fixed order. **Step 12 batch 2:** the same in the repair progress update (its record reads), the inspection report (the record read; the report read does tie-break on `report_id`), the repair list, and both report lists. **Step 12 batch 4:** the same in location status and the idle charts; the Director, Lab Head, and Staff dashboards do tie-break. Step 12 changed none of them (behavior-neutral), so the `TODO(M-09)` lines now say Phase 3 | M-09 | Phase 3, with the shared asset state rule (batch 4 proposal 6) |
-| **Step 11 hand checks, new (2026-10-09):** the bell and the Custody tab do not refresh each other. A loan decided on the Custody tab does not update the bell until a page reload, and a loan decided from the bell does not update the Custody tab while it is open. The bell reads `dbLoans` in `web/state/serverData.tsx`, loaded once at login; the Custody tab keeps its own `loanRequests` list. Pre-existing, not caused by step 11 (the web bundle is identical to `main`). Filed by Raiki as issue #57 | n/a (new) | Issue #57, fixed with #55 on a bell fix branch; the bell rewrite (01D section 8) |
+| **Step 11 hand checks, new (2026-10-09):** the bell and the Custody tab do not refresh each other. A loan decided on the Custody tab does not update the bell until a page reload, and a loan decided from the bell does not update the Custody tab while it is open. The bell reads `dbLoans` in `web/state/serverData.tsx`, loaded once at login; the Custody tab keeps its own `loanRequests` list. Pre-existing, not caused by step 11 (the web bundle is identical to `main`). Filed by the reviewer as issue #57 | n/a (new) | Issue #57, fixed with #55 on a bell fix branch; the bell rewrite (01D section 8) |
 | **Step 12 batch 1, new:** the transfer and disposal emails are sent after the answer and not awaited. `sendEmail` catches its own send failures, but nothing catches the email lookup before it (`getUserEmail`, `getRoleEmails`): if that database read fails, the promise rejection is unhandled, and Node stops the server process by default. Pre-existing; the move kept it exactly. A comment marks both places. Filed as issue #60 | n/a (new) | Issue #60: a small fix (catch and log), outside the restructure |
 | **Step 12 batch 1, new:** the transfer emails say the recipient decides ("Please review and accept or decline", "The recipient has accepted"), but no screen lets the recipient decide: the Lab Head does, and the server checks nobody (C-02). The disposal request email sends the Director to "the Clearance & Disposal tab", which the sidebar calls "Approvals & Holds" | n/a (new) | Transfers: with the custodianship queue (issue #22). Disposal wording: a small fix |
 | **Step 12 batch 1, new:** `GET /api/asset_returns` has no caller in the web app; only the Phase 2 tests call it. It moved with returns, unchanged | n/a | Keep for the return requests of Phase 3 (H-02), or remove with a team decision |
@@ -2451,7 +2451,7 @@ Kept here instead of being fixed, per 01D section 11 ("scope creep into Phase 3"
 | **Step 12 batch 2, new:** the Phase 2 test log sent several inspection and repair findings to "step 12 (inspections)" or "step 12 (repairs)": an unknown condition saved as PERFECT (issue #53, see its note below), a bad `reportedById` answering 500 with Prisma's raw text, the image stored without the asset image check, the invented "DLSU Campus" record, `/status` saving a status of only spaces, and the duplicate guard answering 409 for an unknown tag. Each changes behavior and is pinned by a test, so none was fixed in the move; each has a `TODO` or a comment at its line. **Step 13a:** the bad `reportedById` now answers the generic 500 with no Prisma text (its test updated); it still answers 500, not 400 or 404 | H-07 family, H-16, H-10, H-09 family, H-06 family, M-07 family | The unknown condition: issue #53. H-16: done in 13a, apart from a check for the id (its own fix). H-10: 13c. The rest: their own fixes and the proposals above |
 | **Step 12 batch 2, new:** a completed repair writes a record and a report, and a maintenance status writes a record, but none of them sets `asset_records.repair_id`, so the history cannot link a record to its ticket | n/a (from the Phase 2 test plan) | Phase 3, with the repair status enum (H-07) |
 | **Step 12 batch 2, new:** `GET /api/asset_repairs` sends the reporter's name as `custodian`, and screens label it that way, but the reporter is not necessarily who holds the asset (a Lab Head or Staff can report someone else's equipment) | n/a | With the repairs screens, or the H-06 merge |
-| **Issue #53 (confirmed by Raiki, 2026-10-10):** `POST /api/assets/:assetTag/inspection` saves any condition it does not recognize (a typo, lower case, or the stored spelling "MINOR DRIFT") as PERFECT, writes it onto the asset, and answers 200. Expected: answer 400 for an unknown condition and write nothing, as the return route does with `ASSET_CONDITIONS`. Pinned by `tests/api/inspections.test.ts`. Step 12 batch 2 moved it unchanged; `TODO(H-07)` at the condition fallback in `server/features/inspections/inspections.validation.ts` names #53 | H-07 family | Issue #53, its own fix (updates the pinned tests) |
+| **Issue #53 (confirmed by the reviewer, 2026-10-10):** `POST /api/assets/:assetTag/inspection` saves any condition it does not recognize (a typo, lower case, or the stored spelling "MINOR DRIFT") as PERFECT, writes it onto the asset, and answers 200. Expected: answer 400 for an unknown condition and write nothing, as the return route does with `ASSET_CONDITIONS`. Pinned by `tests/api/inspections.test.ts`. Step 12 batch 2 moved it unchanged; `TODO(H-07)` at the condition fallback in `server/features/inspections/inspections.validation.ts` names #53 | H-07 family | Issue #53, its own fix (updates the pinned tests) |
 | **Step 12 batch 2 hand checks, new (2026-10-10):** the Staff "Submit & Finalize Inspection" button can save the same report twice (seen as `asset_reports` rows 35 and 36, one second apart). Its handler in `web/features/inspections/InspectionQueue.tsx` awaits `syncFromDb()` before posting and does not disable the button while it waits. Pre-existing, not caused by step 12 (the file is unchanged, the web bundle identical to `main`). Issue #63 | n/a (new; same family as M-07) | Issue #63, a small web fix (lock the button, or post before the reload) |
 | **Step 12 batch 2 hand checks, new (2026-10-10):** React warns of a duplicate key `MNT-0001` in `InspectionQueue.tsx`. The queue builds each ticket id from the asset tag with its leading letters stripped, so assets with the same number in different labs collide. Pre-existing. Issue #62 | n/a (new) | Issue #62, a small web fix (use the full tag or the asset id) |
 | **Step 12 batch 2, for Phase 3:** `asset_reports` holds three kinds of report (the custodian condition report, the Staff inspection, and the report a completed repair files) with no column saying which, and two listings read it (L-07). A report type column would let the log and the audit tell them apart; it fits with the L-07 merge | L-07 | Phase 3 (a column), with the L-07 merge |
@@ -2486,7 +2486,7 @@ Kept here instead of being fixed, per 01D section 11 ("scope creep into Phase 3"
 | **Step 14, new:** the header comment of `server/config/prisma.ts` still names `test-user.ts` among its importers; the file is gone. Not changed because step 14 leaves `server/` untouched | n/a | A one-line comment fix in the next commit that touches `server/config/` |
 | **Step 14, new:** on Windows, Prisma's `migrate diff` against a local database named in mixed case (`AdRIC_DB_test`, as `TEST_DATABASE_URL` writes it) does not see its foreign keys and reports all 20 as missing; with the lower-case name it is right. MySQL on Windows stores database names in lower case. The test setup uses the stored name; the guide's commands lower-case it. Same family as the `db push` note in `globalSetup.ts` | n/a | Documented in `docs/guides/DATABASE-MIGRATIONS.md`; no fix needed |
 | **Step 14, new:** CCS Cloud is not marked as "already at the baseline" and has no backup (F-39 deleted the partial one). Both are needed before any Phase 3 migration can reach it | H-15, F-39 | Team decision (item 3 of the step 14 detail, and the guide) |
-| **Step 14 hand checks, new (Raiki, 2026-10-16):** a session is not tied to a database. The session cookie holds the user id and an expiry, signed with `SESSION_SECRET`, so a browser logged in while the server ran on one database stays logged in as the same user id after the server is switched to another with the same secret (demo user 3 becomes CCS Cloud's user 3), until it expires or the user logs out. Harmless in deployment, which has one database. Warned in the guide and in step 14 hand check 4 | C-06 family | A follow-up for later: for example a database marker in the token, or a different `SESSION_SECRET` per database |
+| **Step 14 hand checks, new (the reviewer, 2026-10-16):** a session is not tied to a database. The session cookie holds the user id and an expiry, signed with `SESSION_SECRET`, so a browser logged in while the server ran on one database stays logged in as the same user id after the server is switched to another with the same secret (demo user 3 becomes CCS Cloud's user 3), until it expires or the user logs out. Harmless in deployment, which has one database. Warned in the guide and in step 14 hand check 4 | C-06 family | A follow-up for later: for example a database marker in the token, or a different `SESSION_SECRET` per database |
 
 **Note 1 (step 0):** no comment commit. `server.ts` is excluded from the comment pass because it is about to be split, and `.gitignore` and `.env.example` carry their own inline explanations.
 

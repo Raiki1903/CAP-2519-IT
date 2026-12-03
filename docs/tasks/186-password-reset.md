@@ -1,8 +1,8 @@
-# Aryan: password reset by the IT Admin, and change own password (#186)
+# The backend developer: password reset by the IT Admin, and change own password (#186)
 
-**Owner:** Aryan. **Reviewer:** Raiki, then the advisor (it touches passwords). **Save as:** `docs/tasks/186-password-reset.md` (first commit).
+**Owner:** the backend developer. **Reviewer:** the reviewer, then the advisor (it touches passwords). **Save as:** `docs/tasks/186-password-reset.md` (first commit).
 **Agent:** your usual agent on its strongest model, high effort. Give it this file and `AGENTS.md`. Work in stops: plan first, wait for "go", then build.
-**Branch:** `feat/186-password-reset` **from Raiki's `origin/feat/194-reference-data` after he pushes its migration commit** (`db(reference): asset categories table`). That migration already adds the `PASSWORD_CHANGED` log type, so this PR has **no migration**. Raiki merges #194 before this PR. Until the push, do the plan step only. Run `npm run prisma:generate` after switching to the branch.
+**Branch:** `feat/186-password-reset` **from the reviewer's `origin/feat/194-reference-data` after the reviewer pushes its migration commit** (`db(reference): asset categories table`). That migration already adds the `PASSWORD_CHANGED` log type, so this PR has **no migration**. The reviewer merges #194 before this PR. Until the push, do the plan step only. Run `npm run prisma:generate` after switching to the branch.
 **Rules:** `AGENTS.md`. **No change in `prisma/`** or `package.json`. No new package. No em dashes. Typecheck stays at 19, build passes, tests: the count on #194 plus yours, all passing.
 **Due:** PR by **Thu Nov 19, 12 noon**. Same gate as the import: in the Nov 20 deploy only if merged and green by Thu 3 pm. If it isn't merged and green by then, it waits for after the turnover.
 
@@ -72,6 +72,6 @@ New file `tests/api/passwordChange.test.ts`, at least:
 - P-H4. IT Admin, Users: no Reset password on Pending or Rejected rows; resetting your own account is refused.
 - P-H5. typecheck 19, build passes, tests all pass (say the new count).
 
-## Report (to Raiki, not the PR)
+## Report (to the reviewer, not the PR)
 
-At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** Raiki sends the report to the advisor, who writes it.
+At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** the reviewer sends the report to the advisor, who writes it.

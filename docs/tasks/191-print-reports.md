@@ -1,10 +1,10 @@
-# Joel: AdRIC name, logo and PDF reports (#191)
+# The frontend developer: AdRIC name, logo and PDF reports (#191)
 
-**Owner:** Joel. **Reviewer:** Raiki. **Save as:** `docs/tasks/191-print-reports.md` (first commit).
+**Owner:** the frontend developer. **Reviewer:** the reviewer. **Save as:** `docs/tasks/191-print-reports.md` (first commit).
 **Agent:** Claude Sonnet 5.5, effort high. Work in stops: plan first, wait for "go", then build.
 **Branch:** `feat/191-print-reports` from a fresh `main` (`e445be85` or later: #187 and #188 are already merged).
 **Rules:** `AGENTS.md`. Web only: no change in `server/`, `prisma/`, `package.json`. No new package. No em dashes. Typecheck stays at 19, build passes, tests stay at 935.
-**Due:** PR by **Wed Nov 18, 6 pm**, so Raiki can merge and deploy Thu Nov 19. Revisions are checked Fri Nov 20.
+**Due:** PR by **Wed Nov 18, 6 pm**, so the reviewer can merge and deploy Thu Nov 19. Revisions are checked Fri Nov 20.
 
 **Why:** CAP2 panel revision 6: "Add a PDF format to the reports with the AdRIC logo; keep CSV." Also, the three printed forms print the wrong AdRIC name.
 
@@ -12,7 +12,7 @@
 
 ## Files you get
 
-- `adric-logo.png` (512 x 512, transparent background, blue `#013696`). Raiki sends it. Save it as `web/assets/adric-logo.png` and import it: `import adricLogo from "@web/assets/adric-logo.png";` (Vite handles PNG; `vite/client` types are already on).
+- `adric-logo.png` (512 x 512, transparent background, blue `#013696`). The reviewer sends it. Save it as `web/assets/adric-logo.png` and import it: `import adricLogo from "@web/assets/adric-logo.png";` (Vite handles PNG; `vite/client` types are already on).
 
 ## Part A: the name and the logo on the three forms
 
@@ -75,14 +75,14 @@ D3. In the Asset History dialog (~775), add **Download PDF** next to Export CSV,
 
 ## Part E (only after Parts A to D are in the PR): three small leftovers
 
-Separate branch and issue (Raiki opens it and gives the number), after #191 is merged. Skip it if Wednesday is tight.
+Separate branch and issue (the reviewer opens it and gives the number), after #191 is merged. Skip it if Wednesday is tight.
 - E1. Inputs and dropdowns have no visible border because `--input` is `transparent` in `web/styles/theme.css` (lines 29 and 69). Set it to a visible grey (try `#D1D5DB`) and check the inventory filters, the login form and the Register Asset form.
 - E2. Buttons: add `cursor-pointer` to the base class in `web/components/ui/button.tsx` (Tailwind 4 no longer sets it), and make the default variant's hover clearly darker (like Send Inspection Report: `#005A36` to `#004225`). One file, every button.
 - E3. IT Admin, Activity Log (`web/pages/it-admin/ActivityLogPage.tsx`): under the page subtitle, add one line: "Loans, repairs, inspections and retirements are kept in each asset's history (Asset Inventory, open the asset)." The log only records steps that have no table of their own, by design.
 
 ---
 
-## Hand checks (write them in the task file; Raiki runs them on the local UAT copy)
+## Hand checks (write them in the task file; the reviewer runs them on the local UAT copy)
 
 - J-H1. `git grep -n "Innovation Center" web` returns nothing. Each of the three forms shows the logo and the full name, on screen and in print preview, and still fits one page.
 - J-H2. Director, Inventory Report, Funding = DOST: Download PDF opens a new tab with only DOST assets, and the meta block says "Funding: DOST". The count matches the screen.

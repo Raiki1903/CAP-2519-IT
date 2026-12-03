@@ -1,11 +1,11 @@
 # Batch 1: foundation (one migration, shared rules, permission helpers)
 
-**Owner:** Raiki (Claude Code agent). **Branch:** `feat/batch-1-foundation`, from `main` **after 2a (password hashing) merges**.
-**Target:** merged by **Wed Nov 4 morning** (moved half a day for the data model change). The contract doc (commit 2) is pushed early so Joel and Aryan can start.
+**Owner:** the reviewer (Claude Code agent). **Branch:** `feat/batch-1-foundation`, from `main` **after 2a (password hashing) merges**.
+**Target:** merged by **Wed Nov 4 morning** (moved half a day for the data model change). The contract doc (commit 2) is pushed early so the frontend and backend developers can start.
 **Updated 2026-11-02 (late night), after Stop 0:** the data model changed to "store it once" (sections 3 and 4 rewritten): `asset_records`, `asset_returns`, `asset_transfers` and `asset_monetary` go; `assets.status` is the only stored state; holder, location, condition and clearance are worked out; lookup tables for funding sources, issue types and metric definitions; no `LAB_HEAD` role. Stop 0 answers are in section 15.
-**Updated 2026-11-02 (night):** the #96 rework (Joel's #133, which Joel can't finish) joins this batch as Stop 5 (section 14), plus a `.gitignore` commit (1b) and three guide fixes. Joel is credited as co-author.
+**Updated 2026-11-02 (night):** the #96 rework (the frontend developer's #133, which the frontend developer can't finish) joins this batch as Stop 5 (section 14), plus a `.gitignore` commit (1b) and three guide fixes. The frontend developer is credited as co-author.
 **Updated 2026-11-02 (afternoon):** only Chapters 1 to 3 of the manuscript are frozen (4 and 5 describe the current system and are updated to match it); the Secretary can edit asset master data (decision B); 2a is merged; the UAT reset path after the renames is part of this batch.
-**Source of truth:** this file. Background: `claude/nov9-delivery-plan.md` sections 0b, 9 (Batch 1) and 13 (Raiki has it; you don't need it).
+**Source of truth:** this file. Background: `claude/nov9-delivery-plan.md` sections 0b, 9 (Batch 1) and 13 (the reviewer has it; you don't need it).
 
 Read first, fully: `AGENTS.md`, `CLAUDE.md`, `docs/guides/DATABASE-MIGRATIONS.md`, `docs/guides/CODE-COMMENTS.md`, `tests/README.md`, then this brief.
 
@@ -21,18 +21,18 @@ The system must match the frozen manuscript (Chapters 1 to 3; Chapters 4 and 5 a
 
 1. **Renames are hand-written** (deliberate drops happen only in commit 9b, section 3.4). `prisma migrate diff` writes a table or column rename as DROP plus CREATE, which deletes data. Replace those lines by hand with `RENAME TABLE` and `ALTER TABLE ... RENAME COLUMN`. Check row counts before and after on a copy of the UAT data.
 2. **Never** run `prisma migrate dev`, `prisma db push` or `prisma db pull`. Prisma commands take their database only from `PRISMA_TARGET_URL`.
-3. **The backfill stops, it never guesses.** If any asset's tag prefix matches no lab, the migration fails with the list. Report the list to Raiki before writing the backfill.
+3. **The backfill stops, it never guesses.** If any asset's tag prefix matches no lab, the migration fails with the list. Report the list to the reviewer before writing the backfill.
 4. **No new package** and no `package.json` change without asking.
 5. **No hard-coded status strings** outside the new constants module (grep check at the end).
 5b. **Lists never run one query per asset** for worked-out values.
 6. **Typecheck stays at 49 or lower.** Build passes. Tests all pass. Report all three after every commit that changes code.
 7. **No em dashes** anywhere (code comments, docs, commits).
-8. Work in stops. Commit after each step, never push. Raiki pushes.
+8. Work in stops. Commit after each step, never push. The reviewer pushes.
 9. Never read `.env` or `pending_registrations.json`. Hand checks only on the local copy `adric_uat_check`, started only through `C:\dev\uat-data\start-local-uat.ps1`.
 
 ## 3. Data model ("store it once")
 
-**Decided with Raiki on Nov 2 night, after Stop 0.** Each fact is stored in one place. Anything that can be worked out from stored facts is worked out by one backend helper, never stored a second time. The one deliberate exception is `assets.status` (every list and guard filters on it). Names say what they mean.
+**Decided with the reviewer on Nov 2 night, after Stop 0.** Each fact is stored in one place. Anything that can be worked out from stored facts is worked out by one backend helper, never stored a second time. The one deliberate exception is `assets.status` (every list and guard filters on it). Names say what they mean.
 
 ### 3.1 What is stored, what is worked out
 
@@ -104,7 +104,7 @@ New migration. Old tables stay until commit 9b, so the code can move over in com
 - `status` becomes enum `PENDING_APPROVAL`, `PENDING_RELEASE`, `DECLINED`, `CANCELLED`, `ON_LOAN`, `RETURN_REQUESTED`, `RETURNED`, `ENDED_BY_MAINTENANCE`, `ENDED_BY_LOSS`. Mapping: pending, approved, declined, returned to PENDING_APPROVAL, ON_LOAN, DECLINED, RETURNED.
 - Add, all nullable: `project_id` FK (the project it is borrowed for), `destination_center_id` FK (required for new loans, enforced in Batch 3), `destination_room` varchar(100), `decided_by_id`, `decided_at`, `decision_remarks` text, `released_by_id`, `released_at`, `release_inspection_id` FK inspections, `return_requested_at`, `received_by_id`, `return_inspection_id` FK inspections, `closed_at` (any final status; the status says which), `remarks` text.
 - **One `return_by`** (the date the borrower asks for, approved as is). No `proposed_return_by`.
-- Copy each `asset_returns` row onto its loan: `received_by_id` = `returned_by_id`, `closed_at` = `returned_on`, `remarks` = `comments`. Match by asset and the newest returned loan requested before `returned_on`. Report unmatched rows and stop for Raiki if any.
+- Copy each `asset_returns` row onto its loan: `received_by_id` = `returned_by_id`, `closed_at` = `returned_on`, `remarks` = `comments`. Match by asset and the newest returned loan requested before `returned_on`. Report unmatched rows and stop for the reviewer if any.
 - Index (`asset_id`, `status`).
 
 **`asset_maintenance`**
@@ -132,16 +132,16 @@ New migration. Old tables stay until commit 9b, so the code can move over in com
 **Roles and labs**
 - `roles.role_name` unique. Values after this batch: `RESEARCHER`, `TSG_STAFF`, `ADRIC_DIRECTOR`, `ADRIC_SECRETARY`, `IT_ADMIN`. **`LAB_HEAD` is removed:** a Lab Head is whoever heads a lab (`research_centers.head_user_id`). Holders chosen as a Head lose the role row; holders not chosen get RESEARCHER (report who).
 - `user_roles` unique (`user_id`, `role_id`); `user_centers` unique (`user_id`, `center_id`). Report duplicates first; stop if any.
-- `research_centers.head_user_id` Int null, unique, FK users, from Raiki's picks (Stop 0 question C). Labs with no Head stay NULL.
+- `research_centers.head_user_id` Int null, unique, FK users, from the reviewer's picks (Stop 0 question C). Labs with no Head stay NULL.
 - `research_centers.location` gains MCKINLEY; rows corrected: Laguna = TE3D and GAME; McKinley = HXIL; Manila = the rest.
 
-**`projects`:** `funding_agency` becomes `funding_source_id` FK (map the text to `funding_sources`; report). `project_leader` stays text (Raiki, Nov 2: linking leaders to accounts goes to Recommendations).
+**`projects`:** `funding_agency` becomes `funding_source_id` FK (map the text to `funding_sources`; report). `project_leader` stays text (the reviewer, Nov 2: linking leaders to accounts goes to Recommendations).
 
 **New `user_tickets`:** as before (`ticket_id`, `created_by_id`, `type` BUG/ACCOUNT_ACCESS/QUESTION/OTHER, `title`, `description`, `status` OPEN/IN_PROGRESS/RESOLVED/REJECTED, `resolution_remarks`, `resolved_by_id`, `resolved_at`, `created_at`, `updated_at`).
 
 **New `activity_log`:** `log_id`, `actor_id` null FK, `event_type` enum, `target_user_id` null FK, `asset_id` null FK, `details` varchar(255) null, `created_at`. Event types: LOGIN_SUCCESS, LOGIN_FAILURE, SIGNUP_APPROVED, SIGNUP_REJECTED, ROLE_CHANGED, LABS_CHANGED, HEAD_CHANGED, USER_DEACTIVATED, USER_REACTIVATED, USER_ANONYMIZED, TICKET_STATUS_CHANGED, ASSET_REGISTERED, ASSET_EDITED, ASSET_DELETED, ASSET_MARKED_MISSING, ASSET_FOUND, CLEARANCE_RECORD_PRINTED. Never an email, a typed login name, or a password. ASSET_EDITED details list the changed field names.
 
-**CHECK constraints (hand-written):** `health_score` 0 to 100; retirement `decided_by_id <> requested_by_id`; loan `return_by >= DATE(requested_at)`; maintenance `completed_at >= reported_at`; retirement `completed_at >= requested_at` (when not null). If one trips the `migrate diff` check, stop and tell Raiki.
+**CHECK constraints (hand-written):** `health_score` 0 to 100; retirement `decided_by_id <> requested_by_id`; loan `return_by >= DATE(requested_at)`; maintenance `completed_at >= reported_at`; retirement `completed_at >= requested_at` (when not null). If one trips the `migrate diff` check, stop and tell the reviewer.
 
 **Not in this batch:** triggers, views, stored procedures, audit tables, a category or campus table, photos as files (Recommendations).
 
@@ -151,7 +151,7 @@ After commits 5 to 9 have moved every reader and writer, a new migration drops: 
 
 ### 3.5 Tag numbering (#75, folded from #130)
 
-Registration locks the lab's `research_centers` row (`SELECT ... FOR UPDATE` through `$queryRaw` inside the transaction) before reading the highest tag number for that lab. Copy Aryan's `Promise.all` test of 5 same-lab registrations by hand from branch `fix/75-concurrent-tags` (do not check it out), and remove `findTagsWithPrefix` if nothing else uses it. Trailer:
+Registration locks the lab's `research_centers` row (`SELECT ... FOR UPDATE` through `$queryRaw` inside the transaction) before reading the highest tag number for that lab. Copy the backend developer's `Promise.all` test of 5 same-lab registrations by hand from branch `fix/75-concurrent-tags` (do not check it out), and remove `findTagsWithPrefix` if nothing else uses it. Trailer:
 `Co-authored-by: aryanlng06 <137790406+aryanlng06@users.noreply.github.com>`
 
 ## 4. Shared code (commits 5 to 9)
@@ -186,7 +186,7 @@ Registration locks the lab's `research_centers` row (`SELECT ... FOR UPDATE` thr
 
 ## 5. Contract doc (commit 2, pushed early)
 
-`docs/contracts/lifecycle.md`, for Joel and Aryan to build screens with mock data. Plain words, no em dashes:
+`docs/contracts/lifecycle.md`, for the frontend and backend developers to build screens with mock data. Plain words, no em dashes:
 - **Data model:** section 3.1 in plain words: what is stored, what is worked out, and the field names screens will receive (home lab, home room, current location, holder, condition).
 - **Locations:** Home (lab, room) on the asset; Current location worked out (loan destination, TSG Office, or home). A return always brings the asset back to its home lab and room.
 - **Clearance:** a person is cleared when they have no loan in Pending Release, On Loan or Return Requested. The clearance record (manuscript OUT5) is a printable page for one person: their loans with release and return verification (who received it, when, condition) and either "No unreturned equipment" or the open loans. TSG prints it; printing logs CLEARANCE_RECORD_PRINTED. Endpoint planned in Batch 3.
@@ -210,13 +210,13 @@ Update `prisma/seed.ts` to the new schema, small working set (the big demo seed 
 | 0 | Stop 0, facts check | Done (Nov 2) |
 | 1 | `docs(tasks): save the batch 1 foundation brief` | No |
 | 1b | `chore: ignore other env files, Playwright output, root DB dumps and local agent settings` (section 14.4) | No |
-| 2 | `docs(contracts): lifecycle and API contract for batches 2 to 8` | **Yes, Stop 1** (Raiki pushes for Joel and Aryan) |
+| 2 | `docs(contracts): lifecycle and API contract for batches 2 to 8` | **Yes, Stop 1** (the reviewer pushes for the frontend and backend developers) |
 | 3 | `db: rename tables, columns and role values (no behavior change)` with the code that follows | **Yes, Stop 2:** row counts before and after on `adric_b1_scratch`; same test count, all green |
 | 4 | `db: foundation tables, columns, lookups, enums, backfill and checks` plus the seed, and the code the changed values force | **Yes, Stop 3:** migration on an empty DB and on `adric_b1_scratch`; every count from section 3.3; `migrate diff` empty; changed files grouped by server, shared and web |
 | 5 | `feat(shared): statuses, labels, page titles, flag rules and care guidelines` | No |
 | 6 | `feat(server): lifecycle guard, status setter, derive helpers, activity log and row locks` (every reader of `asset_records` moves to `assets.status` and the helpers) | No |
 | 7 | `feat(server): permission helpers, approver resolver, Lab Head by lab, session with all labs` | No |
-| 8 | `fix(assets): lock the lab row when numbering tags (#75)` with Aryan's test and trailer | No |
+| 8 | `fix(assets): lock the lab row when numbering tags (#75)` with the backend developer's test and trailer | No |
 | 9 | `feat(assets): master-data-only edits, delete guard, transfers removed` | No |
 | 9b | `db: drop the replaced tables and columns` (section 3.4) | No |
 | 10 | `test: foundation rules` (if not already inside 5 to 9b) | No |
@@ -241,7 +241,7 @@ Tests go in the same commit as the behavior where possible. Small web fixes forc
 - Session lists every lab of a user in two labs and the lab they head; no "CITe4D" default.
 - `health_score` CHECK refuses 101; metric rows unique per inspection and metric; unique (user, lab) and (user, role).
 
-## 9. Hand checks for Raiki (local copy `adric_uat_check` only)
+## 9. Hand checks for the reviewer (local copy `adric_uat_check` only)
 
 Under the heading **"Batch 1 hand checks"** in `docs/tasks/batch-1-foundation.md`, numbered **B1-H1** onward, each with role, screen, clicks, expected result and database. At least:
 - **B1-H1** Log in as each role (IT Admin and Secretary are users 13 and 14 after the scratch SQL, Director, TSG, a Lab Head, a researcher); each lands on its view. Old Custodian accounts show "Researcher".
@@ -256,7 +256,7 @@ Under the heading **"Batch 1 hand checks"** in `docs/tasks/batch-1-foundation.md
 
 ## 10. Backup dry run (Stop 4) and the UAT reset path
 
-**Dry run:** restore the pre-UAT backup (Raiki gives the path) into a scratch local database, run `prisma migrate resolve --applied 0_init`, then `prisma migrate deploy` with `PRISMA_TARGET_URL` pointing at it. Report row counts per table before and after, tag-prefix misses, unmatched returns, and whether the app loads. Never touch CCS Cloud. Never edit the backup.
+**Dry run:** restore the pre-UAT backup (the reviewer gives the path) into a scratch local database, run `prisma migrate resolve --applied 0_init`, then `prisma migrate deploy` with `PRISMA_TARGET_URL` pointing at it. Report row counts per table before and after, tag-prefix misses, unmatched returns, and whether the app loads. Never touch CCS Cloud. Never edit the backup.
 
 **UAT reset path** (write it in `docs/guides/DATABASE-MIGRATIONS.md`). `uat-reset.sql` uses the old tables, so it no longer loads into an up-to-date database. The path: drop and create the local copy; `prisma db execute --file prisma/migrations/0_init/migration.sql`; `prisma migrate resolve --applied 0_init`; load `uat-reset.sql`; `prisma migrate deploy`; then the 2a hash script. One-line PowerShell per step, passwords prompted, never typed into a URL. Run it once on `adric_uat_check` and report row counts. Then run the scratch SQL that gives users 13 and 14 IT_ADMIN and ADRIC_SECRETARY (never committed).
 
@@ -268,21 +268,21 @@ Under the heading **"Batch 1 hand checks"** in `docs/tasks/batch-1-foundation.md
 - Guard, status setter, derive helpers, activity log writer, row locks, permission helpers and constants exist and the existing routes use them.
 - No new hard-coded status strings (grep).
 - Typecheck 49 or lower, build passes, tests all pass (say how the count moved: transfer tests removed, foundation tests added).
-- The contract doc covers every screen in Joel's and Aryan's lists in the team briefing.
+- The contract doc covers every screen in the frontend and backend developers' lists in the team briefing.
 
 ## 12. Not in this batch
 
-The loan chain logic and the clearance endpoint (Batch 3); maintenance, disposal and Missing logic (Batch 5); sign-ups in the database and the IT Admin pages (2b, Raiki's next brief); new screens (Joel); the big demo seed; the audit.
+The loan chain logic and the clearance endpoint (Batch 3); maintenance, disposal and Missing logic (Batch 5); sign-ups in the database and the IT Admin pages (2b, the reviewer's next brief); new screens (the frontend developer); the big demo seed; the audit.
 
 ## 13. Questions
 
-Ask in the AGENTS.md "When unsure" format: what it is, which screen and role, lettered options, your recommendation with a one-line reason. Raiki answers without opening files.
+Ask in the AGENTS.md "When unsure" format: what it is, which screen and role, lettered options, your recommendation with a one-line reason. The reviewer answers without opening files.
 
 ## 14. Added 2026-11-02 night: #96 rework (Stop 5), .gitignore, guide fixes
 
 ### 14.1 Why #96 is here
 
-Issue #96: dashboards show guessed or fixed numbers. Joel's PR #133 (branch `fix/96-dashboard-guessed-numbers`, based on the old `a86c2c7`) fixed it with a new hard-coded lab-to-campus list (`shared/constants/labs.ts`), which disagrees with the database and assumes two campuses. Joel can't redo it, so it lands here, where it gets the real fix the issue asked for: campus and lab from `research_centers` through the asset's new `center_id`. Do it after Stop 4, as commits 12 and 13. If Batch 1 runs late, Raiki may merge at Stop 4 and do Stop 5 on a new branch from `main`; ask him at Stop 4.
+Issue #96: dashboards show guessed or fixed numbers. The frontend developer's PR #133 (branch `fix/96-dashboard-guessed-numbers`, based on the old `a86c2c7`) fixed it with a new hard-coded lab-to-campus list (`shared/constants/labs.ts`), which disagrees with the database and assumes two campuses. The frontend developer can't redo it, so it lands here, where it gets the real fix the issue asked for: campus and lab from `research_centers` through the asset's new `center_id`. Do it after Stop 4, as commits 12 and 13. If Batch 1 runs late, the reviewer may merge at Stop 4 and do Stop 5 on a new branch from `main`; ask him at Stop 4.
 
 **Copy by hand, never check out or cherry-pick the branch** (it predates Batch J and 2a). Read it with `git show origin/fix/96-dashboard-guessed-numbers:<path>` or `git show <commit>`. Both commits carry the trailer:
 `Co-authored-by: JoelBalanay <259837053+JoelBalanay@users.noreply.github.com>`
@@ -344,7 +344,7 @@ Thumbs.db
 ### 14.5 Guide fixes (in commit 11)
 
 In `docs/guides/DATABASE-MIGRATIONS.md`:
-- "Hashing the passwords of existing data": the PowerShell command ends in `adric_uat_check` (Raiki's copy). Make the database name a `<your local database>` placeholder and say "for example `adric_uat_local`". A teammate ran it as written and hashed the wrong database.
+- "Hashing the passwords of existing data": the PowerShell command ends in `adric_uat_check` (the reviewer's copy). Make the database name a `<your local database>` placeholder and say "for example `adric_uat_local`". A teammate ran it as written and hashed the wrong database.
 - "A fresh local database with demo data": step 2 says `adric_db_dev` while steps 3 and 4 say `AdRIC_DB_dev`. Use `AdRIC_DB_dev` everywhere (on Linux and macOS the case matters).
 - Add one line under step 4: if login fails, check the server's "Pool custodian check passed: user_id 1 (...)" line; "Demo Admin" means the demo database, any other name means another database.
 
@@ -356,18 +356,18 @@ In `docs/guides/DATABASE-MIGRATIONS.md`:
 - **B1-H13** Staff, Inspection Manager: groups come from the shared file; a lab not in any group shows under "Other".
 - **B1-H14** Nearby still works: the Director's Inventory Report tab loads and exports CSV.
 
-## 15. Stop 0 answers (Raiki, Nov 2)
+## 15. Stop 0 answers (the reviewer, Nov 2)
 
 - **Locations:** replaced by section 3 (home lab and room on the asset; current location worked out).
 - **Separator:** location text is "<lab short code>, <room>"; the asset list reads lab and campus from `center_id`; nothing parses location text.
-- **C, labs with no Head:** `head_user_id` stays NULL; loan actions on those assets answer 409 "This lab has no Lab Head yet. Ask the IT Admin to set one." Raiki picks the CITe4D and CAR Heads from the third query.
+- **C, labs with no Head:** `head_user_id` stays NULL; loan actions on those assets answer 409 "This lab has no Lab Head yet. Ask the IT Admin to set one." The reviewer picks the CITe4D and CAR Heads from the third query.
 - **D:** users 13 and 14 get IT_ADMIN and ADRIC_SECRETARY through a scratchpad SQL file after the commit 11 reset; never committed.
 - **E:** internal key "Custodian" kept, label "Researcher".
 - **F:** Stops 2 and 3 run on `adric_b1_scratch` (0_init, `uat-reset.sql`, resolve, deploy); `adric_uat_check` is upgraded once, in commit 11.
-- **G:** Raiki confirms the backup file before Stop 4.
+- **G:** the reviewer confirms the backup file before Stop 4.
 - The packed pathway text has two spellings; both map to RECYCLE.
 
-**Stop 1 answers (Raiki, Nov 2):**
+**Stop 1 answers (the reviewer, Nov 2):**
 
 - **H, a chosen Head's role:** every LAB_HEAD row becomes RESEARCHER, the chosen Heads' too. When the server picks the view, heading a lab wins over Researcher.
 - **J, Head of CITe4D:** user 6 ("UAT LabHead CITe4D One"). User 7 becomes a plain Researcher.
@@ -387,28 +387,28 @@ In `docs/guides/DATABASE-MIGRATIONS.md`:
 - **Asset search** `GET /api/assets?q=` (part of the tag, serial number or name, any letter case) is small, so it is live in Batch 1. It lands in commit 6, where the asset list is rewritten.
 - **Lab Head office accounts:** an account that heads a lab is the lab's office account and cannot request loans (403 "Use your personal account to borrow."). The rule is enforced with the loan chain in Batch 3; commit 7's helpers expose "heads a lab" for it. `idNumber` (the person's own) joins the session in commit 7.
 
-**Stop 2 answers (Raiki, Nov 3):**
+**Stop 2 answers (the reviewer, Nov 3):**
 
 - **Stop 2 finding:** `uat-reset.sql` holds 12 users, 127 assets and 14 loans; `adric_uat_check` holds more (17 users, 128 assets, 16 loans) from earlier hand checks. The rules above apply to whatever data the migration meets; Stop 3 reports the counts on `adric_b1_scratch` (the reset data).
 - **N, IT Admin and Secretary for the hand checks:** after the commit 11 reset, users 10 and 11 become IT_ADMIN and ADRIC_SECRETARY through the never-committed scratch SQL file. This replaces D (users 13 and 14 do not exist in the reset data).
-- **O, Lab Heads in the migration:** the migration sets `head_user_id` only where a lab has exactly one LAB_HEAD holder (who heads no other lab), and Stop 3 lists the labs left without a Head. Raiki's CITe4D pick goes in the same scratch SQL file, by name, checked against the reset data at Stop 3. No user id is written into a migration.
+- **O, Lab Heads in the migration:** the migration sets `head_user_id` only where a lab has exactly one LAB_HEAD holder (who heads no other lab), and Stop 3 lists the labs left without a Head. The reviewer's CITe4D pick goes in the same scratch SQL file, by name, checked against the reset data at Stop 3. No user id is written into a migration.
 
-**Stop 3 answers (Raiki, Nov 3):**
+**Stop 3 answers (the reviewer, Nov 3):**
 
 - The six commit 4 decisions are confirmed: the maintenance text map (the board's texts mapped, any other text 400, the outside service kept as `provider`); `destination_center_id` filled from the purpose's "Destination Lab:" line; `asset_inspection_metrics` keyed by (`inspection_id`, `metric_id`); motor speed `higher_is_better` true; user 1 INACTIVE only when it has no role.
 - `projects.funding_agency` stays until commit 9b and is dropped there with the other replaced columns (section 3.4).
 
-**Stop 4 answers (Raiki, Nov 3):**
+**Stop 4 answers (the reviewer, Nov 3):**
 
 - **G, the backup:** the dry run uses `C:\dev\uat-data\Dump20261021.sql`, a CCS Cloud copy from the evening of UAT day 1 (2026-10-21 23:32), taken before the UAT reset. It is fine for testing the migration. It is only read, never restored: nothing is restored from it on Nov 8.
 - **P, reading of rule 5:** no free-text status words. Typed Prisma enum keys (for example `"ON_LOAN"` checked by the compiler against the enum) are allowed, in the server and the web.
-- **Q, #96:** Raiki merges after Stop 4. Commits 12 and 13 go on a new branch `fix/96-real-dashboard-numbers` from `main` after the merge, as their own pull request (`Closes #96`, Joel as co-author).
+- **Q, #96:** the reviewer merges after Stop 4. Commits 12 and 13 go on a new branch `fix/96-real-dashboard-numbers` from `main` after the merge, as their own pull request (`Closes #96`, the frontend developer as co-author).
 - **R, migration mapping tests:** skipped (see "Not done" under Stop 4).
 - **S, the Nov 8 deploy:** a fresh database only (the migrations plus the seed). The old CCS Cloud data is never upgraded.
 - **U, the delete dialog:** its error line loses the emoji too, in its own commit (`70406ac2`).
 - **V, the sign-up page's raw error text** (`web/pages/auth/Register.tsx`, a non-JSON answer): left for 2b, which rewrites that page.
 
-**Stop 5 answers (Raiki, Nov 3):** Batch 1 merged (`b1bb26a7`); commits 12 and 13 are on `fix/96-real-dashboard-numbers`, from `main`.
+**Stop 5 answers (the reviewer, Nov 3):** Batch 1 merged (`b1bb26a7`); commits 12 and 13 are on `fix/96-real-dashboard-numbers`, from `main`.
 
 - **Q1:** the empty branch was deleted and recreated from the merged `main`.
 - **Q2, the date range:** the Director's campus counts include only assets whose procurement date is inside the range, with today's status. With a range set, an asset with no procurement date is left out. A one-line note under the chart says so.
@@ -417,7 +417,7 @@ In `docs/guides/DATABASE-MIGRATIONS.md`:
 
 ## Stop 4 (2026-11-03): commits 5 to 11 built
 
-**Branch** `feat/batch-1-foundation`, commits `a03c4000` (5) to the commit 11 docs. Nothing pushed. Checks after commit 11: typecheck **32** (49 before commit 5), build passes, tests **506** passed (513 before; every commit message says how its count moved). The report is in chat; this section keeps what Raiki needs to run.
+**Branch** `feat/batch-1-foundation`, commits `a03c4000` (5) to the commit 11 docs. Nothing pushed. Checks after commit 11: typecheck **32** (49 before commit 5), build passes, tests **506** passed (513 before; every commit message says how its count moved). The report is in chat; this section keeps what the reviewer needs to run.
 
 | # | Commit | Typecheck | Tests |
 |---|---|---|---|
@@ -435,7 +435,7 @@ In `docs/guides/DATABASE-MIGRATIONS.md`:
 
 The 7 new tests in `cc1f68bb` are `tests/unit/readResult.test.ts`.
 
-### Stop 4 steps for Raiki (local only, never CCS Cloud)
+### Stop 4 steps for the reviewer (local only, never CCS Cloud)
 
 The script and its SQL files are outside the repository, in the agent's session scratchpad (the full paths are in the chat report): `b1-stop4.ps1`, `b1-counts-old.sql`, `b1-counts-new.sql`, `b1-scratch.sql`. The script refuses any database but `adric_uat_check` and `adric_b1_dryrun`, connects to localhost only, asks for the local MySQL root password once, and never prints it.
 
@@ -455,7 +455,7 @@ The script and its SQL files are outside the repository, in the agent's session 
 
 ## Batch 1 hand checks
 
-On the local copy **`adric_uat_check`** only, after Stop 4 step 2, started through `C:\dev\uat-data\start-local-uat.ps1` (ports 4000 and 5173 free first). Log in with the UAT accounts' passwords (Raiki has them). Accounts after the reset: TSG "UAT Staff One"; Lab Heads "UAT LabHead CITe4D One" (CITe4D, set by `b1-scratch.sql`) and "UAT LabHead CAR" (CAR, set by the migration); Researcher "UAT Custodian One"; IT Admin "UAT Custodian Two" (user 10); Secretary "UAT Custodian Three" (user 11); the UAT Director account. "UAT LabHead CITe4D Two" is a plain Researcher now (answer J).
+On the local copy **`adric_uat_check`** only, after Stop 4 step 2, started through `C:\dev\uat-data\start-local-uat.ps1` (ports 4000 and 5173 free first). Log in with the UAT accounts' passwords (the reviewer has them). Accounts after the reset: TSG "UAT Staff One"; Lab Heads "UAT LabHead CITe4D One" (CITe4D, set by `b1-scratch.sql`) and "UAT LabHead CAR" (CAR, set by the migration); Researcher "UAT Custodian One"; IT Admin "UAT Custodian Two" (user 10); Secretary "UAT Custodian Three" (user 11); the UAT Director account. "UAT LabHead CITe4D Two" is a plain Researcher now (answer J).
 
 **B1-H1. Each role lands on its view.** Log in as each account above, one at a time (log out between).
 - Expected: TSG, the IT Admin, and the Secretary land on the Staff view (`/staff/overview`); the Director on `/adric-director/overview`; both Lab Heads on `/lab-head/custody`; the Researcher on `/custodian/myassets`. The sidebar's role line says "Researcher" for UAT Custodian One (not "Custodian"), "Lab Head" for the two Heads. "UAT LabHead CITe4D Two" lands on the Researcher view.
@@ -560,7 +560,7 @@ To see a loading state, open DevTools (F12), Network tab, set throttling to "Slo
 
 ## Batch 1 hand checks: results
 
-Run by Raiki on Nov 3, on the local copies only. CCS Cloud was not touched.
+Run by the reviewer on Nov 3, on the local copies only. CCS Cloud was not touched.
 
 **UAT reset** (`b1-stop4.ps1 -Mode Reset` on `adric_uat_check`): passed.
 - Assets: AVAILABLE 114, ON_LOAN 9, MAINTENANCE 1, PENDING_RETIREMENT 2, RETIRED 1. Assets without a lab: 0.
@@ -575,7 +575,7 @@ Run by Raiki on Nov 3, on the local copies only. CCS Cloud was not touched.
 - Before: assets 57, asset_records 186, asset_monetary 57, asset_loans 34, asset_returns 22, asset_transfers 24, asset_repairs 32, asset_disposals 7, asset_reports 31, projects 4, research_centers 10, roles 5, users 26, user_roles 17, user_centers 20.
 - Tags with no lab: EQ-2026-1564, EQ-2026-2479, EQ-2026-5897, EQ-2026-7063, EQ-2026-8652 (July test assets). `is_immediate` true: 2.
 - The rename migration applied. The expand migration stopped at query 13 (the `funding_sources` insert), error 1267, illegal mix of collations (CCS Cloud's `utf8mb4_0900_ai_ci` against our `utf8mb4_unicode_ci`).
-- No after counts and no app start, because the migration stopped. Raiki dropped `adric_b1_dryrun`. The stray local `adric_db` copy is kept.
+- No after counts and no app start, because the migration stopped. The reviewer dropped `adric_b1_dryrun`. The stray local `adric_db` copy is kept.
 
 **Hand checks** (`adric_uat_check`):
 - **B1-H1** pass. **B1-H2** pass.
@@ -592,7 +592,7 @@ Run by Raiki on Nov 3, on the local copies only. CCS Cloud was not touched.
 - **H-c** pass: as UAT Staff One, the trash icon on an asset with history, Confirm: the line starts with "<tag> cannot be deleted because it has history", no emoji.
 - **B1-H9 repair step, repeated** pass: a repair on the on-loan CITe4D asset, Acknowledge: the asset is in Maintenance, and a query for its loan with status ENDED_BY_MAINTENANCE returns 1 row.
 
-**Stop 5 hand checks** (`adric_uat_check`, branch `fix/96-real-dashboard-numbers`; run by Raiki on Nov 3, local copy only, CCS Cloud not touched):
+**Stop 5 hand checks** (`adric_uat_check`, branch `fix/96-real-dashboard-numbers`; run by the reviewer on Nov 3, local copy only, CCS Cloud not touched):
 - **B1-H10** pass. **B1-H11** pass. **B1-H12** pass.
 - **B1-H13** pass: the Other tab showed the added lab with its one asset; the undo script was run and the tab was gone after.
 - **B1-H14** pass. **B1-H15** pass.

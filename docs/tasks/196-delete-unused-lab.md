@@ -1,8 +1,8 @@
 # Delete a lab that was added by mistake (#196)
 
-**Owner:** Aryan. **Reviewer:** Raiki, then the advisor (it deletes a row). **Save as:** `docs/tasks/196-delete-unused-lab.md` (first commit).
+**Owner:** the backend developer. **Reviewer:** the reviewer, then the advisor (it deletes a row). **Save as:** `docs/tasks/196-delete-unused-lab.md` (first commit).
 **Agent:** your usual agent on its strongest model, high effort. Give it this file and `AGENTS.md`. Work in stops: plan first, wait for "go", then build.
-**Branch:** `feat/196-delete-unused-lab` from a fresh `main` **after Raiki merges #194** (the Reference Data page and its routes). Run `npm run prisma:generate` after pulling.
+**Branch:** `feat/196-delete-unused-lab` from a fresh `main` **after the reviewer merges #194** (the Reference Data page and its routes). Run `npm run prisma:generate` after pulling.
 **Rules:** `AGENTS.md`. **No change in `prisma/`** or `package.json`. No new package. No migration (the log type `REFERENCE_DATA_CHANGED` already exists). No em dashes. Typecheck stays at 19, build passes, tests: the count on `main` plus yours, all passing.
 **Due:** PR by **Wed Nov 18, 6 pm**. In the Nov 20 deploy only if merged and green by Thu Nov 19, 3 pm.
 
@@ -71,6 +71,6 @@ Add to `tests/api/referenceData.test.ts`, at least:
 - D-H4. IT Admin, Activity Log, filter "Reference data changed": the add, delete and second add rows are there.
 - D-H5. typecheck 19, build passes, tests all pass (say the new count).
 
-## Report (to Raiki, not the PR)
+## Report (to the reviewer, not the PR)
 
-At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** Raiki sends the report to the advisor, who writes it.
+At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** the reviewer sends the report to the advisor, who writes it.

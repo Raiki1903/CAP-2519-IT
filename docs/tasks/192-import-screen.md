@@ -1,6 +1,6 @@
-# Joel: Import page for projects and assets (#192)
+# The frontend developer: Import page for projects and assets (#192)
 
-**Owner:** Joel. **Reviewer:** Raiki. **Save as:** `docs/tasks/192-import-screen.md` (first commit).
+**Owner:** the frontend developer. **Reviewer:** the reviewer. **Save as:** `docs/tasks/192-import-screen.md` (first commit).
 **Start now.** Your print reports PR (#198) and the import API (PR #193) are both merged on `main`.
 **Agent:** your usual agent on its strongest model, high effort. Give it this file, `AGENTS.md` and `docs/contracts/import.md`. Work in stops: plan first, wait for "go", then build.
 **Branch:** `feat/192-import-screen` from a fresh `main`: `git switch main`, `git pull`, `git switch -c feat/192-import-screen`, then `npm install` and `npm run prisma:generate` (main has new migrations since your last branch).
@@ -37,7 +37,7 @@
 
 Call `forgetFormLookups()` (already exported from `web/features/lookups/useLookups.ts`) after a successful projects import, so Register Asset and Edit Asset show the new projects without a reload.
 
-## Hand checks (write them in the task file; Raiki runs them)
+## Hand checks (write them in the task file; the reviewer runs them)
 
 - **J-I1.** TSG sees Import with two tabs; the Secretary sees Projects only; other roles have no Import item, and `/staff/import` is not reachable for them.
   - **Database:** Local demo database (`AdRIC_DB_dev`).
@@ -91,6 +91,6 @@ Call `forgetFormLookups()` (already exported from `web/features/lookups/useLooku
   - **Database:** Local test database (`AdRIC_DB_test`).
   - **Steps:** Run `npm run typecheck`, `npm run build`, and `npm test`. Verify typecheck reports 19 errors, build succeeds, and all 1118+ API and unit tests pass.
 
-## Report (to Raiki, not the PR)
+## Report (to the reviewer, not the PR)
 
-At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** Raiki sends the report to the advisor, who writes it. Open the PR with any short body; Raiki replaces it.
+At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** the reviewer sends the report to the advisor, who writes it. Open the PR with any short body; the reviewer replaces it.

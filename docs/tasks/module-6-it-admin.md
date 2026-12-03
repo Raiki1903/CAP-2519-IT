@@ -1,12 +1,12 @@
 # Module 6 brief: users, labs and Heads, activity log, tickets (IT Admin)
 
 **Branch:** `feat/module-6-it-admin` from the latest `main` (`2d62c7a0` or newer), in `C:\dev\CAP-2519-IT`.
-**Issue:** #158. PR title: `feat(it-admin): users, lab Heads, activity log and tickets (#158)`. The PR also closes Aryan's #142 by hand, as "included in #<PR>".
-**Owner:** Raiki's agent (server and screens). Aryan's Users page (#142, `origin/feat/it-admin-users-mock`) is the starting point for the Users screen and keeps his commits.
+**Issue:** #158. PR title: `feat(it-admin): users, lab Heads, activity log and tickets (#158)`. The PR also closes the backend developer's #142 by hand, as "included in #<PR>".
+**Owner:** the reviewer's agent (server and screens). The backend developer's Users page (#142, `origin/feat/it-admin-users-mock`) is the starting point for the Users screen and keeps his commits.
 **Deadline:** PR ready **Sat Nov 7, 15:00**, merged before the **feature freeze, Sat 18:00**. It ships in Sunday's fresh deploy.
 **Source of intent:** frozen Chapter 1, 1.6.2.6 (accounts, RBAC, activity log, ticketing, privacy), CAP1DEF comment 2 (Data Privacy Act: Anonymize), plan 0a and 0b. **The contract already plans every route:** `docs/contracts/lifecycle.md` section 4 ("Sign-up and account", "Ticket"), section 6, "Common objects" (`User`, `Ticket`, `ActivityEntry`), 7.7 and 7.8. This brief wins where they differ (section 3), and the contract is updated to match.
 
-**No browser tools.** Don't use Playwright or any browser MCP in any stop. Raiki runs the hand checks himself.
+**No browser tools.** Don't use Playwright or any browser MCP in any stop. The reviewer runs the hand checks himself.
 
 ---
 
@@ -16,11 +16,11 @@ The IT Admin can manage accounts after sign-up: find any account, change its rol
 
 No schema change. Every table exists since Batch 1: `users` (`account_status`, `anonymized_at`, nullable `id_number`), `user_roles`, `user_centers`, `research_centers.head_user_id` (unique), `activity_log` (all 17 event types already in the enum), `user_tickets`.
 
-## 2. Decisions already made (Raiki, Nov 6)
+## 2. Decisions already made (the reviewer, Nov 6)
 
 | # | Decision |
 |---|---|
-| D1 | We build all of module 6 ourselves. Our branch **merges `origin/feat/it-admin-users-mock` first** (merge commit), so Aryan's commits stay. On a conflict in `web/app/layouts/Sidebar.tsx` or `web/app/routes.tsx`, **keep `main`'s version** of the file and add back only Aryan's Users nav entry and route (his branch reformatted the whole nav table and predates Batches 3 and 5). Any other conflict: stop and ask. |
+| D1 | We build all of module 6 ourselves. Our branch **merges `origin/feat/it-admin-users-mock` first** (merge commit), so the backend developer's commits stay. On a conflict in `web/app/layouts/Sidebar.tsx` or `web/app/routes.tsx`, **keep `main`'s version** of the file and add back only the backend developer's Users nav entry and route (his branch reformatted the whole nav table and predates Batches 3 and 5). Any other conflict: stop and ask. |
 | D2 | Contract routes and shapes as written in 7.7 and 7.8, with section 3's changes. Five layers each; the acting user from the session; IT Admin routes use `requireAuth, requireActive, requireItAdmin`. |
 | D3 | **Deactivate (Q1, decided: A, Nov 7):** the IT Admin cannot deactivate an account while it has any open loan, including a request still waiting: Pending Approval, Pending Release, On Loan or Return Requested. The answer is 409 with a plain message. |
 | D4 | Cut order if late (plan 0a), screens only: 1) the Tickets screens shrink to a list plus a status change; 2) the Activity Log page becomes a plain table; 3) the Users page keeps only deactivate and role change. The server routes all ship. |
@@ -41,12 +41,12 @@ No schema change. Every table exists since Batch 1: `users` (`account_status`, `
 
 ## 4. Screens (IT Admin view, plus one section for everyone)
 
-- **Users** (`/it-admin/users`, Aryan's page, title stays `PAGE_TITLES.administration` unless a better existing title fits): replace `MOCK_USERS` with `web/api/users.api.ts` calls; delete `mockUsers.ts`. Keep his tabs (All, Active, Inactive, Rejected), search (sent as `q`), the Anonymize confirm dialog and "Change the lab's Head first." Actions per row as the server allows: Change role (dialog with the role select), Change labs (dialog with lab ticks from lookups), Deactivate, Reactivate, Anonymize. Server errors show in the page's notice, not a browser alert. After each action, reload the list from the server (no local edits of the row).
+- **Users** (`/it-admin/users`, the backend developer's page, title stays `PAGE_TITLES.administration` unless a better existing title fits): replace `MOCK_USERS` with `web/api/users.api.ts` calls; delete `mockUsers.ts`. Keep his tabs (All, Active, Inactive, Rejected), search (sent as `q`), the Anonymize confirm dialog and "Change the lab's Head first." Actions per row as the server allows: Change role (dialog with the role select), Change labs (dialog with lab ticks from lookups), Deactivate, Reactivate, Anonymize. Server errors show in the page's notice, not a browser alert. After each action, reload the list from the server (no local edits of the row).
 - **Labs tab on the Users page:** the 10 labs with their Head (or "No Head") and a "Change Head" dialog that lists the lab's Active Researcher members, plus "No Head".
 - **Activity Log** (`/it-admin/activity-log`, new nav item): a table (time, event, actor, target, asset tag, details), filters for event type, dates and asset tag, and Previous / Next pages.
 - **Tickets** (`/it-admin/tickets`, new nav item): the list with status and type filters; a ticket opens a dialog with its details and a status change with remarks (only the allowed moves offered).
 - **Support tickets for everyone:** a "Support tickets" section on the existing **Account Details** page (`AccountDetailsPage`, already in every view at `.../account`): a short form (type, title, description) and the person's own tickets with status, remarks and dates. The IT Admin's own Account page shows it too (no harm).
-- Existing UI parts and theme only (no hard-coded emerald; the old `bg-emerald-50` notice in Aryan's page moves to the theme's colours). Every call through `web/api/`. Option lists from `shared/`.
+- Existing UI parts and theme only (no hard-coded emerald; the old `bg-emerald-50` notice in the backend developer's page moves to the theme's colours). Every call through `web/api/`. Option lists from `shared/`.
 
 ## 5. Tests (Vitest, local test database)
 
@@ -67,15 +67,15 @@ Typecheck must stay 25 or lower; build passes; all tests pass.
 - `docs/tasks/module-6-it-admin.md` = this brief (commit 1), with a **Decision Log** table at the end, starting with D1 to D4 and the section 3 adaptations.
 - Contract: mark the 7.7 and 7.8 rows live (module 6), with the section 3 rules in short; section 4 Anonymize table gains the photo and labs lines; the session cache line.
 - AGENTS.md test count.
-- A short "For Macy" note in the task file: what shipped per manuscript function (1.6.2.6.1 accounts, 1.6.2.6.3 logs, 1.6.2.6.4 tickets, 1.6.2.6.5 privacy), what is not built (direct account creation by the IT Admin, automatic anonymization after graduation: both Recommendations).
+- A short "For the team leader" note in the task file: what shipped per manuscript function (1.6.2.6.1 accounts, 1.6.2.6.3 logs, 1.6.2.6.4 tickets, 1.6.2.6.5 privacy), what is not built (direct account creation by the IT Admin, automatic anonymization after graduation: both Recommendations).
 
 ## 7. Stops
 
 - **Stop 0 (plan, short):** confirm the facts this brief relies on (the contract rows, `lockUser` and `lockCenter`, how Approvals reads `GET /api/users`, `verifyPassword` with an empty string, `AccountDetailsPage` in every view, the session cache), do a **dry run of the merge** of `origin/feat/it-admin-users-mock` (`git merge --no-commit --no-ff`, list conflicts, then `git merge --abort`), list files, ask only blocking questions in the AGENTS.md format. Commit 1 (the brief) only. No tests.
 - **Stop 1:** server, users and labs (list, role, labs, Head, deactivate, reactivate, anonymize), tests, contract. Report counts.
 - **Stop 2:** server, activity log and tickets, tests, contract. Report counts.
-- **Stop 3:** merge Aryan's branch (D1), then the screens (section 4). Typecheck, build, tests.
-- **Stop 4:** write hand checks H1 and up in the task file for Raiki to run on local `adric_uat_check` (AGENTS.md format): IT Admin each Users action and one refusal each, Labs tab Head change, Activity Log filters, Tickets status change; a Researcher files a ticket and sees the answer; a deactivated account can't log in. Don't run them. Then the docs. **No PR text: the advisor writes it.** Never CCS Cloud.
+- **Stop 3:** merge the backend developer's branch (D1), then the screens (section 4). Typecheck, build, tests.
+- **Stop 4:** write hand checks H1 and up in the task file for the reviewer to run on local `adric_uat_check` (AGENTS.md format): IT Admin each Users action and one refusal each, Labs tab Head change, Activity Log filters, Tickets status change; a Researcher files a ticket and sees the answer; a deactivated account can't log in. Don't run them. Then the docs. **No PR text: the advisor writes it.** Never CCS Cloud.
 
 ## 8. Not in this work
 
@@ -85,9 +85,9 @@ Schema changes, new packages, direct account creation by the IT Admin, password 
 
 | Date | Item | What changed and why |
 |---|---|---|
-| 2026-11-06 | D1 | Our branch merges `origin/feat/it-admin-users-mock` first, as a merge commit, so Aryan's commits stay. A conflict in `Sidebar.tsx` or `routes.tsx` keeps `main`'s file plus Aryan's Users nav entry and route only. Any other conflict: stop and ask. |
+| 2026-11-06 | D1 | Our branch merges `origin/feat/it-admin-users-mock` first, as a merge commit, so the backend developer's commits stay. A conflict in `Sidebar.tsx` or `routes.tsx` keeps `main`'s file plus the backend developer's Users nav entry and route only. Any other conflict: stop and ask. |
 | 2026-11-06 | D2 | Contract routes and shapes from 7.7 and 7.8, with the section 3 changes. Five layers; the acting user from the session; IT Admin routes use `requireAuth, requireActive, requireItAdmin`. |
-| 2026-11-07 | D3 | Deactivate is refused (409, plain message) while the account has any open loan, including a request still waiting: Pending Approval, Pending Release, On Loan or Return Requested. Raiki's answer to Q1 (option A): an account with a loan still in progress should not lose its login halfway through. |
+| 2026-11-07 | D3 | Deactivate is refused (409, plain message) while the account has any open loan, including a request still waiting: Pending Approval, Pending Release, On Loan or Return Requested. The reviewer's answer to Q1 (option A): an account with a loan still in progress should not lose its login halfway through. |
 | 2026-11-06 | D4 | Cut order if late, screens only: 1) Tickets shrink to a list plus a status change; 2) Activity Log becomes a plain table; 3) Users keeps only deactivate and role change. The server routes all ship. |
 | 2026-11-06 | A1 | Never on yourself: the IT Admin cannot change their own role or labs, or deactivate or anonymize their own account (400). This keeps the last IT Admin from locking everyone out. |
 | 2026-11-06 | A2 | Role change only for an Active or Inactive account (409 otherwise). One role. 409 "Change the lab's Head first." when the account heads a lab and the new role is not RESEARCHER. Writes ROLE_CHANGED. |
@@ -99,27 +99,27 @@ Schema changes, new packages, direct account creation by the IT Admin, password 
 | 2026-11-06 | A8 | Users list filters `status`, `role`, `centerId`, `q`; ordered by last name, first name; `?status=PENDING` keeps the shape and order the Approvals page uses. No password or photo in any answer. |
 | 2026-11-06 | A9 | Activity log: newest first, 50 per page, `from` and `to` inclusive days in server time (400 when `from` is after `to`), unknown asset tag gives no rows, labels from `shared/`, people as `{ userId, name }`, never an email. |
 | 2026-11-06 | A10 | Tickets: field limits as in section 3; status moves as the contract table; remarks required for Resolved and Rejected; the resolver and time are stored; each status change writes TICKET_STATUS_CHANGED; filing writes no log row; the ticket row is locked while it changes. |
-| 2026-11-07 | D5 | Stop 0, Q2 answer A: Raiki ran the merge of `origin/feat/it-admin-users-mock` himself and kept `main`'s `Sidebar.tsx`. The Users nav line comes back in Stop 3 as its own commit. |
-| 2026-11-07 | A11 | Stop 0 defaults Raiki accepted: Change labs works only on an Active or Inactive account (409 otherwise), as Change role does. The D3 message is "This account still has an open loan or loan request." |
+| 2026-11-07 | D5 | Stop 0, Q2 answer A: the reviewer ran the merge of `origin/feat/it-admin-users-mock` himself and kept `main`'s `Sidebar.tsx`. The Users nav line comes back in Stop 3 as its own commit. |
+| 2026-11-07 | A11 | Stop 0 defaults the reviewer accepted: Change labs works only on an Active or Inactive account (409 otherwise), as Change role does. The D3 message is "This account still has an open loan or loan request." |
 | 2026-11-07 | A12 | `GET /api/users?status=PENDING` alone keeps the shape and order (by user id) the Approvals page and `pendingSignUps.tsx` use. The last name, first name order applies when another filter is used or no status is given. |
 | 2026-11-07 | A13 | Deactivate and reactivate also set `status_decided_by_id` and `status_decided_at`, so the columns say who set the status the account has now. The history stays in the activity log. |
 | 2026-11-07 | A14 | The "Inactive account's next request gets 403" test signs a fresh session cookie instead of clearing the session cache: the test server runs in its own process, so a test cannot clear its cache. A cookie the server has never seen acts as an open session does once the 60 seconds have passed. |
 | 2026-11-07 | D6 | Stop 1, Q3 answer A: the account shape (`User`) gains `anonymizedAt` (a date, or null), so the Users page knows which accounts are already anonymized. It is the first commit of Stop 3; the Pending list gets the field too (null), and its pinned test adds it. |
-| 2026-11-07 | A15 | Change role to RESEARCHER is refused (400 "Choose at least one lab for a Researcher.") for an account with no lab, as Change labs and approval already are. Raiki asked for it after Stop 1. |
+| 2026-11-07 | A15 | Change role to RESEARCHER is refused (400 "Choose at least one lab for a Researcher.") for an account with no lab, as Change labs and approval already are. The reviewer asked for it after Stop 1. |
 | 2026-11-07 | A16 | Activity log: `from` and `to` become the local midnight at the start of `from` and the local midnight after `to`, so a row counts on the day `serverToday()` gives for its time. A page past the last one answers no rows with `pageCount` as usual. An unknown filter, or one sent twice, is 400. An unknown actor or target id gives no rows, like an unknown asset tag. |
 | 2026-11-07 | A17 | Tickets: In Progress takes no resolution remarks (400 if non-empty remarks are sent), so remarks always mean an answer. POST /api/tickets answers 201, like the other creates. My tickets needs an Active account (section 3), where the contract said "logged in"; the contract now says Active. |
 | 2026-11-07 | A18 | Two shared additions, not label maps: `shared/constants/tickets.ts` gains the field limits, `TICKET_STATUS_MOVES` and `TICKET_CLOSING_STATUSES` (the server checks moves with them and the Tickets dialog offers only those moves); `server/shared/services/rowLocks.ts` gains `lockTicket`, next to the other row locks. |
-| 2026-11-07 | A19 | Stop 3a, Users page: the tabs send the status and the search is sent as `q` after 300 ms; the list is read again from the server after every step. Row buttons show only what the server would accept: nothing on the IT Admin's own account or an anonymized one; Change role and Deactivate are greyed with "Change the lab's Head first." for a lab's Head (Aryan's tooltip); Change labs, Change role and Anonymize by status as the server decides. Whether an account has an open loan is not known to the page, so that 409 shows in the notice. |
-| 2026-11-07 | A20 | Server sentences: a step with its own dialog (role, labs, Head, anonymize) shows the sentence inside the dialog, as the Approve and Reject dialogs do, so what was typed is kept; Deactivate and Reactivate, which have no dialog, show it in the page notice. The notice uses the theme tokens (`primary` for done, `destructive` for refused). Aryan's amber Deactivate button colour is left as it was. |
+| 2026-11-07 | A19 | Stop 3a, Users page: the tabs send the status and the search is sent as `q` after 300 ms; the list is read again from the server after every step. Row buttons show only what the server would accept: nothing on the IT Admin's own account or an anonymized one; Change role and Deactivate are greyed with "Change the lab's Head first." for a lab's Head (the backend developer's tooltip); Change labs, Change role and Anonymize by status as the server decides. Whether an account has an open loan is not known to the page, so that 409 shows in the notice. |
+| 2026-11-07 | A20 | Server sentences: a step with its own dialog (role, labs, Head, anonymize) shows the sentence inside the dialog, as the Approve and Reject dialogs do, so what was typed is kept; Deactivate and Reactivate, which have no dialog, show it in the page notice. The notice uses the theme tokens (`primary` for done, `destructive` for refused). The backend developer's amber Deactivate button colour is left as it was. |
 | 2026-11-07 | A21 | Labs tab: no new server route. The Heads and the members a Head can be picked from come from one `GET /api/users?status=ACTIVE&role=RESEARCHER`, because the lookups' `headUserId` is loaded once per page load and goes stale after a Head change. A member who already heads another lab is listed but disabled. |
-| 2026-11-07 | A22 | Aryan's Anonymize dialog is moved into `features/users/AnonymizeUserDialog.tsx` so it can call the server; its text no longer cites "Contract 4" and now says the photo and labs are removed too and the email and ID number are free again. |
+| 2026-11-07 | A22 | The backend developer's Anonymize dialog is moved into `features/users/AnonymizeUserDialog.tsx` so it can call the server; its text no longer cites "Contract 4" and now says the photo and labs are removed too and the email and ID number are free again. |
 | 2026-11-07 | A23 | Stop 3b, Activity Log page: times show in the browser's time zone while `from` and `to` are days in the server's local time (the same machine in this project). A start day after the end day is stopped on the page with the server's sentence and nothing is sent. An empty actor, target, asset tag or details shows "None". The asset tag is sent after 300 ms. If the log shrinks under a high page, the page goes to the last one. Nav labels come from `PAGE_TITLES`, icons are ScrollText and LifeBuoy, and the nav items are in the IT Admin nav only. |
 | 2026-11-07 | A24 | Tickets page: each row has an Open button (the row itself is not a click target, so a keyboard can reach it). The dialog offers only the moves in `TICKET_STATUS_MOVES`; a closed ticket is read-only. Remarks show a count of the trimmed text and are not cut at the limit, as in the Reject dialog. Server sentences show inside the dialog; a done change shows in a page notice. |
 | 2026-11-07 | A25 | Support tickets section: sits below the profile form on the Account page (outside its `<form>`, which cannot nest), and the type starts on Question. Title and description are counted as trimmed text and not cut. The line above the form says asset problems go through Report an issue. The rest of the Account page, including its hard-coded colours, is not touched. |
 | 2026-11-07 | A26 | `features/tickets/TicketStatusBadge.tsx` holds the status badge and the `ticketTime` format that the Tickets page, the ticket dialog and the Support tickets section share. |
 | 2026-11-07 | A27 | Stop 4 hand checks: the Pending demo applicant is the account that is changed, deactivated and anonymized, after Approvals approves it (H1), so the other demo accounts stay as seeded; only the lab Heads move, and H12 sets them back. The checks need a fresh demo seed and cannot be run twice on one database, because anonymize cannot be undone. Two checks paste one console command to show the server refuses what the buttons already block; the paging check (H20) adds 60 filler log rows on `adric_uat_check` only and gives the command that removes them. |
 
-## For Macy
+## For the team leader
 
 **What shipped (issue #158), by manuscript function.**
 
@@ -139,7 +139,7 @@ Also not part of this work: a password reset by the IT Admin, email or bell noti
 
 ## Hand checks (Stop 4)
 
-Written for Raiki, to run by hand. After they were written, an agent ran H1 to H21 with Playwright (two browser contexts as the two windows) and filled the Pass lines; Raiki added and removed the filler rows of H20 himself. Every check uses **`adric_uat_check` only** (the local copy), on branch `feat/module-6-it-admin`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Hand checks (Stop 4)` in `docs/tasks/module-6-it-admin.md`; the checks are H1 to H21. Each ends with a Pass line.
+Written for the reviewer, to run by hand. After they were written, an agent ran H1 to H21 with Playwright (two browser contexts as the two windows) and filled the Pass lines; the reviewer added and removed the filler rows of H20 himself. Every check uses **`adric_uat_check` only** (the local copy), on branch `feat/module-6-it-admin`. Nothing here touches CCS Cloud. Find this section by searching the exact heading text `Hand checks (Stop 4)` in `docs/tasks/module-6-it-admin.md`; the checks are H1 to H21. Each ends with a Pass line.
 
 **Order.** Users first (H1 to H10), then Labs (H11, H12), then Tickets (H13 to H16), then who may open the IT Admin pages (H17), then the Activity Log (H18 to H20, last on purpose, so it shows every step above), then the nearby screens (H21). Each check builds on the one before it, so run them in order and in one sitting.
 
@@ -296,7 +296,7 @@ Written for Raiki, to run by hand. After they were written, an agent ran H1 to H
 - Event: choose "Account deactivated". Only those rows remain (two), and a "Clear filters" button appears. Choose "All events".
 - From and To: pick today's date in both. The rows of this session are listed, "Account anonymized" among them. Clear the To box and set From to tomorrow's date: the table says "No entries match the filters." and the page line says "Page 1 of 1". Now set To to today: with From tomorrow and To today a red line says "The start day must be on or before the end day." and nothing new is sent, so the table keeps what it showed before. Click "Clear filters": the full list is back.
 - Asset tag: type `CITe4D-0004`. After a moment exactly one row remains: "Marked missing", Actor Demo TSG Staff A, Asset Tag CITe4D-0004, details "Demo: not found at the routine count." (the row the seed wrote). Replace the tag with `NOPE-9999`: "No entries match the filters." Click "Clear filters".
-- **Pass:** [x] yes [ ] no. Notes: Event filter, From and To today, the red line text, Clear filters, and the asset tag steps (CITe4D-0004 one row, NOPE-9999 none) all matched. First run: with From and To both today, setting From to tomorrow showed the red line "The start day must be on or before the end day." and kept the 24 old rows, because nothing is sent while the start day is after the end day (Decision Log A23). With To empty and From tomorrow the table said "No entries match the filters." and "Page 1 of 1". Raiki decided (Q1, option A) that the page is right and the check wording was wrong, so the check text was corrected and this check counts as passed.
+- **Pass:** [x] yes [ ] no. Notes: Event filter, From and To today, the red line text, Clear filters, and the asset tag steps (CITe4D-0004 one row, NOPE-9999 none) all matched. First run: with From and To both today, setting From to tomorrow showed the red line "The start day must be on or before the end day." and kept the 24 old rows, because nothing is sent while the start day is after the end day (Decision Log A23). With To empty and From tomorrow the table said "No entries match the filters." and "Page 1 of 1". The reviewer decided (Q1, option A) that the page is right and the check wording was wrong, so the check text was corrected and this check counts as passed.
 
 **H20. Activity Log: Previous and Next.** Role: Demo IT Admin. Screen: "Activity Log". Database: `adric_uat_check` (writes: 60 filler log rows, removed again at the end of this check).
 - The log holds fewer than 50 rows, so first make more. In PowerShell it asks for the MySQL root password; this adds 60 rows older than everything else, event "Found", details "Hand check filler 1" to "Hand check filler 60":
@@ -310,7 +310,7 @@ Written for Raiki, to run by hand. After they were written, an agent ran H1 to H
   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p adric_uat_check -e "DELETE FROM activity_log WHERE details LIKE 'Hand check filler %'"
   ```
   Reload: the filler rows are gone and the page line says "Page 1 of 1".
-- **Pass:** [x] yes [ ] no. Notes: Run with Playwright; the filler rows were added and removed by Raiki. With 84 rows: page 1 had 50 rows, "Page 1 of 2", Previous greyed. Next gave "Page 2 of 2" with 34 rows, Next greyed, last row "Hand check filler 1". Previous went back to "Page 1 of 2". Event Found: 60 rows, "Page 1 of 2"; Next gave 10 rows; All events went back to "Page 1". After Raiki ran the cleanup the page said "Page 1 of 1" with 24 rows and no filler row. (The check says the log holds fewer than 50 rows before the filler; it held 24, so this matches.)
+- **Pass:** [x] yes [ ] no. Notes: Run with Playwright; the filler rows were added and removed by the reviewer. With 84 rows: page 1 had 50 rows, "Page 1 of 2", Previous greyed. Next gave "Page 2 of 2" with 34 rows, Next greyed, last row "Hand check filler 1". Previous went back to "Page 1 of 2". Event Found: 60 rows, "Page 1 of 2"; Next gave 10 rows; All events went back to "Page 1". After the reviewer ran the cleanup the page said "Page 1 of 1" with 24 rows and no filler row. (The check says the log holds fewer than 50 rows before the filler; it held 24, so this matches.)
 
 **H21. Nearby: the Lab Head and Staff views still load, and every Account page has the new section.** Role: Demo Lab Head CITe4D, then Demo TSG Staff A. Screens: the Lab Head view, the Staff view, "Account Settings". Database: `adric_uat_check` (writes only logins).
 - In Window B log out, then log in as `demo.labhead.cite4d@dlsu.edu.ph`. Expect the Lab Head view (Requests, Lab Inventory, Analytics). Click each: every page loads with no error message. Log out.

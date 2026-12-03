@@ -1,9 +1,9 @@
-# Raiki: categories as a table, and the Reference Data page (#194)
+# The reviewer: categories as a table, and the Reference Data page (#194)
 
-**Owner:** Raiki. **Reviewer:** the advisor (send the PR link). **Save as:** `docs/tasks/194-reference-data.md` (first commit).
-**Agent:** Claude Opus 5.5, effort high. Work in stops: plan first, wait for "go", then build. Stop after commit 2 (the migration) for Raiki to check the SQL by eye.
+**Owner:** the reviewer. **Reviewer:** the advisor (send the PR link). **Save as:** `docs/tasks/194-reference-data.md` (first commit).
+**Agent:** Claude Opus 5.5, effort high. Work in stops: plan first, wait for "go", then build. Stop after commit 2 (the migration) for the reviewer to check the SQL by eye.
 **Branch:** `feat/194-reference-data` from a fresh `main` (PR #193, the import API, is already merged).
-**Rules:** `AGENTS.md`, `docs/guides/DATABASE-MIGRATIONS.md`. Raiki allows the schema change in commit 2 (AGENTS.md "ask first" is answered). No change in `package.json`. No em dashes. Typecheck stays at 19.
+**Rules:** `AGENTS.md`, `docs/guides/DATABASE-MIGRATIONS.md`. The reviewer allows the schema change in commit 2 (AGENTS.md "ask first" is answered). No change in `package.json`. No em dashes. Typecheck stays at 19.
 **Due:** PR by **Wed Nov 18, 8 pm**. Merge Thu morning, deploy Thu with the other migrations.
 
 ---
@@ -14,14 +14,14 @@
 
 ## Commits, in order
 
-1. `docs(reference): task file (#194)`: this file. **Raiki commits it before the agent starts.**
+1. `docs(reference): task file (#194)`: this file. **The reviewer commits it before the agent starts.**
 2. `db(reference): asset categories table (#194)`. **Stop after this one.**
    - `prisma/schema.prisma`: new model `asset_categories` (`code` String `@id @db.VarChar(30)`, `label` String `@unique @db.VarChar(100)`, `useful_life_years` Int `@default(5)`, `is_active` Boolean `@default(true)`, relations to `assets` and `category_metrics`). `assets.category` and `category_metrics.category` become `String @db.VarChar(30)` with a relation to it. Delete `enum assets_category`. Add `REFERENCE_DATA_CHANGED` and `PASSWORD_CHANGED` at the end of `enum activity_log_event_type` (after `PROJECT_CREATED`, from #193).
-   - Migration folder `prisma/migrations/20261118090000_asset_categories/` (after #193's `20261117120000`), with `migrate diff` as the guide says, then hand-ordered so it runs as: (1) `CREATE TABLE asset_categories`; (2) `INSERT` the 20 current categories with their labels from `shared/enums/assetCategory.ts`, useful life 5. **No new categories:** the system records high-value research equipment only (the manuscript's scope), so cables, cords, whiteboards and the like stay out; AdRIC adds any real equipment category themselves on the new page; (3) `ALTER TABLE assets MODIFY category VARCHAR(30) NOT NULL` and the same for `category_metrics`; (4) the two foreign keys; (5) the `activity_log` enum with every old value plus `REFERENCE_DATA_CHANGED` and `PASSWORD_CHANGED` (the second is for Aryan's #186, which has no migration of its own, so the two never fight over this list).
+   - Migration folder `prisma/migrations/20261118090000_asset_categories/` (after #193's `20261117120000`), with `migrate diff` as the guide says, then hand-ordered so it runs as: (1) `CREATE TABLE asset_categories`; (2) `INSERT` the 20 current categories with their labels from `shared/enums/assetCategory.ts`, useful life 5. **No new categories:** the system records high-value research equipment only (the manuscript's scope), so cables, cords, whiteboards and the like stay out; AdRIC adds any real equipment category themselves on the new page; (3) `ALTER TABLE assets MODIFY category VARCHAR(30) NOT NULL` and the same for `category_metrics`; (4) the two foreign keys; (5) the `activity_log` enum with every old value plus `REFERENCE_DATA_CHANGED` and `PASSWORD_CHANGED` (the second is for the backend developer's #186, which has no migration of its own, so the two never fight over this list).
    - `shared/constants/activityEvents.ts`: add `REFERENCE_DATA_CHANGED` ("Reference data changed") and `PASSWORD_CHANGED` ("Password changed").
    - Fix only what stops compiling because the Prisma enum type is gone (type-only changes).
    - Add the migration's row to "The migrations so far" in the guide.
-   - **After Raiki checks the SQL, push the branch:** Aryan's #186 branch starts from this commit.
+   - **After the reviewer checks the SQL, push the branch:** the backend developer's #186 branch starts from this commit.
    - **At the stop, report:** the SQL; `npm test` (the test database is built from the migrations); and on a local copy of the demo data (`adric_uat_check`), `SELECT category, COUNT(*) FROM assets GROUP BY category` before and after `migrate deploy`: the same 20 rows and counts.
 3. `feat(reference): categories read from the table (#194)`. Server only.
    - New `server/features/reference/` (five layers). Its repository has `listCategories()`; the service has `categoryMap()` (code to label, useful life, active), read once per request where needed.
@@ -69,12 +69,12 @@
 - R-H8. IT Admin, Activity Log, filter "Reference data changed": one row per change above.
 - R-H9. typecheck 19, build passes, tests all pass (say the count).
 
-## Report (to Raiki, not the PR)
+## Report (to the reviewer, not the PR)
 
-At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** Raiki sends the report to the advisor, who writes it.
+At the end, report in the AGENTS.md format: what changed commit by commit, the three check results, the hand checks, questions, anything not done. **Don't write the PR description:** the reviewer sends the report to the advisor, who writes it.
 
 ## Recommendations notes
 
 For the Recommendations document, from #194:
 
-- **Store the present value on a retirement when it is completed.** Today the Asset Disposal Record works out `presentValueAtCompletion` with the category's useful life of today, so a later useful life change on the Reference Data page changes the printed value of a retirement completed earlier (`docs/contracts/lifecycle.md`, section 7.11). Storing the value needs a new column on `retirements` and a migration. Raiki, Nov 17: keep the 7.11 note for now, and list this here.
+- **Store the present value on a retirement when it is completed.** Today the Asset Disposal Record works out `presentValueAtCompletion` with the category's useful life of today, so a later useful life change on the Reference Data page changes the printed value of a retirement completed earlier (`docs/contracts/lifecycle.md`, section 7.11). Storing the value needs a new column on `retirements` and a migration. The reviewer, Nov 17: keep the 7.11 note for now, and list this here.

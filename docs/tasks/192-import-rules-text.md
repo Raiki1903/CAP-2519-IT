@@ -1,7 +1,7 @@
 # Import page: plain words in "What goes in it" (follow-up to #192)
 
-**For:** Raiki (Claude Code agent). **Save as:** `docs/tasks/192-import-rules-text.md` (first commit, by Raiki). **File to change:** `web/pages/staff/ImportPage.tsx` only, the two rule maps `PROJECT_COLUMN_RULES` and `ASSET_COLUMN_RULES`. Text only, no logic. Commit 2 (the only code commit): `fix(imports): plain words for the import column rules (#192)`. Branch `fix/192-import-rules-text` from a fresh `main` (`git switch main; git pull; npm install; npm run prisma:generate; git switch -c fix/192-import-rules-text`). Typecheck 19, build passes, tests 1143 (or the count on `main`). No em dashes.
-**Due:** pushed by **Thu Nov 19, 1 pm**, so it can be reviewed and merged before the 3 pm deploy. The agent writes its report for Raiki, not the PR description. No change to `AGENTS.md` (no new tests).
+**For:** the reviewer (Claude Code agent). **Save as:** `docs/tasks/192-import-rules-text.md` (first commit, by the reviewer). **File to change:** `web/pages/staff/ImportPage.tsx` only, the two rule maps `PROJECT_COLUMN_RULES` and `ASSET_COLUMN_RULES`. Text only, no logic. Commit 2 (the only code commit): `fix(imports): plain words for the import column rules (#192)`. Branch `fix/192-import-rules-text` from a fresh `main` (`git switch main; git pull; npm install; npm run prisma:generate; git switch -c fix/192-import-rules-text`). Typecheck 19, build passes, tests 1143 (or the count on `main`). No em dashes.
+**Due:** pushed by **Thu Nov 19, 1 pm**, so it can be reviewed and merged before the 3 pm deploy. The agent writes its report for the reviewer, not the PR description. No change to `AGENTS.md` (no new tests).
 
 **Why:** the page shows database names (`research_centers.short_code`, `assets_category` enum, `SUGGESTED_HEALTH_SCORE`) to TSG Staff and the Secretary. Since #194, categories also aren't an enum any more.
 

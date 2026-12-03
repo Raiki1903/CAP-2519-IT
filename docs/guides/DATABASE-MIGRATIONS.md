@@ -214,7 +214,7 @@ $s = Read-Host "Local MySQL root password" -AsSecureString; $p = [Runtime.Intero
 
 **Nov 8 deploy, recommended path:** a fresh database from the migrations plus the seed ("A fresh local database with demo data" shows both commands). The seed writes hashes, so the script is not needed.
 
-**Nov 8, only if Macy upgrades the existing UAT data instead:**
+**Nov 8, only if the team leader upgrades the existing UAT data instead:**
 
 1. Back up first. The backup holds plain passwords, so it is never committed, posted, or shared.
 2. Deploy the new code.
@@ -255,7 +255,7 @@ Remove-Item pending_registrations.json
    ```
    & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 <db> -e "source C:/path/to/uat-reset.sql"
    ```
-5. **Bring it forward:** the same line as step 2 with `npx.cmd prisma migrate deploy` in place of the `db execute`. It ends with "All migrations have been successfully applied." If the foundation migration stops, it names what it could not place (for example a tag prefix that matches no lab); stop there and ask Raiki.
+5. **Bring it forward:** the same line as step 2 with `npx.cmd prisma migrate deploy` in place of the `db execute`. It ends with "All migrations have been successfully applied." If the foundation migration stops, it names what it could not place (for example a tag prefix that matches no lab); stop there and ask the reviewer.
 6. **Hash the passwords** `uat-reset.sql` put back: the one-line command in "Hashing the passwords of existing data", with `<db>`.
 
 Then start the app on the copy ("A fresh local database with demo data", step 4, with `DATABASE_NAME` set to `<db>`) and check the startup line says `Database: <db> on localhost`.
@@ -300,7 +300,7 @@ Do not use `prisma migrate dev`: it creates and drops a second, temporary databa
 
 ## CCS Cloud
 
-**Today (2026-10-16) CCS Cloud has no migration record.** Its structure matches the baseline (Raiki's read-only check on 2026-10-16, after one foreign key name was aligned in `schema.prisma`), but `prisma migrate deploy` there is refused ("The database schema is not empty", P3005), so no migration can reach it by accident.
+**Today (2026-10-16) CCS Cloud has no migration record.** Its structure matches the baseline (the reviewer's read-only check on 2026-10-16, after one foreign key name was aligned in `schema.prisma`), but `prisma migrate deploy` there is refused ("The database schema is not empty", P3005), so no migration can reach it by accident.
 
 **Marking it as "already at the baseline" is a team decision**, not done yet. It is one command, run once, by one person:
 
