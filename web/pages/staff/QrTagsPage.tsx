@@ -47,7 +47,7 @@ export function QrTagsPage() {
               <div class="tag-link">adric.dlsu.edu.ph/assets/${a.id}</div>
             </div>
           </div>
-          <div class="tag-footer">DLSU AdRIC EQUIPMENT MANAGEMENT SYSTEM</div>
+          <div class="tag-footer">DLSU CCS AdRIC BEGA</div>
         </div>
       `;
     }).join("");
@@ -214,7 +214,7 @@ export function QrTagsPage() {
                             <p className="text-[7px] text-primary/70 font-mono mt-0.5 select-all">adric.dlsu.edu.ph/assets/{a.id}</p>
                           </div>
                         </div>
-                        <p className="text-center text-[7px] text-muted-foreground tracking-wide mt-2 pt-1.5 border-t border-border">DLSU AdRIC EQUIPMENT MANAGEMENT SYSTEM</p>
+                        <p className="text-center text-[7px] text-muted-foreground tracking-wide mt-2 pt-1.5 border-t border-border">DLSU CCS AdRIC BEGA</p>
                       </div>
                     );
                   })}
