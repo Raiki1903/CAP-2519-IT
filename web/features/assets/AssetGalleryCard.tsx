@@ -24,7 +24,7 @@ import { Pencil, Archive, Trash2 } from "lucide-react";
 export function AssetGalleryCard({ eq, onSelect, onDelete, onEdit, onDecommission }: { eq: any; onSelect: () => void; onDelete?: () => void; onEdit?: () => void; onDecommission?: () => void }) {
   const isDisposed = eq.status === "RETIRED";
   return (
-    <Card onClick={onSelect} className={cn("overflow-hidden p-0 gap-0 transition-all relative cursor-pointer", isDisposed ? "opacity-85 bg-red-50/20 border-dashed border-red-200 shadow-none hover:opacity-100" : "hover:shadow-md")}>
+    <Card onClick={onSelect} className={cn("overflow-hidden p-0 gap-0 transition-colors duration-150 relative cursor-pointer", isDisposed ? "opacity-85 bg-red-50/20 border-dashed border-red-200 hover:opacity-100" : "hover:border-primary/50")}>
       <div className="relative">
         <AssetImagePlaceholder category={eq.category} aspectRatio="4/3" imageUrl={eq.image || eq.image_url} />
         <Badge className={cn("absolute top-2.5 right-2.5 text-[9px] border font-bold uppercase tracking-wider", statusBadgeClass[eq.status])}>{assetStatusLabel(eq.status)}</Badge>
@@ -42,33 +42,36 @@ export function AssetGalleryCard({ eq, onSelect, onDelete, onEdit, onDecommissio
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-6 w-6 rounded-md bg-white hover:bg-blue-50 text-blue-600 border-blue-200 opacity-90 shadow-sm"
+                  aria-label={`Edit ${eq.name}`}
+                  className="h-7 w-7 rounded-md bg-white/95 hover:bg-blue-50 text-blue-700 border-blue-200"
                   onClick={(e) => { e.stopPropagation(); onEdit(); }}
                   title="Edit Asset"
                 >
-                  <Pencil size={11} />
+                  <Pencil size={12} />
                 </Button>
               )}
               {onDecommission && (
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-6 w-6 rounded-md bg-white hover:bg-amber-50 text-amber-600 border-amber-200 opacity-90 shadow-sm"
+                  aria-label={`Retire ${eq.name}`}
+                  className="h-7 w-7 rounded-md bg-white/95 hover:bg-amber-50 text-amber-700 border-amber-200"
                   onClick={(e) => { e.stopPropagation(); onDecommission(); }}
                   title="Retire Asset"
                 >
-                  <Archive size={11} />
+                  <Archive size={12} />
                 </Button>
               )}
               {onDelete && (
                 <Button
                   variant="destructive"
                   size="icon"
-                  className="h-6 w-6 rounded-md hover:bg-red-600 opacity-90 shadow-sm"
+                  aria-label={`Delete ${eq.name}`}
+                  className="h-7 w-7 rounded-md hover:bg-red-700"
                   onClick={(e) => { e.stopPropagation(); onDelete(); }}
                   title="Delete Asset"
                 >
-                  <Trash2 size={11} />
+                  <Trash2 size={12} />
                 </Button>
               )}
             </div>
