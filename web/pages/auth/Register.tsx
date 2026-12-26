@@ -8,6 +8,7 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, Shield, User, Upload, Camera, CheckCircle, ArrowLeft, Building2, CreditCard, Mail } from "lucide-react";
+import dlsuCcsLogo from "@web/assets/dlsu-ccs-logo.jpg";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
@@ -147,48 +148,45 @@ export function Register() {
 
   if (successMessage !== null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-        <div className="w-full max-w-[500px] bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
-          <div className="h-2 bg-[#005A36]" />
-          <div className="p-8 text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-[#005A36] mx-auto flex items-center justify-center shadow-inner">
-              <CheckCircle size={36} />
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <div className="w-full max-w-[480px] bg-card rounded-xl border border-border overflow-hidden">
+          <div className="h-1.5 bg-primary" />
+          <div className="p-7 text-center space-y-5">
+            <div className="w-14 h-14 rounded-full bg-secondary text-primary mx-auto flex items-center justify-center">
+              <CheckCircle size={30} />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-800">Sign-up Sent</h1>
-              <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                Your account request for <strong className="text-[#005A36]">{email.trim().toLowerCase()}</strong> has been received.
+              <h1 className="text-xl font-semibold text-foreground">Sign-up Sent</h1>
+              <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                Your account request for <strong className="text-primary">{email.trim().toLowerCase()}</strong> has been received.
               </p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-xs space-y-2 text-slate-700">
-              <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                <span className="font-semibold text-slate-500">Applicant:</span>
-                <span className="font-bold">{firstName} {lastName}</span>
+            <div className="bg-muted/50 border border-border rounded-lg p-4 text-left text-xs space-y-2 text-foreground">
+              <div className="flex justify-between border-b border-border pb-1.5">
+                <span className="text-muted-foreground">Applicant</span>
+                <span className="font-semibold">{firstName} {lastName}</span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                <span className="font-semibold text-slate-500">ID Number:</span>
-                <span className="font-mono font-bold">{idNumber}</span>
+              <div className="flex justify-between border-b border-border pb-1.5">
+                <span className="text-muted-foreground">ID Number</span>
+                <span className="font-mono font-semibold">{idNumber}</span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-1.5">
-                <span className="font-semibold text-slate-500">User Type:</span>
-                <span className="font-bold text-[#005A36]">{USER_TYPE_LABELS[userType]}</span>
+              <div className="flex justify-between border-b border-border pb-1.5">
+                <span className="text-muted-foreground">User Type</span>
+                <span className="font-semibold text-primary">{USER_TYPE_LABELS[userType]}</span>
               </div>
               <div className="flex justify-between">
-                <span className="font-semibold text-slate-500">Requested Labs:</span>
-                <span className="font-bold">{chosenLabCodes || "None. The IT Admin assigns them."}</span>
+                <span className="text-muted-foreground">Requested Labs</span>
+                <span className="font-semibold">{chosenLabCodes || "None. The IT Admin assigns them."}</span>
               </div>
             </div>
 
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 text-left flex items-start gap-2.5">
+            <div className="rounded-lg bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 text-left flex items-start gap-2.5">
               <Shield size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
               <p className="leading-relaxed">{successMessage}</p>
             </div>
 
-            <Button
-              onClick={() => navigate("/login")}
-              className="w-full bg-[#005A36] hover:bg-[#004225] text-white font-bold text-xs h-10"
-            >
+            <Button onClick={() => navigate("/login")} className="w-full h-10">
               Return to Sign In
             </Button>
           </div>
@@ -198,29 +196,28 @@ export function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 py-8" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-      <div className="w-full max-w-[580px] bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
-        {/* Header Green Strip */}
-        <div className="h-2.5 bg-[#005A36]" />
+    <div className="min-h-screen flex items-center justify-center bg-background p-4 py-8">
+      <div className="w-full max-w-[600px] bg-card rounded-xl border border-border overflow-hidden">
+        <div className="h-1.5 bg-primary" />
 
         <div className="p-6 sm:p-8">
           {/* Header */}
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#005A36] flex items-center justify-center text-white shadow-sm">
-                <Shield size={20} />
+              <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center overflow-hidden p-0.5">
+                <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-slate-800 leading-tight">Institutional Account Registration</h1>
-                <p className="text-[11px] text-slate-500">DLSU AdRIC Laboratory Management Infrastructure</p>
+                <h1 className="text-lg font-semibold text-foreground leading-tight">Account Registration</h1>
+                <p className="text-xs text-muted-foreground">DLSU CCS AdRIC BEGA</p>
               </div>
             </div>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => navigate("/login")}
-              className="text-xs text-[#005A36] hover:bg-emerald-50 gap-1.5"
+              className="gap-1.5"
             >
               <ArrowLeft size={14} /> Back to Login
             </Button>
@@ -366,7 +363,8 @@ export function Register() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
@@ -387,15 +385,15 @@ export function Register() {
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 font-medium flex items-center gap-2">
-                <span className="font-bold">Registration Error:</span> {error}
+              <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 font-medium flex items-center gap-2">
+                <span className="font-semibold">Registration Error:</span> {error}
               </div>
             )}
 
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#005A36] hover:bg-[#004225] text-white font-bold text-xs h-10 shadow-sm transition-colors mt-2"
+              className="w-full h-10 mt-2"
             >
               {loading ? "Submitting Registration Request..." : "Submit Registration Request for Approval"}
             </Button>

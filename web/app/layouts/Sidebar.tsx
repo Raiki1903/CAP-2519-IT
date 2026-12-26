@@ -1,5 +1,5 @@
 /**
- * Side navigation: the role's tab list, collapse toggle, logout, and the settings panel (session details).
+ * Side navigation: the role's tab list, collapse toggle, logout, and the settings dialog (session details).
  * Layer: shared (app shell). Called by layouts/RootLayout.tsx.
  * Calls: state/session.tsx (role, preferences, cookies), state/serverData.tsx (the count of tickets waiting for receipt),
  * state/pendingSignUps.tsx (the IT Admin's count of sign-ups waiting). No api calls.
@@ -7,12 +7,13 @@
  */
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import {
-  Shield, LogOut, Monitor, Users, Wrench, QrCode,
-  BarChart3, ClipboardList, Bell, Package, AlertTriangle,
+  LogOut, Monitor, Users, Wrench, QrCode,
+  BarChart3, ClipboardList, Package,
   ChevronsLeft, ChevronsRight, ClipboardCheck, Settings, ShieldCheck, ArrowLeftRight, ScrollText, LifeBuoy, Database, Upload
 } from "lucide-react";
+import dlsuCcsLogo from "@web/assets/dlsu-ccs-logo.jpg";
 import { useSession, roleToSlug, sessionRoleLabel } from "@web/state/session";
 import { useServerData } from "@web/state/serverData";
 import { usePendingSignUps } from "@web/state/pendingSignUps";
@@ -20,6 +21,14 @@ import type { Role } from "@shared/enums/role";
 import { PAGE_TITLES } from "@shared/constants/pageTitles";
 import { Button } from "@web/components/ui/button";
 import { Separator } from "@web/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@web/components/ui/dialog";
 import {
   Tooltip,
   TooltipContent,
@@ -31,52 +40,52 @@ import { cn } from "@web/components/ui/utils";
 /** Staff tabs only TSG sees: the Secretary shares the Staff view but does no physical steps (the server refuses them). */
 const TSG_ONLY_TABS = ["loans", "register"];
 
-const COLLAPSED_W = 64;
-const EXPANDED_W  = 240;
+const COLLAPSED_W = 68;
+const EXPANDED_W = 248;
 
 const roleConfig: Record<Role, {
   nav: { id: string; label: string; icon: React.ElementType }[];
 }> = {
   Staff: {
     nav: [
-      { id: "overview",    label: "Overview",             icon: Monitor       },
-      { id: "register",    label: "Register Asset",       icon: Package       },
-      { id: "inventory",   label: "Asset Inventory",      icon: ClipboardList },
-      { id: "repairs",     label: "Repairs",              icon: Wrench        },
-      { id: "inspections", label: "Inspections",          icon: ClipboardCheck },
-      { id: "loans",       label: PAGE_TITLES.loans,          icon: ArrowLeftRight },
-      { id: "qrtags",      label: "QR Tags",               icon: QrCode        },
-      { id: "analytics",   label: "Analytics",             icon: BarChart3     },
+      { id: "overview", label: "Overview", icon: Monitor },
+      { id: "register", label: "Register Asset", icon: Package },
+      { id: "inventory", label: "Asset Inventory", icon: ClipboardList },
+      { id: "repairs", label: "Repairs", icon: Wrench },
+      { id: "inspections", label: "Inspections", icon: ClipboardCheck },
+      { id: "loans", label: PAGE_TITLES.loans, icon: ArrowLeftRight },
+      { id: "qrtags", label: "QR Tags", icon: QrCode },
+      { id: "analytics", label: "Analytics", icon: BarChart3 },
       { id: "reference-data", label: PAGE_TITLES.referenceData, icon: Database },
-      { id: "import",      label: "Import",               icon: Upload        },
-      { id: "tickets",     label: "Support Tickets",      icon: LifeBuoy      },
+      { id: "import", label: "Import", icon: Upload },
+      { id: "tickets", label: "Support Tickets", icon: LifeBuoy },
     ],
   },
   LabHead: {
     nav: [
-      { id: "custody",     label: "Requests",            icon: Users         },
-      { id: "inventory",   label: "Lab Inventory",       icon: ClipboardList },
-      { id: "health",      label: "Analytics",             icon: BarChart3     },
-      { id: "tickets",     label: "Support Tickets",      icon: LifeBuoy      },
+      { id: "custody", label: "Requests", icon: Users },
+      { id: "inventory", label: "Lab Inventory", icon: ClipboardList },
+      { id: "health", label: "Analytics", icon: BarChart3 },
+      { id: "tickets", label: "Support Tickets", icon: LifeBuoy },
     ],
   },
   Custodian: {
     nav: [
-      { id: "myassets",  label: "My Loans",            icon: Package },
+      { id: "myassets", label: "My Loans", icon: Package },
       { id: "available", label: "Available Assets", icon: Monitor },
-      { id: "scan",      label: "QR Scan",             icon: QrCode  },
-      { id: "report",    label: "Send Inspection Report", icon: ClipboardCheck },
-      { id: "tickets",     label: "Support Tickets",      icon: LifeBuoy      },
+      { id: "scan", label: "QR Scan", icon: QrCode },
+      { id: "report", label: "Send Inspection Report", icon: ClipboardCheck },
+      { id: "tickets", label: "Support Tickets", icon: LifeBuoy },
     ],
   },
   AdRICDirector: {
     nav: [
-      { id: "overview",           label: "Overview",            icon: Monitor       },
-      { id: "inventory",          label: "Asset Inventory",     icon: Package       },
-      { id: "analytics",         label: "Analytics",            icon: BarChart3     },
-      { id: "retirement-approvals", label: "Retirement Approvals",    icon: ClipboardCheck },
-      { id: "reports",            label: "Inventory Report",    icon: ClipboardList },
-      { id: "tickets",     label: "Support Tickets",      icon: LifeBuoy      },
+      { id: "overview", label: "Overview", icon: Monitor },
+      { id: "inventory", label: "Asset Inventory", icon: Package },
+      { id: "analytics", label: "Analytics", icon: BarChart3 },
+      { id: "retirement-approvals", label: "Retirement Approvals", icon: ClipboardCheck },
+      { id: "reports", label: "Inventory Report", icon: ClipboardList },
+      { id: "tickets", label: "Support Tickets", icon: LifeBuoy },
     ],
   },
   ITAdmin: {
@@ -104,8 +113,8 @@ export function Sidebar({ onLogout, isMobileOpen, onCloseMobile }: { onLogout: (
   const { pendingReceiptCount } = useServerData();
   const { users: pendingSignUps } = usePendingSignUps();
   const [showSettings, setShowSettings] = useState(false);
-  const navigate   = useNavigate();
-  const location   = useLocation();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   useEffect(() => {
@@ -121,404 +130,288 @@ export function Sidebar({ onLogout, isMobileOpen, onCloseMobile }: { onLogout: (
 
   if (!role) return null;
 
-  const cfg        = roleConfig[role];
-  const slug       = roleToSlug[role];
-  const activeTab  = location.pathname.split("/").pop() ?? "";
-  const collapsed  = sidebarCollapsed;
+  const cfg = roleConfig[role];
+  const slug = roleToSlug[role];
+  const activeTab = location.pathname.split("/").pop() ?? "";
+  const collapsed = !isMobile && sidebarCollapsed;
 
   return (
     <TooltipProvider delayDuration={150}>
       <motion.aside
+        aria-label="Main navigation"
         animate={isMobile
           ? { x: isMobileOpen ? 0 : -EXPANDED_W, width: EXPANDED_W }
           : { x: 0, width: collapsed ? COLLAPSED_W : EXPANDED_W }
         }
-        transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
         className={cn(
-          "flex flex-col h-full flex-shrink-0 overflow-hidden z-50",
+          "flex flex-col h-full flex-shrink-0 overflow-hidden z-50 bg-[#0B1F16] border-r border-white/10 text-slate-200",
           "fixed inset-y-0 left-0 md:relative"
         )}
-        style={{ background: "#0A1F14", borderRight: "1px solid rgba(16,185,129,0.12)" }}
       >
-        {/* ── Top: brand + collapse toggle ─────────────────────────────── */}
-        <div
-          className="flex items-center justify-between px-3 pt-4 pb-3"
-          style={{ borderBottom: "1px solid rgba(16,185,129,0.15)", minHeight: 68 }}
-        >
-          <AnimatePresence initial={false}>
-            {!collapsed && (
-              <motion.div
-                key="brand"
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -8 }}
-                transition={{ duration: 0.18 }}
-                className="flex items-center gap-2.5 overflow-hidden"
-              >
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 bg-primary">
-                  <Shield size={14} className="text-primary-foreground" />
-                </div>
-                <div className="leading-tight overflow-hidden">
-                  <p className="text-white text-[11px] font-extrabold tracking-wide truncate" style={{ fontFamily: "'Montserrat', sans-serif" }}>AdRIC AMS</p>
-                  <p className="text-[8px] font-semibold tracking-[2px]" style={{ color: "#34D399" }}>DLSU AdRIC</p>
-                </div>
-              </motion.div>
-            )}
+        {/* Top: brand and collapse toggle */}
+        <div className="flex items-center justify-between px-3.5 h-16 border-b border-white/10 flex-shrink-0">
+          {!collapsed ? (
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-white overflow-hidden p-0.5">
+                <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="w-full h-full object-contain" />
+              </div>
+              <div className="leading-tight overflow-hidden">
+                <p className="text-white text-sm font-semibold tracking-tight truncate" style={{ fontFamily: "var(--font-heading)" }}>
+                  AdRIC BEGA
+                </p>
+                <p className="text-[11px] font-medium text-emerald-300/90 truncate">DLSU CCS</p>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-white overflow-hidden p-0.5">
+                <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="w-full h-full object-contain" />
+              </div>
+            </div>
+          )}
 
-            {collapsed && (
-              <motion.div
-                key="brand-icon"
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.7 }}
-                transition={{ duration: 0.18 }}
-                className="mx-auto"
-              >
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary">
-                  <Shield size={15} className="text-primary-foreground" />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Collapse toggle */}
           {!isMobile && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
+                <button
+                  type="button"
                   onClick={() => setSidebarCollapsed(!collapsed)}
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                   className={cn(
-                    "flex-shrink-0 w-6 h-6 rounded-md flex items-center justify-center transition-colors",
-                    "text-[#4ADE80] hover:bg-white/10",
-                    collapsed && "mx-auto"
+                    "flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center transition-colors text-emerald-300 hover:bg-white/10 hover:text-white cursor-pointer",
+                    collapsed && "hidden"
                   )}
                 >
-                  {collapsed
-                    ? <ChevronsRight size={13} />
-                    : <ChevronsLeft  size={13} />
-                  }
-                </motion.button>
+                  <ChevronsLeft size={15} />
+                </button>
               </TooltipTrigger>
-              <TooltipContent side="right">
-                {collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              </TooltipContent>
+              <TooltipContent side="right">Collapse sidebar</TooltipContent>
             </Tooltip>
           )}
         </div>
 
-        {/* ── Active Session Button/Card ───────────────────────────────── */}
-        <AnimatePresence initial={false}>
+        {/* Expand button when collapsed */}
+        {collapsed && !isMobile && (
+          <div className="px-2 pt-2.5 flex justify-center">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed(false)}
+                  aria-label="Expand sidebar"
+                  className="w-9 h-8 rounded-lg flex items-center justify-center text-emerald-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                >
+                  <ChevronsRight size={15} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Expand sidebar</TooltipContent>
+            </Tooltip>
+          </div>
+        )}
+
+        {/* Active Session card */}
+        <div className={cn("px-3 pt-3.5 pb-1 flex-shrink-0", collapsed && "px-2 flex justify-center")}>
           {!collapsed ? (
-            <motion.div
-              key="session-expanded"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.22 }}
-              className="overflow-hidden px-3 mt-3"
+            <button
+              type="button"
+              onClick={() => handleNavClick(`/${slug}/account`)}
+              className="w-full flex items-center gap-2.5 rounded-lg p-2 text-left bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 transition-colors cursor-pointer"
             >
-              <p className="text-[8px] font-extrabold tracking-[2px] mb-1.5" style={{ color: "#6EE7B7" }}>ACTIVE SESSION</p>
-              <button
-                onClick={() => handleNavClick(`/${slug}/account`)}
-                className="w-full flex items-center gap-3 rounded-lg p-2 text-left border cursor-pointer hover:bg-white/5 transition-all focus:outline-none"
-                style={{ background: "rgba(0,90,54,0.4)", borderColor: "rgba(16,185,129,0.2)" }}
-              >
-                <div className="w-9 h-9 rounded-full border border-emerald-400 overflow-hidden flex-shrink-0">
+              <div className="w-9 h-9 rounded-full border border-emerald-400/70 overflow-hidden flex-shrink-0">
+                <img
+                  src={currentUser?.profilePicture || (currentUser as any)?.userImg || (currentUser as any)?.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150"}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="text-xs font-semibold text-white truncate">
+                  {currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : "System User"}
+                </p>
+                <p className="text-[11px] text-emerald-300/90 truncate mt-0.5">
+                  {sessionRoleLabel(role, currentUser?.staffUnit)}
+                </p>
+              </div>
+            </button>
+          ) : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => handleNavClick(`/${slug}/account`)}
+                  aria-label="Account settings"
+                  className="w-9 h-9 rounded-full border border-emerald-400/70 overflow-hidden flex-shrink-0 cursor-pointer hover:border-emerald-300 transition-colors"
+                >
                   <img
                     src={currentUser?.profilePicture || (currentUser as any)?.userImg || (currentUser as any)?.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150"}
                     alt="Profile"
                     className="w-full h-full object-cover"
                   />
-                </div>
-                <div className="min-w-0 flex-1 leading-snug">
-                  <p className="text-[11px] font-bold text-white truncate" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-                    {currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : "System User"}
-                  </p>
-                  <p className="text-[9px] text-[#34D399] truncate font-semibold">
-                    {sessionRoleLabel(role, currentUser?.staffUnit)}
-                  </p>
-                </div>
-              </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="session-collapsed"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ duration: 0.18 }}
-              className="mx-auto mt-3 flex flex-col items-center gap-1"
-            >
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => handleNavClick(`/${slug}/account`)}
-                    className="w-9 h-9 rounded-full border-2 border-emerald-400 overflow-hidden flex-shrink-0 cursor-pointer hover:scale-105 active:scale-95 transition-all shadow-md focus:outline-none"
-                  >
-                    <img
-                      src={currentUser?.profilePicture || (currentUser as any)?.userImg || (currentUser as any)?.avatarUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150"}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  <p className="text-xs font-bold">
-                    {currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : "Signed-in user"}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground">
-                    {sessionRoleLabel(role, currentUser?.staffUnit)}
-                  </p>
-                  <p className="text-[9px] text-emerald-400 mt-1 uppercase tracking-wider font-extrabold">Active Session (Click to Edit)</p>
-                </TooltipContent>
-              </Tooltip>
-            </motion.div>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p className="text-xs font-semibold">
+                  {currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : "Signed-in user"}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {sessionRoleLabel(role, currentUser?.staffUnit)}
+                </p>
+              </TooltipContent>
+            </Tooltip>
           )}
-        </AnimatePresence>
+        </div>
 
-        {/* ── Navigation ────────────────────────────────────────────────── */}
-        <nav className="flex-1 px-2 pt-3 pb-1">
-          <AnimatePresence initial={false}>
-            {!collapsed && (
-              <motion.p
-                key="nav-label"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="text-[8px] font-bold tracking-[2px] px-2 pb-1.5 pt-1"
-                style={{ color: "#4ADE80" }}
-              >
-                NAVIGATION
-              </motion.p>
-            )}
-          </AnimatePresence>
+        {/* Navigation links */}
+        <nav className="flex-1 overflow-y-auto px-2.5 pt-3 pb-2 space-y-0.5">
+          {!collapsed && (
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/70 px-2.5 pb-1.5">
+              Navigation
+            </p>
+          )}
 
-          {cfg.nav.filter(({ id }) => !(role === "Staff" && TSG_ONLY_TABS.includes(id) && currentUser?.staffUnit !== "TSG")).map(({ id, label, icon: Icon }) => {
-            const active = activeTab === id;
-            const alertCount = id === "repairs" ? pendingReceiptCount : id === "approvals" && role === "ITAdmin" ? pendingSignUps.length : 0;
-            const hasAlert   = alertCount > 0;
+          {cfg.nav
+            .filter(({ id }) => !(role === "Staff" && TSG_ONLY_TABS.includes(id) && currentUser?.staffUnit !== "TSG"))
+            .map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              const alertCount = id === "repairs" ? pendingReceiptCount : id === "approvals" && role === "ITAdmin" ? pendingSignUps.length : 0;
+              const hasAlert = alertCount > 0;
 
-            const navBtn = (
-              <motion.button
-                key={id}
-                whileHover={{ x: collapsed ? 0 : 3 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => handleNavClick(`/${slug}/${id}`)}
-                className={cn(
-                  "w-full flex items-center rounded-lg mb-0.5 transition-colors",
-                  collapsed ? "justify-center h-10" : "gap-2.5 h-9 px-2.5",
-                  "border-l-[3px]",
-                  active
-                    ? "bg-[rgba(0,90,54,0.55)] border-l-[#10B981]"
-                    : "border-l-transparent hover:bg-white/5"
-                )}
-              >
-                <motion.span
-                  animate={{ color: active ? "#34D399" : "#6B7280" }}
-                  transition={{ duration: 0.15 }}
-                  className="flex-shrink-0"
-                >
-                  <Icon size={collapsed ? 17 : 15} />
-                </motion.span>
-
-                <AnimatePresence initial={false}>
-                  {!collapsed && (
-                    <motion.span
-                      initial={{ opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: "auto" }}
-                      exit={{ opacity: 0, width: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className={cn(
-                        "flex-1 text-left text-[12px] truncate overflow-hidden whitespace-nowrap",
-                        active ? "text-white font-semibold" : "text-[#9CA3AF]"
-                      )}
-                    >
-                      {label}
-                    </motion.span>
+              const navBtn = (
+                <button
+                  type="button"
+                  key={id}
+                  onClick={() => handleNavClick(`/${slug}/${id}`)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "w-full flex items-center rounded-lg transition-colors duration-150 cursor-pointer relative",
+                    collapsed ? "justify-center h-10 px-0" : "gap-2.5 h-9 px-2.5",
+                    active
+                      ? "bg-emerald-500/18 text-white font-semibold before:content-[''] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-emerald-400"
+                      : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                   )}
-                </AnimatePresence>
+                >
+                  <Icon
+                    size={collapsed ? 18 : 16}
+                    className={cn("flex-shrink-0", active ? "text-emerald-300" : "text-slate-400")}
+                  />
 
-                {!collapsed && hasAlert && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="badge-pulse bg-destructive text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0"
-                  >
-                    {alertCount}
-                  </motion.span>
-                )}
+                  {!collapsed && (
+                    <span className="flex-1 text-left text-[13px] truncate">
+                      {label}
+                    </span>
+                  )}
 
-                {collapsed && hasAlert && (
-                  <span className="badge-pulse absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-                )}
-              </motion.button>
-            );
+                  {!collapsed && hasAlert && (
+                    <span className="badge-pulse bg-destructive text-white text-[11px] font-semibold px-1.5 py-0.2 rounded-full flex-shrink-0 tabular-nums">
+                      {alertCount}
+                    </span>
+                  )}
 
-            return collapsed ? (
-              <Tooltip key={id}>
-                <TooltipTrigger asChild>
-                  <div className="relative">{navBtn}</div>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="flex items-center gap-2">
-                  {label}
-                  {hasAlert && <span className="badge-pulse bg-red-500 text-white text-[9px] font-bold px-1.5 rounded-full">{alertCount}</span>}
-                </TooltipContent>
-              </Tooltip>
-            ) : (
-              <div key={id}>{navBtn}</div>
-            );
-          })}
+                  {collapsed && hasAlert && (
+                    <span className="badge-pulse absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
+                  )}
+                </button>
+              );
+
+              return collapsed ? (
+                <Tooltip key={id}>
+                  <TooltipTrigger asChild>
+                    <div>{navBtn}</div>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" className="flex items-center gap-2">
+                    <span>{label}</span>
+                    {hasAlert && (
+                      <span className="bg-destructive text-white text-[11px] font-semibold px-1.5 rounded-full">
+                        {alertCount}
+                      </span>
+                    )}
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <div key={id}>{navBtn}</div>
+              );
+            })}
         </nav>
 
-        {/* ── Route pill (expanded only) ─────────────────────────────────── */}
-        <AnimatePresence initial={false}>
-          {!collapsed && (
-            <motion.div
-              key="route"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="px-3 pb-1 overflow-hidden"
-            >
-              <div className="rounded-lg px-3 py-1.5" style={{ background: "rgba(0,0,0,0.2)" }}>
-                <p className="text-[8px] font-semibold tracking-wide" style={{ color: "#4B5563" }}>CURRENT ROUTE</p>
-                <p className="font-mono text-[9px] truncate" style={{ color: "#34D399" }}>{location.pathname}</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <Separator className="bg-white/10" />
 
-        <Separator style={{ background: "rgba(16,185,129,0.12)" }} />
-
-        {/* ── Preferences + logout ─────────────────────────────────────── */}
-        <div className="p-3 space-y-2">
-          {/* Preferences Settings Button */}
+        {/* Preferences and Sign Out */}
+        <div className="p-2.5 space-y-1.5 flex-shrink-0">
           <Tooltip>
             <TooltipTrigger asChild>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.96 }}>
-                <Button
-                  variant="outline"
-                  size={collapsed ? "icon" : "sm"}
-                  onClick={() => setShowSettings(true)}
-                  className={cn(
-                    "border-emerald-900/40 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-950/40 hover:text-emerald-200",
-                    collapsed ? "w-full" : "w-full text-[11px]"
-                  )}
-                >
-                  <Settings size={12} />
-                  <AnimatePresence initial={false}>
-                    {!collapsed && (
-                      <motion.span
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: "auto" }}
-                        exit={{ opacity: 0, width: 0 }}
-                        transition={{ duration: 0.18 }}
-                        className="overflow-hidden whitespace-nowrap ml-2"
-                      >
-                        Preferences
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </Button>
-              </motion.div>
+              <Button
+                variant="ghost"
+                size={collapsed ? "icon" : "sm"}
+                onClick={() => setShowSettings(true)}
+                aria-label="Session details and preferences"
+                className={cn(
+                  "text-slate-300 hover:bg-white/10 hover:text-white",
+                  collapsed ? "w-full h-9" : "w-full justify-start gap-2.5 px-2.5 h-9 text-[13px]"
+                )}
+              >
+                <Settings size={15} className="text-slate-400" />
+                {!collapsed && <span>Preferences</span>}
+              </Button>
             </TooltipTrigger>
             {collapsed && <TooltipContent side="right">Preferences</TooltipContent>}
           </Tooltip>
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.96 }}>
-                <Button
-                  variant="outline"
-                  size={collapsed ? "icon" : "sm"}
-                  onClick={onLogout}
-                  className={cn(
-                    "border-red-900/40 bg-red-950/20 text-red-300 hover:bg-red-950/40 hover:text-red-200",
-                    collapsed ? "w-full" : "w-full text-[11px]"
-                  )}
-                >
-                  <LogOut size={12} />
-                  <AnimatePresence initial={false}>
-                    {!collapsed && (
-                      <motion.span
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: "auto" }}
-                        exit={{ opacity: 0, width: 0 }}
-                        transition={{ duration: 0.18 }}
-                        className="overflow-hidden whitespace-nowrap"
-                      >
-                        Sign Out
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </Button>
-              </motion.div>
+              <Button
+                variant="ghost"
+                size={collapsed ? "icon" : "sm"}
+                onClick={onLogout}
+                aria-label="Sign out"
+                className={cn(
+                  "text-red-300 hover:bg-red-500/15 hover:text-red-200",
+                  collapsed ? "w-full h-9" : "w-full justify-start gap-2.5 px-2.5 h-9 text-[13px]"
+                )}
+              >
+                <LogOut size={15} />
+                {!collapsed && <span>Sign Out</span>}
+              </Button>
             </TooltipTrigger>
             {collapsed && <TooltipContent side="right">Sign Out</TooltipContent>}
           </Tooltip>
         </div>
       </motion.aside>
 
-      {/* ── Settings Modal ────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {showSettings && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md bg-slate-900 border border-emerald-500/20 rounded-2xl overflow-hidden shadow-2xl text-slate-100"
-              style={{ fontFamily: "'Montserrat', sans-serif" }}
-            >
-              <div className="h-1.5 bg-[#005A36]" />
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                    <Settings size={18} className="text-emerald-400" />
-                    System Preferences &amp; Session
-                  </h3>
-                  <button
-                    onClick={() => setShowSettings(false)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    <LogOut size={16} className="rotate-180" />
-                  </button>
-                </div>
+      {/* Accessible Session & Preferences Dialog */}
+      <Dialog open={showSettings} onOpenChange={setShowSettings}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Settings size={18} className="text-primary" />
+              Session &amp; Preferences
+            </DialogTitle>
+            <DialogDescription>
+              Details for your current signed-in DLSU AdRIC BEGA session.
+            </DialogDescription>
+          </DialogHeader>
 
-                <div className="space-y-5">
-                  {/* Session Information */}
-                  <div className="p-4 bg-[#0A1F14] border border-emerald-500/10 rounded-xl space-y-2.5">
-                    <p className="text-[10px] font-extrabold text-emerald-400 tracking-wider uppercase">Active Session Details</p>
-                    
-                    <div className="space-y-1.5 text-[11px]">
-                      <div className="flex justify-between">
-                        <span className="text-slate-400">Signed in as:</span>
-                        <span className="font-semibold text-white truncate max-w-[200px]" title={currentUser?.email || ""}>
-                          {currentUser?.email || "Loading..."}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-400">Role:</span>
-                        <span className="font-semibold text-white">{sessionRoleLabel(role, currentUser?.staffUnit)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex justify-end">
-                  <Button onClick={() => setShowSettings(false)} className="bg-[#005A36] hover:bg-[#004225] text-white text-xs">
-                    Save &amp; Close
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
+          <div className="rounded-lg border border-border bg-muted/50 p-4 space-y-2.5 text-sm">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-muted-foreground">Signed in as</span>
+              <span className="font-medium text-foreground truncate" title={currentUser?.email || ""}>
+                {currentUser?.email || "Loading..."}
+              </span>
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-muted-foreground">Role</span>
+              <span className="font-medium text-foreground">
+                {sessionRoleLabel(role, currentUser?.staffUnit)}
+              </span>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+
+          <DialogFooter>
+            <Button onClick={() => setShowSettings(false)}>Done</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }

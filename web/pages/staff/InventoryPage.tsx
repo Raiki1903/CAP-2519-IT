@@ -83,31 +83,33 @@ export function InventoryPage({ readOnly = false }: { readOnly?: boolean }) {
   });
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-border/80">
         <div>
-          <h1 className="text-foreground mb-1">Asset Inventory</h1>
-          <p className="text-muted-foreground text-sm">{displayedAssets.filter(a => a.status !== "RETIRED").length} assets in service across 2 campuses</p>
+          <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">Asset Inventory</h1>
+          <p className="text-muted-foreground text-sm">{displayedAssets.filter(a => a.status !== "RETIRED").length} assets in service across campuses</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-lg overflow-hidden border border-border">
-            <Button variant={viewMode === "gallery" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("gallery")} className="rounded-none text-xs gap-1.5"><LayoutGrid size={13} />Gallery</Button>
-            <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="rounded-none text-xs gap-1.5"><Table2 size={13} />Table</Button>
+          <div className="flex rounded-lg overflow-hidden border border-border bg-card p-0.5 gap-0.5">
+            <Button variant={viewMode === "gallery" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("gallery")} className="h-7 rounded-md text-xs gap-1.5"><LayoutGrid size={13} />Gallery</Button>
+            <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="h-7 rounded-md text-xs gap-1.5"><Table2 size={13} />Table</Button>
           </div>
         </div>
       </div>
 
       {/* Sub-tab selection bar */}
-      <div className="flex border-b border-border mb-5 gap-4">
+      <div className="flex border-b border-border gap-5">
         <button
+          type="button"
           onClick={() => setInventorySubTab("active")}
-          className={cn("pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all", inventorySubTab === "active" ? "border-emerald-700 text-emerald-800" : "border-transparent text-muted-foreground")}
+          className={cn("pb-2.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer", inventorySubTab === "active" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
         >
           In Service ({displayedAssets.filter(a => a.status !== "RETIRED").length})
         </button>
         <button
+          type="button"
           onClick={() => setInventorySubTab("disposed")}
-          className={cn("pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-all", inventorySubTab === "disposed" ? "border-emerald-700 text-emerald-800" : "border-transparent text-muted-foreground")}
+          className={cn("pb-2.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer", inventorySubTab === "disposed" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
         >
           Retired ({displayedAssets.filter(a => a.status === "RETIRED").length})
         </button>

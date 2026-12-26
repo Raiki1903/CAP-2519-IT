@@ -67,14 +67,14 @@ export function emailTemplate(heading: string, bodyHtml: string): string {
     return `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #1a1a1a;">
       <div style="background:#005A36; padding: 16px 24px; border-radius: 8px 8px 0 0;">
-        <span style="color:#fff; font-weight:bold; font-size: 16px;">AdRIC Asset Management</span>
+        <span style="color:#fff; font-weight:bold; font-size: 16px;">AdRIC BEGA</span>
       </div>
       <div style="border: 1px solid #e5e7eb; border-top: none; padding: 24px; border-radius: 0 0 8px 8px;">
         <h2 style="margin-top:0; font-size: 18px;">${escapeHtml(heading)}</h2>
         ${bodyHtml}
       </div>
       <p style="color:#9ca3af; font-size: 11px; margin-top: 12px;">
-        This is an automated notification from the DLSU CCS AdRIC Asset Management System. Please do not reply directly to this email.
+        This is an automated notification from DLSU CCS AdRIC BEGA (Bridge for Equipment Governance &amp; Accountability). Please do not reply directly to this email.
       </p>
     </div>`;
 }

@@ -242,64 +242,64 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
           <Card>
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Total Present Value</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Present Value</p>
                 {isDashboardLoading ? (
                   <div className="h-7 w-32 bg-muted/60 animate-pulse rounded-md mt-1" />
                 ) : (
-                  <h3 className="text-2xl font-extrabold mt-1 text-foreground font-mono">
+                  <h3 className="text-2xl font-semibold mt-1 text-foreground font-mono metric-value">
                     {`PHP ${totalPresentValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                   </h3>
                 )}
               </div>
-              <div className="p-3 bg-teal-50 dark:bg-teal-500/10 rounded-lg border border-teal-100 dark:border-teal-500/20 text-teal-600 dark:text-teal-400">
-                <TrendingDown size={20} />
+              <div className="p-2.5 bg-teal-50 rounded-lg border border-teal-200/80 text-teal-700">
+                <TrendingDown size={19} />
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Assets in Service</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Assets in Service</p>
                 {isDashboardLoading ? (
                   <div className="h-7 w-28 bg-muted/60 animate-pulse rounded-md mt-1" />
                 ) : (
-                  <h3 className="text-2xl font-extrabold mt-1 text-foreground font-mono">
+                  <h3 className="text-2xl font-semibold mt-1 text-foreground font-mono metric-value">
                     {activeAssetList.filter(a => a.status !== "RETIRED" && a.status !== "DISPOSED").length || activeAssetList.length} assets
                   </h3>
                 )}
               </div>
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg border border-emerald-100 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                <Monitor size={20} />
+              <div className="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200/80 text-emerald-700">
+                <Monitor size={19} />
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">In Maintenance or Degraded</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">In Maintenance or Degraded</p>
                 {isDashboardLoading ? (
                   <div className="h-7 w-44 bg-muted/60 animate-pulse rounded-md mt-1" />
                 ) : (
-                  <h3 className="text-lg font-extrabold mt-1 text-foreground font-mono leading-tight">
+                  <h3 className="text-lg font-semibold mt-1 text-foreground font-mono metric-value leading-tight">
                     {maintenanceCount} in Maintenance · {degradingAssets.length} Degraded
                   </h3>
                 )}
               </div>
-              <div className="p-3 bg-amber-50 dark:bg-amber-500/10 rounded-lg border border-amber-100 dark:border-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
-                <AlertTriangle size={20} />
+              <div className="p-2.5 bg-amber-50 rounded-lg border border-amber-200/80 text-amber-700 shrink-0">
+                <AlertTriangle size={19} />
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-5 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Pending Approvals</p>
-                <h3 className="text-2xl font-extrabold mt-1 text-foreground font-mono">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pending Approvals</p>
+                <h3 className="text-2xl font-semibold mt-1 text-foreground font-mono metric-value">
                   {pendingDisposals.length} Retirements
                 </h3>
               </div>
-              <div className="p-3 bg-red-50 dark:bg-red-500/10 rounded-lg border border-red-100 dark:border-red-500/20 text-red-650 dark:text-red-400">
-                <ShieldAlert size={20} />
+              <div className="p-2.5 bg-red-50 rounded-lg border border-red-200/80 text-destructive">
+                <ShieldAlert size={19} />
               </div>
             </CardContent>
           </Card>
