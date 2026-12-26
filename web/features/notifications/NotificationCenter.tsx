@@ -430,20 +430,16 @@ export function NotificationCenter() {
     <div className="fixed bottom-6 right-6 z-50">
       {/* Floating Trigger Button */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-2xl transition-all duration-300 focus:outline-none hover:scale-105 active:scale-95 cursor-pointer"
-        style={{
-          background: "linear-gradient(135deg, #005A36 0%, #10B981 100%)",
-          boxShadow: isOpen
-            ? "0 10px 25px -5px rgba(0, 90, 54, 0.4), 0 0 12px rgba(16, 185, 129, 0.3)"
-            : "0 8px 20px -6px rgba(0, 0, 0, 0.3)"
-        }}
+        aria-expanded={isOpen}
         aria-label="Toggle notification center"
+        className="relative flex items-center justify-center w-12 h-12 rounded-full bg-primary hover:bg-[#00462A] text-primary-foreground border border-emerald-700/30 shadow-lg transition-colors duration-150 cursor-pointer"
       >
-        {isOpen ? <X size={22} /> : <Bell size={22} />}
+        {isOpen ? <X size={20} /> : <Bell size={20} />}
 
         {totalBadgeCount > 0 && !isOpen && (
-          <span className="absolute -top-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 border-2 border-white text-[10px] font-bold text-white shadow-md animate-pulse">
+          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-destructive border-2 border-card text-[11px] font-semibold text-white tabular-nums">
             {totalBadgeCount}
           </span>
         )}
@@ -454,50 +450,43 @@ export function NotificationCenter() {
         {isOpen && (
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute bottom-16 right-0 w-[calc(100vw-3rem)] sm:w-[430px] max-h-[580px] rounded-2xl border flex flex-col shadow-2xl overflow-hidden backdrop-blur-md"
-            style={{
-              backgroundColor: "var(--card, #ffffff)",
-              borderColor: "var(--border, #E5E7EB)",
-              color: "var(--card-foreground, #0f172a)"
-            }}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            className="absolute bottom-14 right-0 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[580px] rounded-xl border border-border bg-card text-card-foreground flex flex-col shadow-xl overflow-hidden"
           >
-            {/* Top Color Accent Bar */}
-            <div className="h-1.5 bg-gradient-to-r from-[#005A36] to-[#10B981]" />
-
             {/* Header */}
-            <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/10">
+            <div className="px-4 py-3.5 border-b border-border flex items-center justify-between bg-muted/40">
               <div>
-                <h3 className="text-sm font-bold tracking-tight">Notification Center</h3>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
-                  Scope: <span className="font-semibold text-primary">{currentUserName}</span> ({sessionRoleLabel(role, currentUser?.staffUnit)})
+                <h3 className="text-sm font-semibold text-foreground tracking-tight">Notification Center</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  <span className="font-medium text-foreground">{currentUserName}</span> ({sessionRoleLabel(role, currentUser?.staffUnit)})
                 </p>
               </div>
-              <span className="bg-primary/10 border border-primary/20 text-primary text-[10px] px-2.5 py-1 rounded-md font-extrabold tracking-wide">
+              <span className="bg-secondary border border-emerald-200 text-secondary-foreground text-xs px-2.5 py-0.5 rounded-md font-semibold tabular-nums">
                 {totalBadgeCount} Action Required
               </span>
             </div>
 
             {/* Tabs Header Badges */}
-            <div className="flex border-b border-border text-xs font-semibold bg-slate-50/30 dark:bg-slate-900/5">
+            <div className="flex border-b border-border text-xs font-semibold bg-card">
               {[
                 { id: "requests", label: "Requests", badge: requestsBadge },
                 { id: "reminders", label: "Reminders", badge: remindersBadge }
               ].map(tab => (
                 <button
+                  type="button"
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 py-3 text-center border-b-2 transition-all relative cursor-pointer flex items-center justify-center gap-1.5 ${activeTab === tab.id
-                    ? "border-primary text-primary font-bold bg-primary/5"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-slate-50/20"
+                  className={`flex-1 py-2.5 text-center border-b-2 transition-colors duration-150 relative cursor-pointer flex items-center justify-center gap-1.5 ${activeTab === tab.id
+                    ? "border-primary text-primary font-semibold bg-secondary/40"
+                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
                     }`}
                 >
                   <span>{tab.label}</span>
                   {tab.badge > 0 && (
-                    <span className="px-1.5 py-0.2 bg-red-600 text-white rounded-full text-[9px] font-extrabold shadow-xs">
+                    <span className="px-1.5 py-0.2 bg-destructive text-white rounded-full text-[11px] font-semibold tabular-nums">
                       {tab.badge}
                     </span>
                   )}
@@ -713,9 +702,9 @@ export function NotificationCenter() {
 
             </div>
 
-            {/* Footer / Quick Help */}
-            <div className="px-5 py-3 border-t border-border bg-slate-50/50 dark:bg-slate-900/10 text-[10px] text-muted-foreground flex items-center justify-end">
-              <span className="font-semibold text-slate-500">DLSU AdRIC EMS</span>
+            {/* Footer */}
+            <div className="px-4 py-2.5 border-t border-border bg-muted/40 text-xs text-muted-foreground flex items-center justify-end">
+              <span className="font-medium">DLSU CCS AdRIC BEGA</span>
             </div>
 
           </motion.div>
