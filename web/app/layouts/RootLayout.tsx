@@ -1,19 +1,26 @@
 /**
  * Signed-in frame: sidebar, mobile header, loading bar, page transition, and the notification bell.
  * Layer: shared (app shell). Called by app/routes.tsx for every route except login, sign-up, and not found.
- * Calls: state/session.tsx, state/serverData.tsx, layouts/Sidebar.tsx, features/notifications/NotificationCenter.tsx, pages/NoAccess.tsx.
+ * Calls: state/session.tsx, state/serverData.tsx, layouts/Sidebar.tsx, components/ui/button.tsx, components/ui/badge.tsx, features/notifications/NotificationCenter.tsx, pages/NoAccess.tsx.
  * Used by: every role.
  */
 import { useState } from "react";
 import { useOutlet, Navigate, useLocation, useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
+import { Menu } from "lucide-react";
 import { useSession, roleToSlug, roleDefaultPath, sessionRoleLabel } from "@web/state/session";
 import { useServerData } from "@web/state/serverData";
 import { Sidebar } from "./Sidebar";
 import { NotificationCenter } from "@web/features/notifications/NotificationCenter";
 import { NoAccess } from "@web/pages/NoAccess";
-import { Menu } from "lucide-react";
+import { Button } from "@web/components/ui/button";
+import { Badge } from "@web/components/ui/badge";
 import dlsuCcsLogo from "@web/assets/dlsu-ccs-logo.jpg";
+
+function getUserInitials(firstName?: string, lastName?: string): string {
+  const initials = `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.trim().toUpperCase();
+  return initials || "U";
+}
 
 /**
  * Wraps every signed-in screen. Waits while a page load restores the session, then sends a visitor
@@ -37,16 +44,25 @@ export function RootLayout() {
   if (restoring) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <div className="bg-card border border-border rounded-xl px-6 py-5 text-center max-w-sm w-full">
-          <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center mx-auto mb-3 overflow-hidden p-0.5">
-            <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="w-full h-full object-contain animate-pulse" />
+        <div className="bg-card border border-border rounded-xl px-6 py-5 text-center max-w-sm w-full shadow-sm flex flex-col items-center gap-3">
+          <div className="size-10 rounded-lg bg-card border border-border flex items-center justify-center overflow-hidden p-1">
+            <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="size-full object-contain" />
           </div>
-          <p className="text-sm font-semibold text-foreground">Restoring your session...</p>
-          {restoreAttempt > 1 && (
-            <p className="text-xs text-muted-foreground mt-1.5">
-              The server is slow to answer. Still trying ({restoreAttempt} of 3).
-            </p>
-          )}
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-foreground">Restoring your session...</p>
+            {restoreAttempt > 1 && (
+              <p className="text-xs text-muted-foreground">
+                The server is slow to answer. Still trying ({restoreAttempt} of 3).
+              </p>
+            )}
+          </div>
+          <div
+            role="status"
+            aria-label="Restoring session"
+            className="h-1 w-24 rounded-full bg-muted overflow-hidden"
+          >
+            <div className="size-full bg-primary loading-bar-indicator" />
+          </div>
         </div>
       </div>
     );
@@ -56,16 +72,12 @@ export function RootLayout() {
   if (restoreFailed) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <div className="bg-card border border-border rounded-xl p-6 text-center space-y-3 max-w-sm w-full">
-          <p className="text-sm font-semibold text-foreground">Can't reach the server right now.</p>
+        <div className="bg-card border border-border rounded-xl p-6 text-center flex flex-col items-center gap-3 max-w-sm w-full shadow-sm">
+          <p className="text-sm font-semibold text-foreground">Cannot reach the server right now.</p>
           <p className="text-xs text-muted-foreground">You are still logged in. Try again in a moment.</p>
-          <button
-            type="button"
-            onClick={retryRestore}
-            className="text-xs font-semibold text-primary-foreground bg-primary hover:bg-[#00462A] px-4 py-2 rounded-lg transition-colors cursor-pointer"
-          >
+          <Button type="button" size="sm" onClick={retryRestore}>
             Retry
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -84,55 +96,70 @@ export function RootLayout() {
     return <Navigate to={roleDefaultPath[role]} replace />;
   }
 
+  const userInitials = getUserInitials(currentUser?.firstName, currentUser?.lastName);
+
   return (
-    <div className="flex flex-col md:flex-row h-screen overflow-hidden relative bg-background">
-      {/* Top-Edge Progress Bar */}
+    <div className="flex flex-col md:flex-row h-screen overflow-x-clip relative bg-background">
+      {/* Top-edge loading indicator */}
       {isDbLoading && (
-        <div className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-emerald-950/20 overflow-hidden">
-          <div className="h-full bg-emerald-500 w-full animate-pulse transition-all duration-200" />
+        <div
+          role="status"
+          aria-label="Loading data"
+          className="fixed top-0 left-0 right-0 h-0.5 z-50 bg-primary/15 overflow-hidden"
+        >
+          <div className="size-full bg-primary loading-bar-indicator" />
         </div>
       )}
 
-      {/* Mobile Top Header */}
-      <header className="flex md:hidden items-center justify-between bg-[#0B1F16] border-b border-white/10 px-3 h-14 w-full text-white z-30 flex-shrink-0">
-        <div className="flex items-center gap-2.5">
+      {/* Mobile top header */}
+      <header className="flex md:hidden items-center justify-between bg-sidebar border-b border-sidebar-border px-3 h-14 w-full text-sidebar-foreground z-30 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setIsMobileOpen(true)}
-            className="w-10 h-10 flex items-center justify-center text-emerald-300 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+            className="min-h-11 min-w-11 flex items-center justify-center text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-offset-2 cursor-pointer"
             aria-label="Open navigation menu"
           >
-            <Menu size={20} />
+            <Menu className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </button>
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-white overflow-hidden p-0.5">
-              <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="w-full h-full object-contain" />
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="size-7 rounded-lg flex items-center justify-center bg-card overflow-hidden p-0.5 shrink-0">
+              <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="size-full object-contain" />
             </div>
-            <div className="leading-tight">
-              <p className="text-white text-xs font-semibold tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>
+            <div className="leading-tight min-w-0">
+              <p className="font-heading text-sm font-semibold text-sidebar-accent-foreground truncate">
                 AdRIC BEGA
               </p>
-              <p className="text-[10px] font-medium text-emerald-300/90">DLSU CCS</p>
+              <p className="text-xs font-medium text-sidebar-muted truncate">DLSU CCS</p>
             </div>
           </div>
         </div>
 
         {/* Quick user details and link to account */}
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold bg-emerald-950/60 text-emerald-200 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge
+            variant="outline"
+            className="bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-border"
+          >
             {sessionRoleLabel(role, currentUser?.staffUnit)}
-          </span>
+          </Badge>
           <button
             type="button"
             onClick={() => navigate(`/${slug}/account`)}
-            className="w-8 h-8 rounded-full border border-emerald-400/70 overflow-hidden cursor-pointer"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-sidebar-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-sidebar-ring focus-visible:outline-offset-2 cursor-pointer"
             aria-label="Go to account settings"
           >
-            <img
-              src={currentUser?.profilePicture || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150"}
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
+            <span className="size-8 rounded-full border border-sidebar-primary/60 overflow-hidden flex items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground text-xs font-semibold">
+              {currentUser?.profilePicture ? (
+                <img
+                  src={currentUser.profilePicture}
+                  alt="Profile"
+                  className="size-full object-cover"
+                />
+              ) : (
+                userInitials
+              )}
+            </span>
           </button>
         </div>
       </header>
@@ -146,25 +173,22 @@ export function RootLayout() {
       {/* Backdrop overlay for mobile menu */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-40 md:hidden cursor-pointer"
+          className="fixed inset-0 bg-overlay backdrop-blur-[2px] z-40 md:hidden cursor-pointer"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
       )}
 
       {/* Main content */}
-      <main
-        className="dashboard-bg flex-1 overflow-auto"
-        style={{ minWidth: 0 }}
-      >
+      <main className="dashboard-bg flex-1 overflow-auto min-w-0">
         <div className="min-h-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              exit={{ opacity: 0, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
               {/* A silent redirect left people unsure where they were; the other role's page is not mounted at all. */}
               {isOnWrongSection ? <NoAccess /> : outlet}
