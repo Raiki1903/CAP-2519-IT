@@ -74,22 +74,22 @@ export function InventoryReportPrintPage() {
 
   if (restoring || !roleSynced || isDbLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50 text-slate-900">
-        <p className="text-xs font-semibold text-slate-600">Loading report...</p>
+      <div className="min-h-screen flex items-center justify-center p-8 bg-background text-foreground">
+        <p className="text-xs font-medium text-muted-foreground">Loading report...</p>
       </div>
     );
   }
 
   if (role !== "AdRICDirector") {
     return (
-      <div className="min-h-screen flex items-center justify-center p-8 bg-slate-50 text-slate-900">
-        <div className="max-w-md w-full bg-white border border-slate-300 p-6 rounded-xl shadow-sm text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
-            <ShieldAlert size={24} />
+      <div className="min-h-screen flex items-center justify-center p-8 bg-background text-foreground">
+        <div className="max-w-md w-full bg-card border border-border p-6 rounded-xl shadow-sm text-center flex flex-col items-center gap-4">
+          <div className="size-12 rounded-lg bg-destructive-subtle border border-destructive/20 text-destructive flex items-center justify-center">
+            <ShieldAlert className="size-6" aria-hidden="true" />
           </div>
-          <p className="text-sm font-semibold text-slate-900">This report is for the AdRIC Director.</p>
-          <Button size="sm" variant="outline" onClick={handleBack} className="gap-1.5 text-xs font-semibold">
-            <ArrowLeft size={13} />
+          <p className="text-sm font-semibold text-foreground">This report is for the AdRIC Director.</p>
+          <Button size="sm" variant="outline" onClick={handleBack}>
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
             Go Back
           </Button>
         </div>
@@ -126,10 +126,10 @@ export function InventoryReportPrintPage() {
     `Funding: ${!funding || funding === "ALL" ? "Any" : funding}`,
     `Acquired from: ${from || "Any"}`,
     `Acquired to: ${to || "Any"}`,
-  ].join(" · ");
+  ].join(", ");
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 py-6 px-4 print:p-0 print:bg-white">
+    <div className="min-h-screen bg-background text-slate-900 py-6 px-4 print:p-0 print:bg-white">
       <style>{`
         @page { size: A4 landscape; margin: 12mm; }
         @media print {
@@ -139,23 +139,19 @@ export function InventoryReportPrintPage() {
       `}</style>
 
       {/* Non-printing action bar */}
-      <div className="max-w-[1100px] mx-auto mb-4 flex items-center justify-between gap-3 print:hidden">
-        <Button variant="outline" size="sm" onClick={handleBack} className="gap-1.5 text-xs bg-white">
-          <ArrowLeft size={13} />
+      <div className="max-w-6xl mx-auto mb-4 flex items-center justify-between gap-3 print:hidden">
+        <Button variant="outline" size="sm" onClick={handleBack}>
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
           Close Report
         </Button>
-        <Button
-          size="sm"
-          onClick={handleDownloadPdf}
-          className="gap-1.5 text-xs font-bold bg-[#005A36] hover:bg-[#004225] text-white"
-        >
-          <Printer size={13} />
+        <Button size="sm" onClick={handleDownloadPdf}>
+          <Printer className="size-3.5" aria-hidden="true" />
           Download PDF
         </Button>
       </div>
 
       {/* Printable Sheet */}
-      <div className="max-w-[1100px] mx-auto bg-white border border-slate-300 shadow-sm p-8 print:max-w-none print:border-none print:shadow-none print:p-0">
+      <div className="max-w-6xl mx-auto bg-white border border-slate-300 shadow-sm p-8 print:max-w-none print:border-none print:shadow-none print:p-0">
         <ReportLetterhead
           title="Asset Inventory Report"
           metaRows={[
@@ -169,28 +165,28 @@ export function InventoryReportPrintPage() {
         />
 
         <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full text-left text-[10px] border border-slate-300 border-collapse">
+          <table className="w-full text-left text-xs print:text-[10px] border border-slate-300 border-collapse tabular-nums">
             <thead>
               <tr className="bg-slate-100 text-slate-800 border-b border-slate-300">
-                <th className="p-1.5 border-r border-slate-300 font-bold">Asset ID</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">ITS Property Tag</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Name</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Serial Number</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Manufacturer</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Category</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Funding</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Acquisition Date</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold text-right">Valuation</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold text-right">Present Value</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Availability</th>
-                <th className="p-1.5 border-r border-slate-300 font-bold">Custodian</th>
-                <th className="p-1.5 font-bold">Lab</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Asset ID</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">ITS Property Tag</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Name</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Serial Number</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Manufacturer</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Category</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Funding</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Acquisition Date</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold text-right">Valuation</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold text-right">Present Value</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Availability</th>
+                <th className="p-1.5 border-r border-slate-300 font-semibold">Custodian</th>
+                <th className="p-1.5 font-semibold">Lab</th>
               </tr>
             </thead>
             <tbody>
               {filteredAssets.length === 0 ? (
                 <tr>
-                  <td colSpan={13} className="p-4 text-center text-slate-500 italic">
+                  <td colSpan={13} className="p-4 text-center text-slate-500">
                     No assets match these filters.
                   </td>
                 </tr>
@@ -201,7 +197,7 @@ export function InventoryReportPrintPage() {
                     className="border-b border-slate-200 break-inside-avoid"
                     style={{ breakInside: "avoid", pageBreakInside: "avoid" }}
                   >
-                    <td className="p-1.5 border-r border-slate-200 font-mono font-bold text-slate-900">{a.id}</td>
+                    <td className="p-1.5 border-r border-slate-200 font-mono font-semibold text-slate-900">{a.id}</td>
                     <td className="p-1.5 border-r border-slate-200 font-mono">{a.itsPropertyTag || "None"}</td>
                     <td className="p-1.5 border-r border-slate-200 font-semibold text-slate-900">{a.name}</td>
                     <td className="p-1.5 border-r border-slate-200 font-mono">{a.serial || a.serial_number || ""}</td>
@@ -227,7 +223,7 @@ export function InventoryReportPrintPage() {
           </table>
         </div>
 
-        <p className="mt-6 text-[10px] font-semibold uppercase tracking-wider text-slate-500 text-center border-t border-slate-200 pt-3">
+        <p className="mt-6 text-xs font-medium text-slate-500 text-center border-t border-slate-200 pt-3">
           End of report
         </p>
       </div>

@@ -15,23 +15,23 @@ export const INSIGHT_PRIORITY_LABELS: Record<InsightPriority, string> = {
 
 /** The badge colours of each priority, to go on a `Badge variant="outline"`. */
 const INSIGHT_PRIORITY_BADGE: Record<InsightPriority, string> = {
-  HIGH: "bg-destructive/10 text-destructive border-destructive/30",
-  MEDIUM: "bg-chart-5/20 text-foreground border-chart-5",
-  PLANNING: "bg-primary/10 text-primary border-primary/30",
+  HIGH: "bg-destructive-subtle text-destructive-subtle-foreground border-destructive/25",
+  MEDIUM: "bg-warning-subtle text-warning-subtle-foreground border-warning/25",
+  PLANNING: "bg-secondary text-secondary-foreground border-primary/20",
 };
 
-/** The colour of the dot before a section label, for each priority. */
+/** The colour of a subtle marker for each priority. */
 const INSIGHT_PRIORITY_DOT: Record<InsightPriority, string> = {
   HIGH: "bg-destructive",
-  MEDIUM: "bg-chart-5",
+  MEDIUM: "bg-warning",
   PLANNING: "bg-primary",
 };
 
-/** The left-border colour of a card for each priority. */
+/** The border tint for each priority. */
 const INSIGHT_PRIORITY_ACCENT: Record<InsightPriority, string> = {
-  HIGH: "border-l-destructive",
-  MEDIUM: "border-l-chart-5",
-  PLANNING: "border-l-primary",
+  HIGH: "border-destructive/30",
+  MEDIUM: "border-warning/30",
+  PLANNING: "border-primary/25",
 };
 
 /**

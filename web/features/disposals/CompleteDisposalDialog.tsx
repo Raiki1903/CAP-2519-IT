@@ -51,32 +51,44 @@ export function CompleteDisposalDialog({ retirement, onClose, onDone }: { retire
       {/* z-[60]: this opens over AssetDetailModal, whose card is at z-index 51. */}
       <DialogContent className="max-w-md z-[60]" overlayClassName="z-[60]">
         <DialogHeader>
-          <DialogTitle className="text-sm font-bold text-foreground">Complete the retirement</DialogTitle>
+          <DialogTitle className="text-base font-semibold text-foreground">Complete retirement</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            RET-{retirement.retirementId} was approved for {retirement.asset.name} ({retirement.asset.tag}). Once you complete it the asset is Retired and nothing more can be done to it.
+            RET-{retirement.retirementId} was approved for {retirement.asset.name} ({retirement.asset.tag}). Once completed, the asset is Retired and no further actions can be taken on it.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 py-2">
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Pathway</Label>
+            <Label htmlFor="complete-disposal-pathway" className="text-xs font-medium text-foreground">Pathway</Label>
             <select
+              id="complete-disposal-pathway"
               value={pathway}
               onChange={e => setPathway(e.target.value as RetirementPathway)}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-9 w-full rounded-md border border-input bg-input-background px-3 py-1.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               {RETIREMENT_PATHWAYS.map(p => <option key={p} value={p}>{RETIREMENT_PATHWAY_LABELS[p]}</option>)}
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Disposition reference</Label>
-            <Input value={reference} onChange={e => setReference(e.target.value)} maxLength={255} placeholder="For example the deed of donation or the sale receipt number" className="text-xs" />
+            <Label htmlFor="complete-disposal-reference" className="text-xs font-medium text-foreground">Disposition reference</Label>
+            <Input
+              id="complete-disposal-reference"
+              value={reference}
+              onChange={e => setReference(e.target.value)}
+              maxLength={255}
+              placeholder="For example, deed of donation or sale receipt number"
+              className="text-xs"
+            />
           </div>
-          {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{error}</p>}
+          {error && (
+            <p role="alert" className="text-xs text-destructive-subtle-foreground bg-destructive-subtle border border-destructive/30 rounded-md px-3 py-2">
+              {error}
+            </p>
+          )}
         </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" size="sm" disabled={saving} onClick={onClose}>Cancel</Button>
-          <Button size="sm" disabled={saving || !reference.trim()} onClick={complete} className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs">
-            {saving ? "Saving…" : "Complete retirement"}
+          <Button size="sm" variant="destructive" disabled={saving || !reference.trim()} onClick={complete}>
+            {saving ? "Saving..." : "Complete retirement"}
           </Button>
         </DialogFooter>
       </DialogContent>

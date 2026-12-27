@@ -105,14 +105,14 @@ export function AccountabilityFormPage() {
   if (errorMessage || !formData) {
     return (
       <div className="min-h-screen flex items-center justify-center p-8 bg-background">
-        <div className="max-w-md w-full bg-card border border-border p-6 rounded-xl shadow-sm text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
-            <ShieldAlert size={24} />
+        <div className="max-w-md w-full bg-card border border-border p-6 rounded-xl shadow-sm text-center flex flex-col items-center gap-4">
+          <div className="size-12 rounded-lg bg-destructive-subtle border border-destructive/20 text-destructive flex items-center justify-center">
+            <ShieldAlert className="size-6" aria-hidden="true" />
           </div>
-          <h2 className="text-base font-bold text-foreground">Unable to Open Accountability Form</h2>
+          <h2 className="text-base font-semibold text-foreground">Unable to Open Accountability Form</h2>
           <p className="text-xs text-muted-foreground">{errorMessage || "Accountability Form not found."}</p>
-          <Button size="sm" variant="outline" onClick={() => navigate(-1)} className="gap-1.5 text-xs font-semibold">
-            <ArrowLeft size={13} />
+          <Button size="sm" variant="outline" onClick={() => navigate(-1)}>
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
             Go Back
           </Button>
         </div>
@@ -130,55 +130,55 @@ export function AccountabilityFormPage() {
   const releasedBy = loan.releasedBy && "name" in loan.releasedBy ? loan.releasedBy.name : "TSG Staff";
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-8 px-4 print:p-0 print:bg-white text-black dark:text-white print:text-black">
+    <div className="min-h-screen bg-background py-8 px-4 print:p-0 print:bg-white text-slate-900 print:text-black">
       {/* Non-printing action bar */}
       <div className="max-w-3xl mx-auto mb-6 flex items-center justify-between print:hidden">
-        <Button size="sm" variant="outline" onClick={() => window.close()} className="gap-1.5 text-xs font-semibold">
-          <ArrowLeft size={13} />
+        <Button size="sm" variant="outline" onClick={() => window.close()}>
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
           Close Form
         </Button>
         <div className="flex items-center gap-2">
-          <Button size="sm" onClick={handlePrint} className="gap-1.5 text-xs font-semibold">
-            <Printer size={13} />
+          <Button size="sm" onClick={handlePrint}>
+            <Printer className="size-3.5" aria-hidden="true" />
             Print Form / Save PDF
           </Button>
         </div>
       </div>
 
       {/* Printable Sheet */}
-      <div className="max-w-3xl mx-auto bg-white print:bg-white border border-slate-300 print:border-none rounded-xl print:rounded-none shadow-sm print:shadow-none p-8 md:p-12 space-y-6 text-[12px] leading-relaxed text-slate-900">
+      <div className="max-w-3xl mx-auto bg-white print:bg-white border border-slate-300 print:border-none rounded-xl print:rounded-none shadow-sm print:shadow-none p-8 md:p-12 flex flex-col gap-6 text-xs leading-relaxed text-slate-900 tabular-nums">
         {/* Header */}
-        <div className="border-b-2 border-slate-900 pb-4 flex justify-between items-start gap-4">
+        <div className="border-b-2 border-slate-900 pb-4 flex flex-wrap justify-between items-start gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <img src={adricLogo} alt="AdRIC logo" className="h-14 w-auto shrink-0 object-contain" />
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold tracking-wider uppercase text-slate-600">
+            <div className="min-w-0 flex flex-col gap-0.5">
+              <p className="text-xs font-medium text-slate-600">
                 De La Salle University - College of Computer Studies
               </p>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-950 leading-snug">
+              <h1 className="text-lg font-semibold text-slate-950 leading-snug">
                 {ADRIC_FULL_NAME}
               </h1>
-              <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wide mt-0.5">
+              <p className="text-xs font-semibold text-primary print:text-slate-900">
                 Asset Accountability Form
               </p>
             </div>
           </div>
           <div className="text-right shrink-0">
-            <p className="text-[10px] font-bold text-slate-500 uppercase">Accountability ID</p>
-            <p className="text-base font-mono font-extrabold text-slate-950">{accountabilityId}</p>
-            <p className="text-[10px] text-slate-500 mt-1">Issued: {formatDate(loan.releasedAt)}</p>
+            <p className="text-xs font-medium text-slate-500">Accountability ID</p>
+            <p className="text-base font-mono font-semibold text-slate-950">{accountabilityId}</p>
+            <p className="text-xs text-slate-500 mt-1">Issued: {formatDate(loan.releasedAt)}</p>
           </div>
         </div>
 
         {/* Section 1: Asset and Borrower Details */}
-        <div className="grid grid-cols-2 gap-6 pt-2">
-          <div className="space-y-1.5 border border-slate-200 p-3 rounded-lg bg-slate-50/50">
-            <p className="text-[11px] font-bold text-slate-900 uppercase tracking-wider mb-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 pt-2">
+          <div className="flex flex-col gap-1.5 border border-slate-200 p-3 rounded-lg bg-slate-50/50">
+            <p className="text-xs font-semibold text-slate-900 mb-1">
               Asset Information
             </p>
             <div>
               <span className="text-slate-500 font-medium">Asset Tag:</span>{" "}
-              <span className="font-mono font-bold text-slate-950">{asset.tag || loan.asset.tag}</span>
+              <span className="font-mono font-semibold text-slate-950">{asset.tag || loan.asset.tag}</span>
             </div>
             <div>
               <span className="text-slate-500 font-medium">Asset Name:</span>{" "}
@@ -194,13 +194,13 @@ export function AccountabilityFormPage() {
             </div>
           </div>
 
-          <div className="space-y-1.5 border border-slate-200 p-3 rounded-lg bg-slate-50/50">
-            <p className="text-[11px] font-bold text-slate-900 uppercase tracking-wider mb-1">
+          <div className="flex flex-col gap-1.5 border border-slate-200 p-3 rounded-lg bg-slate-50/50">
+            <p className="text-xs font-semibold text-slate-900 mb-1">
               Responsible Person
             </p>
             <div>
               <span className="text-slate-500 font-medium">Name:</span>{" "}
-              <span className="font-bold text-slate-950">{borrower.name}</span>
+              <span className="font-semibold text-slate-950">{borrower.name}</span>
             </div>
             <div>
               <span className="text-slate-500 font-medium">DLSU ID Number:</span>{" "}
@@ -218,11 +218,11 @@ export function AccountabilityFormPage() {
         </div>
 
         {/* Section 2: Handover Details */}
-        <div className="border border-slate-200 p-3 rounded-lg bg-slate-50/50 space-y-1.5">
-          <p className="text-[11px] font-bold text-slate-900 uppercase tracking-wider mb-1">
-            Handover & Utilization Terms
+        <div className="border border-slate-200 p-3 rounded-lg bg-slate-50/50 flex flex-col gap-1.5">
+          <p className="text-xs font-semibold text-slate-900 mb-1">
+            Handover and Utilization Terms
           </p>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4">
             <div>
               <span className="text-slate-500 font-medium">Destination:</span>{" "}
               <span className="font-semibold text-slate-950">{destination}</span>
@@ -239,11 +239,11 @@ export function AccountabilityFormPage() {
         </div>
 
         {/* Section 3: Release Inspection */}
-        <div className="border border-slate-200 p-3 rounded-lg bg-slate-50/50 space-y-1.5">
-          <p className="text-[11px] font-bold text-slate-900 uppercase tracking-wider mb-1">
+        <div className="border border-slate-200 p-3 rounded-lg bg-slate-50/50 flex flex-col gap-1.5">
+          <p className="text-xs font-semibold text-slate-900 mb-1">
             Release Inspection (Condition at Handover)
           </p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-3">
             <div>
               <span className="text-slate-500 font-medium">Condition:</span>{" "}
               <span className="font-semibold text-slate-950">
@@ -252,7 +252,7 @@ export function AccountabilityFormPage() {
             </div>
             <div>
               <span className="text-slate-500 font-medium">Health Score:</span>{" "}
-              <span className="font-semibold text-slate-950">
+              <span className="font-semibold font-mono text-slate-950">
                 {releaseInspection?.healthScore ?? loan.releaseInspection?.healthScore ?? 100} / 100
               </span>
             </div>
@@ -276,48 +276,48 @@ export function AccountabilityFormPage() {
         </div>
 
         {/* Section 4: Policy Clauses */}
-        <div className="space-y-3 pt-2">
-          <p className="text-[11px] font-bold text-slate-900 uppercase tracking-wider">
+        <div className="flex flex-col gap-3 pt-2">
+          <p className="text-xs font-semibold text-slate-900">
             Terms of Accountability
           </p>
 
-          <div className="space-y-2 text-[11px] text-slate-700">
+          <div className="flex flex-col gap-2 text-xs text-slate-700">
             <div>
-              <span className="font-bold text-slate-950">1. Care and use:</span> The Responsible Person keeps the equipment in good order, uses it only for the stated purpose and destination, and does not lend it to anyone else.
+              <span className="font-semibold text-slate-950">1. Care and use:</span> The Responsible Person keeps the equipment in good order, uses it only for the stated purpose and destination, and does not lend it to anyone else.
             </div>
             <div>
-              <span className="font-bold text-slate-950">2. Damage and loss:</span> The Responsible Person reports any damage, fault or loss through the system as soon as it is found. Missing or damaged items may delay clearance until they are resolved under these terms.
+              <span className="font-semibold text-slate-950">2. Damage and loss:</span> The Responsible Person reports any damage, fault or loss through the system as soon as it is found. Missing or damaged items may delay clearance until they are resolved under these terms.
             </div>
             <div>
-              <span className="font-bold text-slate-950">3. Return and clearance:</span> The equipment and all accessories are returned to TSG on or before the return-by date. TSG inspects it on return and records the result. Clearance is issued within 5 business days of the return.
+              <span className="font-semibold text-slate-950">3. Return and clearance:</span> The equipment and all accessories are returned to TSG on or before the return-by date. TSG inspects it on return and records the result. Clearance is issued within 5 business days of the return.
             </div>
             <div>
-              <span className="font-bold text-slate-950">4. Periodic status:</span> While the equipment is out, the Responsible Person answers status checks (condition and location) at the end of each term or when TSG asks. Missing updates may affect clearance and borrowing privileges.
+              <span className="font-semibold text-slate-950">4. Periodic status:</span> While the equipment is out, the Responsible Person answers status checks (condition and location) at the end of each term or when TSG asks. Missing updates may affect clearance and borrowing privileges.
             </div>
           </div>
         </div>
 
         {/* Section 5: Signatures */}
-        <div className="pt-8 grid grid-cols-2 gap-12">
+        <div className="pt-8 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-12">
           <div>
             <div className="border-b border-slate-900 pb-1 h-12 flex items-end">
-              <span className="text-xs font-semibold text-slate-400">Signature</span>
+              <span className="text-xs font-medium text-slate-400">Signature</span>
             </div>
-            <div className="mt-2">
-              <p className="font-bold text-slate-950">{borrower.name}</p>
-              <p className="text-[10px] text-slate-500">Responsible Person</p>
-              <p className="text-[10px] text-slate-500 mt-1">Date: ________________________</p>
+            <div className="mt-2 flex flex-col gap-0.5">
+              <p className="font-semibold text-slate-950">{borrower.name}</p>
+              <p className="text-xs text-slate-500">Responsible Person</p>
+              <p className="text-xs text-slate-500 mt-1">Date: ________________________</p>
             </div>
           </div>
 
           <div>
             <div className="border-b border-slate-900 pb-1 h-12 flex items-end">
-              <span className="text-xs font-semibold text-slate-400">Signature</span>
+              <span className="text-xs font-medium text-slate-400">Signature</span>
             </div>
-            <div className="mt-2">
-              <p className="font-bold text-slate-950">{releasedBy}</p>
-              <p className="text-[10px] text-slate-500">Technical Support Group (TSG)</p>
-              <p className="text-[10px] text-slate-500 mt-1">Date: ________________________</p>
+            <div className="mt-2 flex flex-col gap-0.5">
+              <p className="font-semibold text-slate-950">{releasedBy}</p>
+              <p className="text-xs text-slate-500">Technical Support Group (TSG)</p>
+              <p className="text-xs text-slate-500 mt-1">Date: ________________________</p>
             </div>
           </div>
         </div>

@@ -19,7 +19,6 @@ import { ASSET_STATUSES, ASSET_STATUS_LABELS } from "@shared/enums/assetStatus";
 import { InsightsPanel } from "@web/features/analytics/insights/InsightsPanel";
 import { useFormLookups } from "@web/features/lookups/useLookups";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@web/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@web/components/ui/table";
 import { Badge } from "@web/components/ui/badge";
 import { Progress } from "@web/components/ui/progress";
 import {
@@ -33,20 +32,14 @@ import {
   YAxis,
   Tooltip,
   Legend,
-  CartesianGrid,
-  LineChart,
-  Line,
-  ComposedChart
+  CartesianGrid
 } from "recharts";
 import {
   Wrench,
   MapPin,
   Activity,
-  AlertTriangle,
   Settings,
   Calendar,
-  Truck,
-  CheckCircle2,
   ListOrdered,
   ChevronDown,
   ChevronUp
@@ -55,14 +48,30 @@ import { Button } from "@web/components/ui/button";
 import { cn } from "@web/components/ui/utils";
 
 const cardAnimation: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: "easeOut" } }
+  hidden: { opacity: 0, y: 6 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] } }
 };
 
 // One colour per asset status, in the order of ASSET_STATUSES.
-const STATUS_PIE_COLORS = ["#005A36", "#3B82F6", "#F59E0B", "#8B5CF6", "#64748B", "#EF4444"];
+const STATUS_PIE_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-4)",
+  "var(--chart-3)",
+  "var(--muted-foreground)",
+  "var(--chart-5)",
+] as const;
 
-// Condition Indicators (Task 3)
+const TOOLTIP_CONTENT_STYLE: React.CSSProperties = {
+  backgroundColor: "var(--card)",
+  borderColor: "var(--border)",
+  color: "var(--foreground)",
+  borderRadius: "8px",
+  fontSize: "12px",
+  fontVariantNumeric: "tabular-nums",
+};
+
+// Condition Indicators
 /**
  * Condition heatmap for assets, scoped to the date range, lab, and category filters. Calls analyticsApi.getTsgAnalyticsRaw().
  *
@@ -116,46 +125,57 @@ export const ConditionIndicatorsSection: React.FC<{
 
   return (
     <motion.div variants={cardAnimation} initial="hidden" animate="visible">
-      <Card className="border border-border bg-card shadow-sm rounded-xl p-5">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <Activity className="w-5 h-5 text-[#005A36]" /> Condition Indicators
+      <Card className="p-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <Activity className="size-4 text-primary" aria-hidden="true" />
+            Condition Indicators
           </h3>
-          <Badge variant="outline" className="text-xs font-bold border-border">
+          <Badge variant="outline" className="tabular-nums">
             {filteredConditionItems.length} Assets Filtered
           </Badge>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 mb-4 text-center">
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 rounded-xl">
-            <span className="text-[9px] font-extrabold text-emerald-700 uppercase tracking-widest block">Green: GOOD / OPERATIONAL</span>
-            <span className="text-2xl font-black text-emerald-700 font-mono">{goodCount}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border border-y border-border py-3">
+          <div className="py-2 sm:py-0 sm:px-4 first:pl-0 flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-success">Good or Operational</span>
+            <span className="text-2xl font-semibold text-success font-mono tabular-nums metric-value">{goodCount}</span>
           </div>
-          <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 rounded-xl">
-            <span className="text-[9px] font-extrabold text-amber-700 uppercase tracking-widest block">Yellow: DEGRADED</span>
-            <span className="text-2xl font-black text-amber-700 font-mono">{degradedCount}</span>
+          <div className="py-2 sm:py-0 sm:px-4 flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-warning">Degraded</span>
+            <span className="text-2xl font-semibold text-warning font-mono tabular-nums metric-value">{degradedCount}</span>
           </div>
-          <div className="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 rounded-xl">
-            <span className="text-[9px] font-extrabold text-red-700 uppercase tracking-widest block">Red: CRITICAL DEFECT</span>
-            <span className="text-2xl font-black text-red-700 font-mono">{criticalCount}</span>
+          <div className="py-2 sm:py-0 sm:px-4 last:pr-0 flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-destructive">Critical Defect</span>
+            <span className="text-2xl font-semibold text-destructive font-mono tabular-nums metric-value">{criticalCount}</span>
           </div>
         </div>
 
-        <div className="max-h-56 overflow-y-auto pr-1 space-y-2">
+        <div className="max-h-56 overflow-y-auto pr-1 divide-y divide-border">
           {filteredConditionItems.map((item: any) => {
             const isGreen = item.trafficLight === "GREEN";
             const isYellow = item.trafficLight === "YELLOW";
 
             return (
-              <div key={item.assetTag} className="flex items-center justify-between p-2.5 bg-muted/20 border border-border rounded-lg text-xs">
-                <div className="flex items-center gap-2.5">
-                  <span className={cn("w-3 h-3 rounded-full flex-shrink-0", isGreen ? "bg-emerald-500 shadow-emerald-500/50" : isYellow ? "bg-amber-500 shadow-amber-500/50" : "bg-red-500 animate-pulse")} />
-                  <div>
-                    <span className="font-bold text-foreground block">{item.name} ({item.assetTag})</span>
-                    <span className="text-[10px] text-muted-foreground">{item.category} · {item.location}</span>
+              <div key={item.assetTag} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={cn(
+                      "size-2.5 rounded-full shrink-0",
+                      isGreen ? "bg-success" : isYellow ? "bg-warning" : "bg-destructive"
+                    )}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <span className="font-semibold text-foreground block truncate">
+                      {item.name} <span className="font-mono tabular-nums text-muted-foreground font-normal">({item.assetTag})</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {[item.category, item.location].filter(Boolean).join(", ")}
+                    </span>
                   </div>
                 </div>
-                <Badge className={cn("text-[10px] font-bold", isGreen ? "bg-emerald-50 text-emerald-700 border-emerald-200" : isYellow ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-red-50 text-red-700 border-red-200")}>
+                <Badge variant={isGreen ? "success" : isYellow ? "warning" : "destructive"}>
                   {item.condition.replace(/_/g, " ")}
                 </Badge>
               </div>
@@ -163,7 +183,7 @@ export const ConditionIndicatorsSection: React.FC<{
           })}
 
           {filteredConditionItems.length === 0 && (
-            <div className="p-6 text-center text-xs text-muted-foreground italic bg-muted/10 rounded-xl border border-dashed border-border">
+            <div className="py-6 text-center text-xs text-muted-foreground">
               No asset conditions matching selected filters.
             </div>
           )}
@@ -174,16 +194,20 @@ export const ConditionIndicatorsSection: React.FC<{
 };
 
 // One column per maintenance status, so no ticket is left off the board.
-const KANBAN_BADGE_COLORS: Record<string, string> = {
-  PENDING_RECEIPT: "bg-red-500 text-white",
-  INSPECTING: "bg-amber-500 text-white",
-  REPAIRING: "bg-amber-600 text-white",
-  EXTERNAL_SERVICE: "bg-blue-500 text-white",
-  RESOLVED: "bg-emerald-600 text-white",
-  BEYOND_REPAIR: "bg-red-700 text-white",
-  CANCELLED: "bg-slate-500 text-white",
+const KANBAN_BADGE_VARIANTS: Record<string, "destructive" | "warning" | "info" | "success" | "outline"> = {
+  PENDING_RECEIPT: "destructive",
+  INSPECTING: "warning",
+  REPAIRING: "warning",
+  EXTERNAL_SERVICE: "info",
+  RESOLVED: "success",
+  BEYOND_REPAIR: "destructive",
+  CANCELLED: "outline",
 };
-const KANBAN_COLUMNS = MAINTENANCE_STATUSES.map(id => ({ id, title: MAINTENANCE_STATUS_LABELS[id], badgeColor: KANBAN_BADGE_COLORS[id] }));
+const KANBAN_COLUMNS = MAINTENANCE_STATUSES.map(id => ({
+  id,
+  title: MAINTENANCE_STATUS_LABELS[id],
+  badgeVariant: KANBAN_BADGE_VARIANTS[id] ?? "outline",
+}));
 
 // The Staff Overview and Analytics both read repairs and the warranty list from the same unfiltered call, so
 // Operations Board and WarrantiesNoticeWidget share this query key: when both are on the page, it fetches once.
@@ -222,78 +246,79 @@ export const OperationsBoard: React.FC = () => {
 
   return (
     <motion.div variants={cardAnimation} initial="hidden" animate="visible">
-      <Card className="border border-border bg-card shadow-sm rounded-xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-base font-extrabold text-foreground flex items-center gap-2">
-              <Wrench className="w-5 h-5 text-[#005A36]" /> Operations Board
+      <Card className="p-5 flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <Wrench className="size-4 text-primary" aria-hidden="true" />
+              Operations Board
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              One column for each status of a maintenance ticket. Open a card to see the ticket and make its next step.
+            <p className="text-xs text-muted-foreground">
+              One column for each maintenance ticket status. Open an item to view the ticket and record its next step.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge className="bg-[#005A36] text-white font-extrabold text-xs px-3 py-1">
-              {repairs.length} Repair Tickets
+            <Badge variant="secondary" className="tabular-nums">
+              {repairs.length} Repair {repairs.length === 1 ? "Ticket" : "Tickets"}
             </Badge>
             <Button
               variant="outline"
               size="sm"
+              aria-expanded={isKanbanOpen}
               onClick={() => setIsKanbanOpen(!isKanbanOpen)}
-              className="text-xs font-bold gap-1 border-border text-foreground hover:bg-muted"
             >
-              {isKanbanOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {isKanbanOpen ? <ChevronUp className="size-4" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}
               {isKanbanOpen ? "Collapse" : "Expand"}
             </Button>
           </div>
         </div>
 
         {isKanbanOpen && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-border pt-4">
             {KANBAN_COLUMNS.map(col => {
               const columnTickets = repairs.filter((r: any) => r.progressStatus === col.title);
 
               return (
-                <div key={col.id} className="bg-muted/30 border border-border rounded-xl p-3 flex flex-col">
-                  <div className="flex flex-col">
-                    <div className="flex items-center justify-between border-b border-border pb-2 mb-3 shrink-0">
-                      <span className="font-extrabold text-xs text-foreground uppercase tracking-wider">{col.title}</span>
-                      <Badge className={cn("text-[10px] font-extrabold px-2 py-0.5", col.badgeColor)}>
-                        {columnTickets.length}
-                      </Badge>
-                    </div>
+                <div key={col.id} className="bg-muted/30 rounded-lg p-3 flex flex-col gap-2">
+                  <div className="flex items-center justify-between border-b border-border pb-2 shrink-0">
+                    <span className="font-semibold text-xs text-foreground">{col.title}</span>
+                    <Badge variant={col.badgeVariant} className="tabular-nums">
+                      {columnTickets.length}
+                    </Badge>
+                  </div>
 
-                    {/* Fixed height, about two tickets; the rest scrolls. */}
-                    <div className="h-72 space-y-3 overflow-y-auto pr-1">
-                      {columnTickets.map((ticket: any) => (
-                        <div
-                          key={ticket.repairId}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => setOpenTicketId(ticket.repairId)}
-                          onKeyDown={e => { if (e.key === "Enter") setOpenTicketId(ticket.repairId); }}
-                          className="bg-card border border-border rounded-lg p-3 shadow-xs space-y-2 cursor-pointer hover:border-primary/50"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-mono font-bold text-primary">TICKET #{ticket.repairId}</span>
-                            <span className="text-[10px] text-muted-foreground">{ticket.createdAt}</span>
-                          </div>
-                          <p className="text-xs font-bold text-foreground leading-snug">{ticket.assetName} <span className="text-[10px] text-muted-foreground font-mono">({ticket.assetId})</span></p>
-                          <p className="text-[11px] text-muted-foreground line-clamp-2 italic">"{ticket.issueDescription}"</p>
-
-                          <div className="pt-2 border-t border-border flex items-center justify-between">
-                            <span className="text-[10px] text-muted-foreground font-semibold">Reporter: {ticket.reportedBy}</span>
-                            <span className="text-[10px] font-bold text-primary">Open</span>
-                          </div>
+                  {/* Fixed height, about two tickets; the rest scrolls. */}
+                  <div className="h-72 divide-y divide-border overflow-y-auto pr-1">
+                    {columnTickets.map((ticket: any) => (
+                      <button
+                        type="button"
+                        key={ticket.repairId}
+                        onClick={() => setOpenTicketId(ticket.repairId)}
+                        className="w-full text-left py-2.5 first:pt-1 last:pb-1 flex flex-col gap-1.5 rounded-md hover:bg-card/80 px-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-xs font-mono tabular-nums font-semibold text-primary">
+                            Ticket #{ticket.repairId}
+                          </span>
+                          <span className="text-xs text-muted-foreground tabular-nums">{ticket.createdAt}</span>
                         </div>
-                      ))}
-
-                      {columnTickets.length === 0 && (
-                        <div className="p-4 text-center text-xs text-muted-foreground italic bg-background/50 rounded-lg border border-dashed border-border">
-                          No tickets in {col.title}
+                        <p className="text-xs font-semibold text-foreground leading-snug">
+                          {ticket.assetName}{" "}
+                          <span className="text-xs text-muted-foreground font-mono font-normal tabular-nums">({ticket.assetId})</span>
+                        </p>
+                        <p className="text-xs text-muted-foreground line-clamp-2">{ticket.issueDescription}</p>
+                        <div className="flex items-center justify-between w-full text-xs">
+                          <span className="text-muted-foreground">Reporter: {ticket.reportedBy}</span>
+                          <span className="font-medium text-primary">Open</span>
                         </div>
-                      )}
-                    </div>
+                      </button>
+                    ))}
+
+                    {columnTickets.length === 0 && (
+                      <div className="py-6 text-center text-xs text-muted-foreground">
+                        No tickets in {col.title}.
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -330,34 +355,42 @@ export const WarrantiesNoticeWidget: React.FC = () => {
 
   return (
     <motion.div variants={cardAnimation} initial="hidden" animate="visible">
-      <Card className="border border-border bg-card shadow-sm rounded-xl p-5">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-[#005A36]" /> Warranties Notice
+      <Card className="p-5 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <Calendar className="size-4 text-primary" aria-hidden="true" />
+            Warranties Notice
           </h3>
-          <Badge className="bg-amber-100 text-amber-800 border-amber-300 font-extrabold text-xs">
-            {rawWarrantyExpiringSoon.length} Asset Items
+          <Badge variant="warning" className="tabular-nums">
+            {rawWarrantyExpiringSoon.length} Asset {rawWarrantyExpiringSoon.length === 1 ? "Item" : "Items"}
           </Badge>
         </div>
-        <p className="text-xs text-muted-foreground mb-4">
+        <p className="text-xs text-muted-foreground">
           Assets losing manufacturer warranty support within the next 90 days.
         </p>
 
-        <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+        <div className="divide-y divide-border border-t border-border max-h-80 overflow-y-auto pr-1">
           {rawWarrantyExpiringSoon.map((w: any) => (
-            <div key={w.assetTag} className="p-3 bg-muted/20 border border-border rounded-xl flex items-center justify-between text-xs">
-              <div>
-                <span className="font-bold text-foreground block">{w.name} <span className="font-mono text-primary">({w.assetTag})</span></span>
-                <span className="text-[11px] text-muted-foreground">Manufacturer: {w.manufacturer} · Warranty Expiry: {w.warrantyExpiry}</span>
+            <div key={w.assetTag} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="font-semibold text-foreground">
+                  {w.name} <span className="font-mono tabular-nums text-primary font-medium">({w.assetTag})</span>
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Manufacturer: {w.manufacturer}, Warranty expiry: <span className="font-mono tabular-nums">{w.warrantyExpiry}</span>
+                </span>
               </div>
-              <Badge className={cn("text-[10px] font-extrabold px-2.5 py-1", w.isExpired ? "bg-red-600 text-white" : w.daysRemaining < 30 ? "bg-amber-600 text-white" : "bg-blue-600 text-white")}>
-                {w.isExpired ? "EXPIRED" : `${w.daysRemaining} days remaining`}
+              <Badge
+                variant={w.isExpired ? "destructive" : w.daysRemaining < 30 ? "warning" : "info"}
+                className="tabular-nums"
+              >
+                {w.isExpired ? "Expired" : `${w.daysRemaining} days remaining`}
               </Badge>
             </div>
           ))}
 
           {rawWarrantyExpiringSoon.length === 0 && (
-            <div className="p-6 text-center text-xs text-muted-foreground italic bg-muted/10 rounded-xl border border-dashed border-border">
+            <div className="py-6 text-center text-xs text-muted-foreground">
               No asset warranties expiring within the next 90 days.
             </div>
           )}
@@ -367,7 +400,7 @@ export const WarrantiesNoticeWidget: React.FC = () => {
   );
 };
 
-// 1. Real-Time Tracking & Location Analytics (Stacked Bar & Doughnut)
+// Real-Time Tracking & Location Analytics (Stacked Bar & Doughnut)
 /**
  * Where assets are and in what state. Calls analyticsApi.getLocationStatusRaw(). While the server has not answered it
  * shows a loading line, and if it fails a message: it never shows an estimate in place of the counts.
@@ -416,45 +449,43 @@ export const LocationStatusWidget: React.FC<{
 
   return (
     <motion.div variants={cardAnimation} initial="hidden" animate="visible" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <Card className="lg:col-span-2 border border-border bg-card text-card-foreground shadow-sm rounded-xl">
+      <Card className="lg:col-span-2">
         <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-[#005A36]" />
-            <CardTitle className="text-sm font-bold text-foreground">
-              Assets by Lab
-            </CardTitle>
-          </div>
-          <CardDescription className="text-muted-foreground text-xs">
-            Asset count per physical research laboratory & warehouse facility stacked by operational state.
+          <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <MapPin className="size-4 text-primary" aria-hidden="true" />
+            Assets by Lab
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Asset count per research laboratory and storage facility stacked by operational state.
           </CardDescription>
           {isLoading && <p className="text-xs text-muted-foreground mt-1">Loading the asset counts...</p>}
-          {isError && <p className="text-xs font-semibold text-red-600 mt-1">Could not load the asset counts. Reload the page.</p>}
+          {isError && <p className="text-xs font-medium text-destructive mt-1">Could not load the asset counts. Reload the page.</p>}
         </CardHeader>
         <CardContent>
-          <div className="h-64">
+          <div className="h-64" role="img" aria-label="Stacked bar chart of assets by laboratory and status">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={locationData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.2)" />
-                <XAxis dataKey="location" stroke="#64748B" fontSize={10} />
-                <YAxis stroke="#64748B" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: "#FFFFFF", borderColor: "#E2E8F0", borderRadius: "8px" }} />
-                <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Bar dataKey="available" stackId="a" fill="#005A36" name="Available" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="onLoan" stackId="a" fill="#3B82F6" name="On Loan" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="underRepair" stackId="a" fill="#F59E0B" name="Under Repair" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="location" stroke="var(--border)" tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} />
+                <YAxis stroke="var(--border)" tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} allowDecimals={false} />
+                <Tooltip contentStyle={TOOLTIP_CONTENT_STYLE} cursor={{ fill: "var(--muted)" }} />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                <Bar dataKey="available" stackId="a" fill="var(--chart-1)" name="Available" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="onLoan" stackId="a" fill="var(--chart-2)" name="On Loan" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="underRepair" stackId="a" fill="var(--chart-4)" name="Under Repair" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border border-border bg-card text-card-foreground shadow-sm rounded-xl flex flex-col justify-between">
+      <Card className="flex flex-col justify-between">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-bold text-foreground">Aggregate Operational Status</CardTitle>
-          <CardDescription className="text-muted-foreground text-xs">Institute-wide asset availability state.</CardDescription>
+          <CardTitle className="text-sm font-semibold text-foreground">Aggregate Operational Status</CardTitle>
+          <CardDescription className="text-xs">Institute-wide asset availability state.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center p-4">
-          <div className="relative h-48 w-full flex items-center justify-center">
+        <CardContent className="flex flex-col items-center justify-center p-4 gap-3">
+          <div className="relative h-48 w-full flex items-center justify-center" role="img" aria-label="Donut chart of aggregate operational asset status">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
                 <Pie
@@ -465,9 +496,9 @@ export const LocationStatusWidget: React.FC<{
                   cy="50%"
                   innerRadius={52}
                   outerRadius={76}
-                  paddingAngle={3}
+                  paddingAngle={2}
                 >
-                  {statusData.map((entry: any, index: number) => (
+                  {statusData.map((_entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={STATUS_PIE_COLORS[index % STATUS_PIE_COLORS.length]} />
                   ))}
                 </Pie>
@@ -476,10 +507,11 @@ export const LocationStatusWidget: React.FC<{
                     if (payload && payload.length) {
                       const item = payload[0];
                       const val = item.value as number;
-                      const pct = totalAssetCount > 0 ? ((val / totalAssetCount) * 100).toFixed(1) : 0;
+                      const pct = totalAssetCount > 0 ? ((val / totalAssetCount) * 100).toFixed(1) : "0.0";
                       return (
-                        <div className="bg-popover border border-border p-2 rounded-lg shadow-md text-xs">
-                          <span className="font-bold text-foreground">{item.name}</span>: <strong>{val} Assets</strong> ({pct}%)
+                        <div className="bg-card border border-border p-2.5 rounded-lg shadow-sm text-xs tabular-nums">
+                          <span className="font-semibold text-foreground">{item.name}:</span>{" "}
+                          <span className="font-medium text-foreground">{val} Assets</span> ({pct}%)
                         </div>
                       );
                     }
@@ -491,18 +523,22 @@ export const LocationStatusWidget: React.FC<{
 
             {/* Donut Center Metric */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-black text-foreground font-mono">{totalAssetCount}</span>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Total Assets</span>
+              <span className="text-2xl font-semibold text-foreground font-mono tabular-nums metric-value">{totalAssetCount}</span>
+              <span className="text-xs text-muted-foreground">Total Assets</span>
             </div>
           </div>
 
-          {/* Dense Numeric Legend */}
-          <div className="grid grid-cols-2 gap-2 w-full mt-3 pt-3 border-t border-border">
+          {/* Numeric Legend */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 w-full pt-3 border-t border-border">
             {statusData.map((item: any, idx: number) => (
               <div key={item.name} className="flex items-center gap-1.5 text-xs">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: STATUS_PIE_COLORS[idx % STATUS_PIE_COLORS.length] }} />
-                <span className="text-muted-foreground font-medium truncate">{item.name}:</span>
-                <strong className="text-foreground font-extrabold font-mono ml-auto">{item.value}</strong>
+                <span
+                  className="size-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: STATUS_PIE_COLORS[idx % STATUS_PIE_COLORS.length] }}
+                  aria-hidden="true"
+                />
+                <span className="text-muted-foreground truncate">{item.name}</span>
+                <span className="text-foreground font-semibold font-mono tabular-nums ml-auto">{item.value}</span>
               </div>
             ))}
           </div>
@@ -512,7 +548,7 @@ export const LocationStatusWidget: React.FC<{
   );
 };
 
-// 2. Warranty Expiration Calendar Widget (Strict 90-Day Timeline)
+// Warranty Expiration Calendar Widget (Strict 90-Day Timeline)
 /** Assets whose warranty ends within 90 days. Calls assetsApi.listAssetsRaw(). Takes no props. */
 export const WarrantyCalendarWidget: React.FC = () => {
   const { data: expiringAssets = [] } = useQuery({
@@ -554,48 +590,45 @@ export const WarrantyCalendarWidget: React.FC = () => {
 
   return (
     <motion.div variants={cardAnimation} initial="hidden" animate="visible">
-      <Card className="border border-border bg-card text-card-foreground shadow-sm rounded-xl">
+      <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-amber-600" />
-              <CardTitle className="text-sm font-bold text-foreground">
-                90-Day Warranty Expiry
-              </CardTitle>
-            </div>
-            <Badge variant="outline" className="border-amber-300 text-amber-800 bg-amber-50 font-extrabold text-xs">
-              {expiringAssets.length} Expiring Items (≤90 Days)
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Calendar className="size-4 text-warning" aria-hidden="true" />
+              90-Day Warranty Expiry
+            </CardTitle>
+            <Badge variant="warning" className="tabular-nums">
+              {expiringAssets.length} Expiring {expiringAssets.length === 1 ? "Item" : "Items"} (&lt;=90 Days)
             </Badge>
           </div>
-          <CardDescription className="text-muted-foreground text-xs mt-1">
-            Assets nearing manufacturer warranty expiration date (≤90 days) requiring service agreement checks.
+          <CardDescription className="text-xs">
+            Assets nearing manufacturer warranty expiration within 90 days requiring service agreement checks.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {expiringAssets.length === 0 ? (
-            <div className="p-8 text-center text-xs text-muted-foreground italic bg-muted/10 rounded-xl border border-dashed border-border">
+            <div className="py-8 text-center text-xs text-muted-foreground">
               No asset warranties expiring within the next 90 days.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="divide-y divide-border border-t border-border">
               {expiringAssets.map((asset: any) => {
                 const isUrgent = asset.isExpired || asset.daysRemaining < 30;
                 return (
-                  <div key={asset.assetId} className={`p-4 rounded-xl border flex flex-col justify-between ${isUrgent ? "bg-red-50/50 border-red-200 dark:bg-red-950/20" : "bg-amber-50/50 border-amber-200 dark:bg-amber-950/20"}`}>
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-foreground text-xs truncate max-w-[150px]">{asset.name}</span>
-                        <Badge className={asset.isExpired ? "bg-red-700 text-white font-bold" : isUrgent ? "bg-red-600 text-white font-bold" : "bg-amber-600 text-white font-bold"}>
-                          {asset.isExpired ? "EXPIRED" : `${asset.daysRemaining} Days Left`}
-                        </Badge>
-                      </div>
-                      <div className="text-[10px] font-mono text-muted-foreground mt-1">{asset.assetTag} • {asset.category}</div>
+                  <div key={asset.assetId} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <span className="font-semibold text-foreground truncate">{asset.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        <span className="font-mono tabular-nums">{asset.assetTag}</span>, {asset.category}
+                      </span>
                     </div>
-                    <div className="mt-3 pt-2 border-t border-border flex items-center justify-between text-[11px]">
-                      <span className="text-muted-foreground">Warranty Action:</span>
-                      <strong className={isUrgent ? "text-red-700 font-bold" : "text-amber-800 font-bold"}>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className={cn("text-xs font-medium", isUrgent ? "text-destructive" : "text-warning")}>
                         {asset.isExpired ? "Out of Warranty" : isUrgent ? "Immediate Renewal" : "Routine Check"}
-                      </strong>
+                      </span>
+                      <Badge variant={isUrgent ? "destructive" : "warning"} className="tabular-nums">
+                        {asset.isExpired ? "Expired" : `${asset.daysRemaining} Days Left`}
+                      </Badge>
                     </div>
                   </div>
                 );
@@ -608,7 +641,7 @@ export const WarrantyCalendarWidget: React.FC = () => {
   );
 };
 
-// 3. Staggered Routine Inspection Progress (Stepper Layout & Collapsible)
+// Staggered Routine Inspection Progress (Stepper Layout & Collapsible)
 /** How far the routine inspection round has got. Calls analyticsApi.getInspectionProgressRaw(). Takes no props. */
 export const InspectionProgressTracker: React.FC = () => {
   const [isTrackerOpen, setIsTrackerOpen] = React.useState<boolean>(true);
@@ -635,41 +668,39 @@ export const InspectionProgressTracker: React.FC = () => {
 
   return (
     <motion.div variants={cardAnimation} initial="hidden" animate="visible">
-      <Card className="border border-border bg-card text-card-foreground shadow-sm rounded-xl">
+      <Card>
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ListOrdered className="w-5 h-5 text-indigo-600" />
-              <CardTitle className="text-sm font-bold text-foreground">
-                Inspection Progress
-              </CardTitle>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <ListOrdered className="size-4 text-primary" aria-hidden="true" />
+              Inspection Progress
+            </CardTitle>
             <Button
               variant="outline"
               size="sm"
+              aria-expanded={isTrackerOpen}
               onClick={() => setIsTrackerOpen(!isTrackerOpen)}
-              className="text-xs font-bold gap-1 border-border text-foreground hover:bg-muted"
             >
-              {isTrackerOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {isTrackerOpen ? <ChevronUp className="size-4" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}
               {isTrackerOpen ? "Collapse" : "Expand"}
             </Button>
           </div>
-          <CardDescription className="text-muted-foreground text-xs mt-1">
-            Term routine inspection completion rate categorized by defined lab asset group stepper (Groups A, B, C, D).
+          <CardDescription className="text-xs">
+            Term routine inspection completion rate by lab asset group (Groups A, B, C, D).
           </CardDescription>
         </CardHeader>
         {isTrackerOpen && (
           <CardContent>
-            <div className="space-y-4 max-h-[300px] overflow-y-auto pr-1">
+            <div className="divide-y divide-border border-t border-border max-h-72 overflow-y-auto pr-1">
               {progressGroups.map((g: any, idx: number) => (
-                <div key={idx} className="p-3.5 bg-muted/20 border border-border rounded-xl space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-foreground">{g.group}</span>
-                    <Badge className={g.percent === 100 ? "bg-[#005A36] text-white font-bold" : "bg-indigo-600 text-white font-bold"}>
+                <div key={idx} className="py-3 flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-xs text-foreground">{g.group}</span>
+                    <Badge variant={g.percent === 100 ? "success" : "secondary"} className="tabular-nums">
                       {g.inspected} / {g.total} Inspected ({g.percent}%)
                     </Badge>
                   </div>
-                  <Progress value={g.percent} className="h-2.5 bg-slate-100" />
+                  <Progress value={g.percent} className="h-2" aria-label={`${g.group} inspection progress`} />
                 </div>
               ))}
             </div>
@@ -701,44 +732,48 @@ export const StaffAnalyticsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 text-foreground font-sans">
+    <div className="flex flex-col gap-6 text-foreground font-sans">
       <InsightsPanel
         charts={{ warranty: "90-Day Warranty Expiry", repairs: "Operations Board" }}
       />
 
       {/* Global Filter Toolbar */}
-      <div className="flex flex-wrap items-center gap-4 bg-muted/40 border border-border rounded-xl p-4 shadow-2xs">
-        <span className="text-xs font-extrabold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-          <Settings className="w-4 h-4 text-[#005A36]" /> Dashboard Filters:
+      <div className="flex flex-wrap items-center gap-4 bg-card border border-border rounded-xl px-4 py-3">
+        <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+          <Settings className="size-4 text-primary" aria-hidden="true" />
+          Filters
         </span>
 
         {/* Date Filters */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-muted-foreground font-medium">From:</span>
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="staff-date-start" className="text-muted-foreground font-medium">From</label>
           <input
+            id="staff-date-start"
             type="date"
             value={startDate}
             onChange={e => setStartDate(e.target.value)}
-            className="bg-background border border-border rounded px-2.5 py-1 text-foreground font-semibold text-xs focus:ring-1 focus:ring-primary"
+            className="h-8 bg-input-background border border-input rounded-md px-2.5 py-1 text-foreground font-medium text-xs focus-visible:outline-2 focus-visible:outline-ring"
           />
         </div>
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-muted-foreground font-medium">To:</span>
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="staff-date-end" className="text-muted-foreground font-medium">To</label>
           <input
+            id="staff-date-end"
             type="date"
             value={endDate}
             onChange={e => setEndDate(e.target.value)}
-            className="bg-background border border-border rounded px-2.5 py-1 text-foreground font-semibold text-xs focus:ring-1 focus:ring-primary"
+            className="h-8 bg-input-background border border-input rounded-md px-2.5 py-1 text-foreground font-medium text-xs focus-visible:outline-2 focus-visible:outline-ring"
           />
         </div>
 
         {/* Lab Filter Dropdown */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-muted-foreground font-medium">Lab:</span>
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="staff-filter-lab" className="text-muted-foreground font-medium">Lab</label>
           <select
+            id="staff-filter-lab"
             value={selectedLab}
             onChange={e => setSelectedLab(e.target.value)}
-            className="bg-background border border-border rounded px-2.5 py-1 text-foreground font-semibold text-xs cursor-pointer focus:ring-1 focus:ring-primary"
+            className="h-8 bg-input-background border border-input rounded-md px-2.5 py-1 text-foreground font-medium text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
           >
             {LAB_OPTIONS.map(lab => (
               <option key={lab} value={lab}>{lab}</option>
@@ -747,12 +782,13 @@ export const StaffAnalyticsView: React.FC = () => {
         </div>
 
         {/* Category Filter Dropdown */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-muted-foreground font-medium">Category:</span>
+        <div className="flex items-center gap-2 text-xs">
+          <label htmlFor="staff-filter-category" className="text-muted-foreground font-medium">Category</label>
           <select
+            id="staff-filter-category"
             value={selectedCategory}
             onChange={e => setSelectedCategory(e.target.value)}
-            className="bg-background border border-border rounded px-2.5 py-1 text-foreground font-semibold text-xs cursor-pointer focus:ring-1 focus:ring-primary"
+            className="h-8 bg-input-background border border-input rounded-md px-2.5 py-1 text-foreground font-medium text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-ring"
           >
             <option value="All Categories">All Categories</option>
             {(lookups?.categories ?? []).map(c => (
@@ -763,12 +799,14 @@ export const StaffAnalyticsView: React.FC = () => {
 
         {/* Reset Action */}
         {hasActiveFilters && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={resetFilters}
-            className="text-xs font-bold text-red-600 hover:text-red-700 hover:underline ml-auto"
+            className="text-destructive hover:text-destructive hover:bg-destructive-subtle ml-auto"
           >
-            Reset Filters
-          </button>
+            Reset filters
+          </Button>
         )}
       </div>
 

@@ -1,5 +1,5 @@
 /**
- * Director screen: Overview, Analytics, Retirement Approvals, and the Inventory Report, one tab at a time.
+ * Director screen: Overview, Analytics, Retirement/Disposal Approvals, and the Inventory Report, one tab at a time.
  * Layer: page. Called by app/routes.tsx at /adric-director/* (the tab comes from the URL).
  * Calls: features/disposals/DisposalDecisionControls.tsx (api/retirements.api.ts decideRetirement()), features/lookups/useLookups.ts (the labs and their campus),
  * features/assets/campusCounts.ts, features/assets/assetSearch.ts (the search placeholder), features/analytics/director/DirectorAnalyticsView.tsx, state/serverData.tsx.
@@ -23,11 +23,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@web/components/ui/badge";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
+import { Skeleton } from "@web/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@web/components/ui/dialog";
 import { cn } from "@web/components/ui/utils";
 import {
-  Monitor, BarChart3, ClipboardCheck, ClipboardList, TrendingUp, TrendingDown, AlertTriangle,
-  MapPin, CheckCircle2, XCircle, Search, Download, Printer, Wrench, Calendar, Tag, ShieldAlert
+  ClipboardCheck,
+  MapPin,
+  CheckCircle2,
+  XCircle,
+  Search,
+  Download,
+  Printer,
+  Wrench,
+  Tag
 } from "lucide-react";
 
 interface AdRICDirectorDashboardProps {
@@ -38,7 +46,7 @@ interface AdRICDirectorDashboardProps {
 const TAB_TITLES: Record<AdRICDirectorDashboardProps["activeTab"], string> = {
   overview: "Overview",
   analytics: "Analytics",
-  "clearance-disposal": "Retirement Approvals",
+  "clearance-disposal": "Retirement/Disposal Approvals",
   reports: "Inventory Report",
 };
 
@@ -216,131 +224,129 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
   const renderOverview = () => {
     const campusCounts = countAssetsByCampus(activeAssetList.filter(a => a.status !== "RETIRED"));
     const campusTotal = activeAssets.length;
-    const CAMPUS_BAR_COLORS = ["#005A36", "#10B981", "#0EA5E9"];
+    const CAMPUS_BAR_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
+    const inServiceCount =
+      activeAssetList.filter(a => a.status !== "RETIRED" && a.status !== "DISPOSED").length || activeAssetList.length;
 
     return (
-      <div className="space-y-6">
+      <div className="flex flex-col gap-6">
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-          <Card>
-            <CardContent className="pt-5 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Total Value</p>
-                {isDashboardLoading ? (
-                  <div className="h-7 w-32 bg-muted/60 animate-pulse rounded-md mt-1" />
-                ) : (
-                  <h3 className="text-2xl font-extrabold mt-1 text-foreground font-mono">
-                    {`PHP ${totalValuation.toLocaleString()}`}
-                  </h3>
-                )}
-              </div>
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-lg border border-emerald-100 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                <TrendingUp size={20} />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Total Present Value</p>
-                {isDashboardLoading ? (
-                  <div className="h-7 w-32 bg-muted/60 animate-pulse rounded-md mt-1" />
-                ) : (
-                  <h3 className="text-2xl font-semibold mt-1 text-foreground font-mono metric-value">
-                    {`PHP ${totalPresentValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-                  </h3>
-                )}
-              </div>
-              <div className="p-2.5 bg-teal-50 rounded-lg border border-teal-200/80 text-teal-700">
-                <TrendingDown size={19} />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Assets in Service</p>
-                {isDashboardLoading ? (
-                  <div className="h-7 w-28 bg-muted/60 animate-pulse rounded-md mt-1" />
-                ) : (
-                  <h3 className="text-2xl font-semibold mt-1 text-foreground font-mono metric-value">
-                    {activeAssetList.filter(a => a.status !== "RETIRED" && a.status !== "DISPOSED").length || activeAssetList.length} assets
-                  </h3>
-                )}
-              </div>
-              <div className="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200/80 text-emerald-700">
-                <Monitor size={19} />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">In Maintenance or Degraded</p>
-                {isDashboardLoading ? (
-                  <div className="h-7 w-44 bg-muted/60 animate-pulse rounded-md mt-1" />
-                ) : (
-                  <h3 className="text-lg font-semibold mt-1 text-foreground font-mono metric-value leading-tight">
-                    {maintenanceCount} in Maintenance · {degradingAssets.length} Degraded
-                  </h3>
-                )}
-              </div>
-              <div className="p-2.5 bg-amber-50 rounded-lg border border-amber-200/80 text-amber-700 shrink-0">
-                <AlertTriangle size={19} />
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-5 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pending Approvals</p>
-                <h3 className="text-2xl font-semibold mt-1 text-foreground font-mono metric-value">
-                  {pendingDisposals.length} Retirements
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <Card className="p-5">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground">Total Value</p>
+              {isDashboardLoading ? (
+                <Skeleton className="h-7 w-32 mt-1" />
+              ) : (
+                <h3 className="text-xl font-semibold text-foreground font-mono tabular-nums metric-value">
+                  {`PHP ${totalValuation.toLocaleString()}`}
                 </h3>
-              </div>
-              <div className="p-2.5 bg-red-50 rounded-lg border border-red-200/80 text-destructive">
-                <ShieldAlert size={19} />
-              </div>
-            </CardContent>
+              )}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground">Total Present Value</p>
+              {isDashboardLoading ? (
+                <Skeleton className="h-7 w-36 mt-1" />
+              ) : (
+                <h3 className="text-xl font-semibold text-foreground font-mono tabular-nums metric-value">
+                  {`PHP ${totalPresentValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                </h3>
+              )}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground">Assets in Service</p>
+              {isDashboardLoading ? (
+                <Skeleton className="h-7 w-24 mt-1" />
+              ) : (
+                <h3 className="text-xl font-semibold text-foreground font-mono tabular-nums metric-value">
+                  {inServiceCount.toLocaleString()} {inServiceCount === 1 ? "asset" : "assets"}
+                </h3>
+              )}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground">Maintenance and Degraded</p>
+              {isDashboardLoading ? (
+                <Skeleton className="h-7 w-36 mt-1" />
+              ) : (
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-mono tabular-nums">
+                  <span className="text-xl font-semibold text-warning metric-value">{maintenanceCount}</span>
+                  <span className="text-xs text-muted-foreground">in maintenance</span>
+                  <span className="text-xl font-semibold text-destructive metric-value">{degradingAssets.length}</span>
+                  <span className="text-xs text-muted-foreground">degraded</span>
+                </div>
+              )}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground">Pending Approvals</p>
+              <h3 className="text-xl font-semibold text-foreground font-mono tabular-nums metric-value">
+                {pendingDisposals.length} {pendingDisposals.length === 1 ? "retirement" : "retirements"}
+              </h3>
+            </div>
           </Card>
         </div>
 
-        {/* Resource Distribution Map & Health Index */}
+        {/* Resource Distribution & Lab Health Index */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Visual Resource Mapping */}
-          <Card className="shadow-sm">
+          {/* Campus Distribution */}
+          <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-bold tracking-widest uppercase text-muted-foreground">Campus Distribution</CardTitle>
+              <CardTitle className="text-sm font-semibold text-foreground">Campus Distribution</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
               {isDashboardLoading ? (
-                <div className="space-y-4 py-1">
+                <div className="flex flex-col gap-4 py-1" aria-busy="true" aria-label="Loading campus distribution">
                   {campusCounts.map(c => (
-                    <div key={c.campus} className="space-y-2">
+                    <div key={c.campus} className="flex flex-col gap-2">
                       <div className="flex justify-between items-center">
-                        <div className="h-4 w-28 bg-muted animate-pulse rounded" />
-                        <div className="h-4 w-16 bg-muted animate-pulse rounded" />
+                        <Skeleton className="h-4 w-28" />
+                        <Skeleton className="h-4 w-16" />
                       </div>
-                      <div className="w-full bg-muted/60 h-2.5 rounded-full overflow-hidden">
-                        <div className="bg-muted h-full animate-pulse" />
-                      </div>
+                      <Skeleton className="h-2.5 w-full rounded-full" />
                     </div>
                   ))}
                 </div>
               ) : (
                 campusCounts.map((c, i) => {
                   const percent = campusTotal ? Math.round((c.count / campusTotal) * 100) : 0;
+                  const barColor = CAMPUS_BAR_COLORS[i % CAMPUS_BAR_COLORS.length];
                   return (
-                    <div key={c.campus} className="space-y-2">
+                    <div key={c.campus} className="flex flex-col gap-2">
                       <div className="flex justify-between items-center text-xs">
                         <div className="flex items-center gap-1.5 font-medium text-foreground">
-                          <MapPin className="size-4" style={{ color: CAMPUS_BAR_COLORS[i] }} />
+                          <MapPin className="size-4" style={{ color: barColor }} aria-hidden="true" />
                           <span>{c.label} Campus</span>
                         </div>
-                        <span className="font-bold text-foreground font-mono">{c.count} ({percent}%)</span>
+                        <span className="font-semibold text-foreground font-mono tabular-nums">
+                          {c.count} ({percent}%)
+                        </span>
                       </div>
-                      <div className="w-full bg-muted h-2.5 rounded-full overflow-hidden">
-                        <div className="h-full transition-all duration-500" style={{ width: `${percent}%`, backgroundColor: CAMPUS_BAR_COLORS[i] }} />
+                      <div
+                        className="w-full bg-muted h-2.5 rounded-full overflow-hidden"
+                        role="progressbar"
+                        aria-label={`${c.label} Campus share`}
+                        aria-valuenow={percent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className="h-full w-full origin-left rounded-full transition-transform duration-300 ease-out"
+                          style={{
+                            transform: `scaleX(${percent / 100})`,
+                            backgroundColor: barColor,
+                          }}
+                        />
                       </div>
                     </div>
                   );
@@ -350,33 +356,37 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
           </Card>
 
           {/* Health and utilization of every laboratory */}
-          <Card className="lg:col-span-2 shadow-sm">
+          <Card className="lg:col-span-2">
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-bold tracking-widest uppercase text-muted-foreground">Labs</CardTitle>
+              <CardTitle className="text-sm font-semibold text-foreground">Labs</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="text-[10px] font-bold tracking-wider uppercase">Lab</TableHead>
-                      <TableHead className="text-[10px] font-bold tracking-wider uppercase">Campus</TableHead>
-                      <TableHead className="text-[10px] font-bold tracking-wider uppercase text-center">Assets</TableHead>
-                      <TableHead className="text-[10px] font-bold tracking-wider uppercase text-center">Health Index</TableHead>
-                      <TableHead className="text-[10px] font-bold tracking-wider uppercase text-center">Utilization</TableHead>
-                      <TableHead className="text-[10px] font-bold tracking-wider uppercase text-right">Condition</TableHead>
+                      <TableHead className="text-xs font-semibold">Lab</TableHead>
+                      <TableHead className="text-xs font-semibold">Campus</TableHead>
+                      <TableHead className="text-xs font-semibold text-center">Assets</TableHead>
+                      <TableHead className="text-xs font-semibold text-center">Health Index</TableHead>
+                      <TableHead className="text-xs font-semibold text-center">Utilization</TableHead>
+                      <TableHead className="text-xs font-semibold text-right">Condition</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {labsLoading ? (
                       Array.from({ length: 5 }, (_, i) => (
                         <TableRow key={i}>
-                          <TableCell colSpan={6}><div className="h-4 w-full bg-muted/60 animate-pulse rounded" /></TableCell>
+                          <TableCell colSpan={6}>
+                            <Skeleton className="h-4 w-full" />
+                          </TableCell>
                         </TableRow>
                       ))
                     ) : lookupsFailed ? (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-xs font-semibold text-red-600">Could not load the labs. Reload the page.</TableCell>
+                        <TableCell colSpan={6} className="text-xs font-medium text-destructive">
+                          Could not load the labs. Reload the page.
+                        </TableCell>
                       </TableRow>
                     ) : (lookups?.labs ?? []).map(lab => {
                       const labAssets = activeAssets.filter(a => a.homeLab?.centerId === lab.centerId);
@@ -398,26 +408,36 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
                         utilRateStr = "0%";
                       }
 
-                      let statusBadge = <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-250 text-[9px] font-bold uppercase">Good</Badge>;
+                      let statusBadge = <Badge variant="success">Good</Badge>;
                       if (assetCount === 0) {
-                        statusBadge = <Badge variant="outline" className="text-muted-foreground text-[9px] font-bold uppercase">No assets</Badge>;
+                        statusBadge = <Badge variant="outline" className="text-muted-foreground">No assets</Badge>;
                       } else if (avgConditionNum <= 60) {
-                        statusBadge = <Badge className="bg-red-50 text-red-700 border border-red-255 text-[9px] font-bold uppercase">Critical</Badge>;
+                        statusBadge = <Badge variant="destructive">Critical</Badge>;
                       } else if (avgConditionNum <= 78) {
-                        statusBadge = <Badge className="bg-amber-50 text-amber-700 border border-amber-250 text-[9px] font-bold uppercase">Attention</Badge>;
+                        statusBadge = <Badge variant="warning">Attention</Badge>;
                       }
 
                       return (
                         <TableRow key={lab.centerId}>
-                          <TableCell className="font-bold text-foreground text-xs">{lab.code}</TableCell>
+                          <TableCell className="font-semibold text-foreground text-xs">{lab.code}</TableCell>
                           <TableCell className="text-muted-foreground text-xs">{lab.campusLabel}</TableCell>
-                          <TableCell className="text-center font-semibold text-xs text-foreground font-mono">{assetCount}</TableCell>
-                          <TableCell className="text-center text-xs font-mono">
-                            <span className={cn(assetCount === 0 ? "text-muted-foreground" : avgConditionNum <= 60 ? "text-red-600 font-bold" : avgConditionNum <= 78 ? "text-amber-600" : "text-[#005A36] font-semibold")}>
+                          <TableCell className="text-center font-medium text-xs text-foreground font-mono tabular-nums">{assetCount}</TableCell>
+                          <TableCell className="text-center text-xs font-mono tabular-nums">
+                            <span
+                              className={cn(
+                                assetCount === 0
+                                  ? "text-muted-foreground"
+                                  : avgConditionNum <= 60
+                                    ? "text-destructive font-semibold"
+                                    : avgConditionNum <= 78
+                                      ? "text-warning font-medium"
+                                      : "text-primary font-semibold"
+                              )}
+                            >
                               {avgConditionStr}
                             </span>
                           </TableCell>
-                          <TableCell className="text-center text-xs font-mono text-muted-foreground">{utilRateStr}</TableCell>
+                          <TableCell className="text-center text-xs font-mono tabular-nums text-muted-foreground">{utilRateStr}</TableCell>
                           <TableCell className="text-right">{statusBadge}</TableCell>
                         </TableRow>
                       );
@@ -436,60 +456,65 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
     return <DirectorAnalyticsView />;
   };
 
-  // 3. Retirement Approvals render
+  // 3. Retirement/Disposal Approvals render
   const renderClearanceDisposal = () => {
     return (
-      <div className="space-y-6 max-w-4xl mx-auto">
-        {/* Regulated Retirement Approvals */}
-        <Card className="shadow-sm">
+      <div className="flex flex-col gap-6 max-w-4xl mx-auto">
+        <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-bold tracking-widest uppercase text-muted-foreground">Retirement Requests</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">Retirement Requests</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="flex flex-col gap-4">
             <p className="text-xs text-muted-foreground">
-              TSG asked to retire these assets. Each one needs your approval or your denial.
+              TSG asked to retire these assets. Each one needs your approval or decline.
             </p>
 
             {isGlobalDbLoading && pendingDisposals.length === 0 && (
-              <p className="text-xs text-muted-foreground">Loading retirement requests…</p>
+              <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading retirement requests">
+                <Skeleton className="h-24 w-full rounded-lg" />
+                <Skeleton className="h-24 w-full rounded-lg" />
+              </div>
             )}
 
-            <div className="space-y-3.5">
-              {pendingDisposals.map(req => (
-                <Card key={req.retirementId} className="border-l-4 border-l-amber-500 overflow-hidden shadow-sm" style={{ borderLeftWidth: 4 }}>
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground">{req.asset.tag} - {req.asset.name}</h4>
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          Requested by: {"hidden" in req.requestedBy ? "Not shown" : req.requestedBy.name} · {new Date(req.requestedAt).toLocaleDateString()}
-                          {req.pathwayLabel ? ` · Pathway: ${req.pathwayLabel}` : ""}
-                        </p>
+            {pendingDisposals.length > 0 && (
+              <div className="divide-y divide-border border-t border-border">
+                {pendingDisposals.map(req => (
+                  <div key={req.retirementId} className="py-4 first:pt-4 last:pb-1 flex flex-col gap-3">
+                    <div className="flex flex-wrap justify-between items-start gap-2">
+                      <div className="flex flex-col gap-1">
+                        <h4 className="text-sm font-semibold text-foreground">
+                          <span className="font-mono tabular-nums">{req.asset.tag}</span> - {req.asset.name}
+                        </h4>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                          <span>Requested by {"hidden" in req.requestedBy ? "Not shown" : req.requestedBy.name}</span>
+                          <span className="tabular-nums">{new Date(req.requestedAt).toLocaleDateString()}</span>
+                          {req.pathwayLabel && <span>Pathway: {req.pathwayLabel}</span>}
+                        </div>
                       </div>
-                      <Badge className="bg-amber-50 border border-amber-200 text-amber-700 text-[9px] uppercase font-bold">
+                      <Badge variant="warning">
                         {req.statusLabel}
                       </Badge>
                     </div>
 
-                    <div className="p-3 bg-muted/40 border border-border rounded-lg text-[10px] text-muted-foreground font-mono leading-relaxed whitespace-pre-line">
+                    <div className="p-3 bg-muted/40 border border-border rounded-lg text-xs text-foreground leading-relaxed whitespace-pre-line">
                       {req.reason}
                     </div>
 
                     <div className="pt-1">
                       <DisposalDecisionControls retirement={req} onDecided={syncFromDb} />
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  </div>
+                ))}
+              </div>
+            )}
 
-              {!isGlobalDbLoading && pendingDisposals.length === 0 && (
-                <div className="flex flex-col items-center justify-center text-center py-12 border border-dashed border-border rounded-xl text-muted-foreground text-xs bg-muted/10">
-                  <CheckCircle2 className="text-[#005A36]/40 mb-2.5 size-9" />
-                  <p className="font-semibold text-foreground">No Retirement Requests</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">Nothing is waiting for your approval.</p>
-                </div>
-              )}
-            </div>
+            {!isGlobalDbLoading && pendingDisposals.length === 0 && (
+              <div className="flex flex-col items-center justify-center text-center py-12 border border-dashed border-border rounded-xl text-muted-foreground text-xs bg-muted/20 gap-2">
+                <CheckCircle2 className="text-primary/50 size-8" aria-hidden="true" />
+                <p className="font-semibold text-foreground text-sm">No Retirement Requests</p>
+                <p className="text-xs text-muted-foreground">Nothing is waiting for your approval.</p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -551,21 +576,22 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
     };
 
     return (
-      <div className="space-y-6 print:bg-white print:text-black">
+      <div className="flex flex-col gap-6 print:bg-white print:text-black">
         {/* Filters Panel */}
-        <Card className="shadow-sm print:hidden">
+        <Card className="print:hidden">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-bold tracking-widest uppercase text-muted-foreground">Inventory Report Filters</CardTitle>
+            <CardTitle className="text-sm font-semibold text-foreground">Inventory Report Filters</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <CardContent className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Search Assets</Label>
+                <Label htmlFor="director-report-search" className="text-xs font-medium text-muted-foreground">Search Assets</Label>
                 <div className="relative">
-                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
+                  <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                   <Input
+                    id="director-report-search"
                     placeholder={ASSET_SEARCH_PLACEHOLDER}
-                    className="pl-9 text-xs bg-muted/40 border-border text-foreground focus-visible:ring-[#005A36] h-9"
+                    className="pl-9 text-xs h-9"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                   />
@@ -573,11 +599,12 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Funding Source</Label>
+                <Label htmlFor="director-report-funding" className="text-xs font-medium text-muted-foreground">Funding Source</Label>
                 <select
+                  id="director-report-funding"
                   value={fundingFilter}
                   onChange={e => setFundingFilter(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-border bg-muted/40 px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="flex h-9 w-full rounded-md border border-input bg-input-background px-3 py-1.5 text-xs text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="ALL">All Funding Sources</option>
                   <option value="GOVERNMENT">Government (DOST, CHED, USAST)</option>
@@ -592,40 +619,35 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Acquisition Start Date</Label>
+                <Label htmlFor="director-report-date-start" className="text-xs font-medium text-muted-foreground">Acquisition Start Date</Label>
                 <Input
+                  id="director-report-date-start"
                   type="date"
-                  className="text-xs bg-muted/40 border-border text-foreground focus-visible:ring-[#005A36] h-9"
+                  className="text-xs h-9"
                   value={dateFilterStart}
                   onChange={e => setDateFilterStart(e.target.value)}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Acquisition End Date</Label>
+                <Label htmlFor="director-report-date-end" className="text-xs font-medium text-muted-foreground">Acquisition End Date</Label>
                 <Input
+                  id="director-report-date-end"
                   type="date"
-                  className="text-xs bg-muted/40 border-border text-foreground focus-visible:ring-[#005A36] h-9"
+                  className="text-xs h-9"
                   value={dateFilterEnd}
                   onChange={e => setDateFilterEnd(e.target.value)}
                 />
               </div>
             </div>
 
-            <div className="flex gap-2 justify-end border-t border-border pt-4">
-              <Button
-                variant="outline"
-                className="text-xs font-bold h-9"
-                onClick={triggerDownloadPDF}
-              >
-                <Printer className="size-3.5 mr-2" />
+            <div className="flex flex-wrap gap-2 justify-end border-t border-border pt-4">
+              <Button variant="outline" size="sm" className="h-9" onClick={triggerDownloadPDF}>
+                <Printer className="size-4" aria-hidden="true" />
                 Download PDF
               </Button>
-              <Button
-                className="bg-[#005A36] hover:bg-[#004225] text-white text-xs font-bold border-none h-9"
-                onClick={triggerExportCSV}
-              >
-                <Download className="size-3.5 mr-2" />
+              <Button size="sm" className="h-9" onClick={triggerExportCSV}>
+                <Download className="size-4" aria-hidden="true" />
                 Export CSV
               </Button>
             </div>
@@ -633,13 +655,15 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
         </Card>
 
         {/* Inventory Report Table */}
-        <Card className="shadow-sm print:border-none print:bg-white print:text-black">
+        <Card className="print:border-none print:shadow-none print:bg-white print:text-black">
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-xs font-bold tracking-widest uppercase text-muted-foreground print:text-slate-800">
+            <div className="flex flex-col gap-1">
+              <CardTitle className="text-sm font-semibold text-foreground print:text-slate-800 tabular-nums">
                 Inventory Report ({isDashboardLoading ? "..." : `${filteredAssets.length} assets`})
               </CardTitle>
-              <p className="text-[10px] text-muted-foreground/60 print:block hidden mt-1">Generated on: {new Date().toLocaleString()} · DLSU AdRIC Director Office</p>
+              <p className="text-xs text-muted-foreground print:block hidden">
+                Generated on {new Date().toLocaleString()}, DLSU AdRIC Director Office
+              </p>
             </div>
           </CardHeader>
           <CardContent>
@@ -647,15 +671,15 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
               <Table>
                 <TableHeader className="print:border-slate-300">
                   <TableRow className="print:border-slate-300">
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850">Asset ID</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850">Property Tags</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850">Details</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850 text-center">Funding</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850 text-center">Acquired</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850 text-right">Valuation</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850 text-right">Present Value</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850 text-right font-bold">Availability / Custodian</TableHead>
-                    <TableHead className="text-[10px] font-bold tracking-wider uppercase print:text-slate-850 text-right print:hidden">Actions</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800">Asset ID</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800">Property Tags</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800">Details</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800 text-center">Funding</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800 text-center">Acquired</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800 text-right">Valuation</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800 text-right">Present Value</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800 text-right">Availability and Custodian</TableHead>
+                    <TableHead className="text-xs font-semibold print:text-slate-800 text-right print:hidden">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -664,14 +688,14 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
                       {[1, 2, 3, 4, 5, 6].map(i => (
                         <TableRow key={i}>
                           <TableCell colSpan={9} className="p-3">
-                            <div className="h-10 w-full bg-muted/60 animate-pulse rounded-md" />
+                            <Skeleton className="h-10 w-full rounded-md" />
                           </TableCell>
                         </TableRow>
                       ))}
                     </>
                   ) : filteredAssets.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-xs italic">
+                      <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-xs">
                         No assets match these filters.
                       </TableCell>
                     </TableRow>
@@ -684,41 +708,47 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
 
                       return (
                         <TableRow key={item.id} className="print:border-slate-200">
-                          <TableCell className="font-mono text-xs text-[#005A36] print:text-slate-900 font-bold">{item.id}</TableCell>
+                          <TableCell className="font-mono tabular-nums text-xs text-primary print:text-slate-900 font-semibold">{item.id}</TableCell>
                           <TableCell className="text-xs">
-                            <p className="font-mono text-foreground print:text-slate-900 font-semibold">ITS: {item.itsPropertyTag || "None"}</p>
-                            <p className="text-[9px] text-muted-foreground/60 font-mono mt-0.5">TSG: {item.tsgPropertyTag || "None"}</p>
+                            <p className="font-mono tabular-nums text-foreground print:text-slate-900 font-medium">ITS: {item.itsPropertyTag || "None"}</p>
+                            <p className="text-xs text-muted-foreground font-mono tabular-nums mt-0.5">TSG: {item.tsgPropertyTag || "None"}</p>
                           </TableCell>
                           <TableCell className="text-xs">
-                            <p className="font-bold text-foreground print:text-slate-900">{item.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-semibold print:text-slate-600 mt-0.5">{item.lab} · {item.manufacturer} · S/N: {item.serial || item.serial_number}</p>
+                            <p className="font-semibold text-foreground print:text-slate-900">{item.name}</p>
+                            <p className="text-xs text-muted-foreground print:text-slate-600 mt-0.5">
+                              {[item.lab, item.manufacturer, `S/N: ${item.serial || item.serial_number || "N/A"}`].filter(Boolean).join(", ")}
+                            </p>
                           </TableCell>
-                          <TableCell className="text-center text-xs font-semibold text-muted-foreground print:text-slate-800">{itemFunding}</TableCell>
-                          <TableCell className="text-center text-xs font-mono text-muted-foreground print:text-slate-800">{itemProcured}</TableCell>
-                          <TableCell className="text-right text-xs font-mono font-semibold text-muted-foreground print:text-slate-800">
+                          <TableCell className="text-center text-xs font-medium text-muted-foreground print:text-slate-800">{itemFunding}</TableCell>
+                          <TableCell className="text-center text-xs font-mono tabular-nums text-muted-foreground print:text-slate-800">{itemProcured}</TableCell>
+                          <TableCell className="text-right text-xs font-mono tabular-nums font-medium text-muted-foreground print:text-slate-800">
                             PHP {itemValuation.toLocaleString()}
                           </TableCell>
-                          <TableCell className="text-right text-xs font-mono font-semibold text-muted-foreground print:text-slate-800">
+                          <TableCell className="text-right text-xs font-mono tabular-nums font-medium text-muted-foreground print:text-slate-800">
                             {item.presentValue !== null && item.presentValue !== undefined
                               ? `PHP ${Number(item.presentValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                              : "—"}
+                              : "-"}
                           </TableCell>
                           <TableCell className="text-right text-xs">
                             {isDisposed ? (
-                              <div className="space-y-0.5">
-                                <Badge className="bg-red-50 text-red-750 border border-red-200 text-[9px] font-bold uppercase">Retired</Badge>
-                                <p className="text-[9px] text-muted-foreground/60 font-mono">ID: {item.disposalId}</p>
+                              <div className="flex flex-col items-end gap-1">
+                                <Badge variant="destructive">Retired</Badge>
+                                <p className="text-xs text-muted-foreground font-mono tabular-nums">ID: {item.disposalId}</p>
                               </div>
                             ) : (
-                              <div className="space-y-0.5">
-                                <Badge className={cn("text-[9px] font-bold border uppercase",
-                                  item.status === "AVAILABLE" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
-                                    item.status === "ON_LOAN" ? "bg-blue-50 text-blue-700 border-blue-200" :
-                                      "bg-amber-50 text-amber-700 border-amber-200"
-                                )}>
+                              <div className="flex flex-col items-end gap-1">
+                                <Badge
+                                  variant={
+                                    item.status === "AVAILABLE"
+                                      ? "success"
+                                      : item.status === "ON_LOAN"
+                                        ? "info"
+                                        : "warning"
+                                  }
+                                >
                                   {assetStatusLabel(item.status)}
                                 </Badge>
-                                <p className="text-[9px] text-muted-foreground print:text-slate-600 font-semibold">{item.custodian || "None"}</p>
+                                <p className="text-xs text-muted-foreground print:text-slate-600">{item.custodian || "None"}</p>
                               </div>
                             )}
                           </TableCell>
@@ -726,7 +756,7 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="text-[#005A36] hover:text-[#004225] text-[10px] font-bold h-7 px-2"
+                              className="text-primary hover:text-primary text-xs font-medium"
                               onClick={() => setSelectedAssetForAudit(item)}
                             >
                               History
@@ -747,13 +777,13 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
           <Dialog open={!!selectedAssetForAudit} onOpenChange={open => { if (!open) setSelectedAssetForAudit(null); }}>
             <DialogContent className="max-w-2xl bg-card border border-border text-card-foreground max-h-[85vh] overflow-y-auto">
               <DialogHeader>
-                <div className="flex items-center justify-between pr-6">
-                  <div>
-                    <DialogTitle className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                      <Tag className="text-[#005A36] size-4" />
-                      Asset History: {selectedAssetForAudit.id}
+                <div className="flex flex-wrap items-center justify-between gap-3 pr-6">
+                  <div className="flex flex-col gap-1">
+                    <DialogTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+                      <Tag className="text-primary size-4" aria-hidden="true" />
+                      Asset History: <span className="font-mono tabular-nums">{selectedAssetForAudit.id}</span>
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                    <DialogDescription className="text-xs text-muted-foreground">
                       Repairs, inspections, and retirement of this asset.
                     </DialogDescription>
                   </div>
@@ -761,117 +791,118 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs font-bold gap-1.5"
                       onClick={() => window.open(`/adric-director/assets/${encodeURIComponent(selectedAssetForAudit.id)}/history/print`, "_blank")}
                     >
-                      <Printer size={14} />
+                      <Printer className="size-3.5" aria-hidden="true" />
                       Download PDF
                     </Button>
                     <Button
                       size="sm"
-                      className="bg-[#005A36] hover:bg-[#004225] text-white text-xs font-bold gap-1.5"
                       onClick={() => exportLifecycleCSV(selectedAssetForAudit)}
                     >
-                      <Download size={14} />
+                      <Download className="size-3.5" aria-hidden="true" />
                       Export CSV
                     </Button>
                   </div>
                 </div>
               </DialogHeader>
 
-              <div className="space-y-6 py-3">
+              <div className="flex flex-col gap-6 py-3">
                 {/* 1. Core Metadata */}
-                <div className="grid grid-cols-2 gap-4 bg-muted/45 p-4 border border-border rounded-xl text-xs text-muted-foreground leading-relaxed">
-                  <div className="space-y-1.5">
-                    <p><span>Asset Name:</span> <strong className="text-foreground">{selectedAssetForAudit.name}</strong></p>
-                    <p><span>Serial Number:</span> <span className="font-mono">{selectedAssetForAudit.serial}</span></p>
-                    <p><span>Manufacturer:</span> {selectedAssetForAudit.manufacturer}</p>
-                    <p><span>Funding Source:</span> <span className="font-semibold text-[#005A36]">{selectedAssetForAudit.funding}</span></p>
-                    <p><span>Acquisition Date:</span> {selectedAssetForAudit.procured}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/40 p-4 border border-border rounded-xl text-xs text-muted-foreground leading-relaxed">
+                  <div className="flex flex-col gap-1.5">
+                    <p>Asset Name: <span className="font-semibold text-foreground">{selectedAssetForAudit.name}</span></p>
+                    <p>Serial Number: <span className="font-mono tabular-nums text-foreground">{selectedAssetForAudit.serial}</span></p>
+                    <p>Manufacturer: <span className="text-foreground">{selectedAssetForAudit.manufacturer}</span></p>
+                    <p>Funding Source: <span className="font-semibold text-primary">{selectedAssetForAudit.funding}</span></p>
+                    <p>Acquisition Date: <span className="font-mono tabular-nums text-foreground">{selectedAssetForAudit.procured}</span></p>
                   </div>
-                  <div className="space-y-1.5 border-l border-border pl-4">
-                    <p><span>ITS Property Tag:</span> <span className="font-mono text-[#005A36] font-semibold">{selectedAssetForAudit.itsPropertyTag || "None"}</span></p>
-                    <p><span>TSG Property Tag:</span> <span className="font-mono text-[#005A36] font-semibold">{selectedAssetForAudit.tsgPropertyTag || "None"}</span></p>
-                    <p><span>Purchase Valuation:</span> PHP {selectedAssetForAudit.cost?.toLocaleString() || "0"}</p>
-                    <p><span>Availability:</span> <span className="font-bold text-[#005A36]">{assetStatusLabel(selectedAssetForAudit.status)}</span></p>
+                  <div className="flex flex-col gap-1.5 sm:border-l sm:border-border sm:pl-4">
+                    <p>ITS Property Tag: <span className="font-mono tabular-nums text-primary font-medium">{selectedAssetForAudit.itsPropertyTag || "None"}</span></p>
+                    <p>TSG Property Tag: <span className="font-mono tabular-nums text-primary font-medium">{selectedAssetForAudit.tsgPropertyTag || "None"}</span></p>
+                    <p>Purchase Valuation: <span className="font-mono tabular-nums text-foreground">PHP {selectedAssetForAudit.cost?.toLocaleString() || "0"}</span></p>
+                    <p>Availability: <span className="font-semibold text-primary">{assetStatusLabel(selectedAssetForAudit.status)}</span></p>
                   </div>
                 </div>
 
-                {/* 3. Repair & Maintenance Logs */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-foreground border-b border-border pb-1.5 flex items-center gap-1.5">
-                    <Wrench size={13} className="text-[#005A36]" />
-                    Repair &amp; Maintenance Logs
+                {/* 2. Repair & Maintenance Logs */}
+                <div className="flex flex-col gap-2">
+                  <h4 className="text-xs font-semibold text-foreground border-b border-border pb-1.5 flex items-center gap-1.5">
+                    <Wrench className="size-3.5 text-primary" aria-hidden="true" />
+                    Repair and Maintenance Logs
                   </h4>
                   {tickets.filter(t => t.asset.tag === selectedAssetForAudit.id).length > 0 ? (
-                    <div className="space-y-2">
+                    <div className="divide-y divide-border border-b border-border">
                       {tickets.filter(t => t.asset.tag === selectedAssetForAudit.id).map(r => (
-                        <div key={r.maintenanceId} className="p-3 bg-muted/30 border border-border rounded-lg text-xs space-y-1.5">
-                          <div className="flex justify-between items-center">
-                            <span className="font-bold text-foreground">MNT-{r.maintenanceId} · Issue: <span className="text-amber-600">{r.issueType?.name ?? r.typeLabel}</span></span>
-                            <Badge className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-bold uppercase">{r.statusLabel}</Badge>
+                        <div key={r.maintenanceId} className="py-3 text-xs flex flex-col gap-1.5">
+                          <div className="flex flex-wrap justify-between items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono tabular-nums font-semibold text-foreground">MNT-{r.maintenanceId}</span>
+                              <span className="text-warning font-medium">{r.issueType?.name ?? r.typeLabel}</span>
+                            </div>
+                            <Badge variant="success">{r.statusLabel}</Badge>
                           </div>
                           <p className="text-muted-foreground leading-relaxed">{r.issueDescription}</p>
-                          <p className="text-[9px] text-muted-foreground/60">Reported By: {"hidden" in r.reportedBy ? "Not shown" : r.reportedBy.name} · Reported At: {new Date(r.reportedAt).toLocaleDateString()}</p>
+                          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                            <span>Reported by {"hidden" in r.reportedBy ? "Not shown" : r.reportedBy.name}</span>
+                            <span className="tabular-nums">{new Date(r.reportedAt).toLocaleDateString()}</span>
+                          </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-muted-foreground/60 italic p-1">No technical repair logs registered.</p>
+                    <p className="text-xs text-muted-foreground py-1">No technical repair logs registered.</p>
                   )}
                 </div>
 
-                {/* 4. Routine Inspections */}
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-foreground border-b border-border pb-1.5 flex items-center gap-1.5">
-                    <ClipboardCheck size={13} className="text-[#005A36]" />
+                {/* 3. Routine Inspections */}
+                <div className="flex flex-col gap-2">
+                  <h4 className="text-xs font-semibold text-foreground border-b border-border pb-1.5 flex items-center gap-1.5">
+                    <ClipboardCheck className="size-3.5 text-primary" aria-hidden="true" />
                     Routine Inspection Reports
                   </h4>
                   {(selectedAssetForAudit.asset_reports && selectedAssetForAudit.asset_reports.length > 0) ? (
-                    <div className="space-y-2">
+                    <div className="divide-y divide-border border-b border-border">
                       {selectedAssetForAudit.asset_reports.map((rpt: any, idx: number) => (
-                        <div key={rpt.id || rpt.reportId || idx} className="p-3 bg-muted/30 border border-border rounded-lg text-xs flex justify-between items-center shadow-2xs">
-                          <div className="space-y-1">
+                        <div key={rpt.id || rpt.reportId || idx} className="py-3 text-xs flex flex-wrap justify-between items-center gap-2">
+                          <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-foreground">{rpt.reportedBy || rpt.inspector || "Staff"}</span>
-                              <span className="text-[10px] text-muted-foreground font-mono">({rpt.reportDate || rpt.date_logged || rpt.date || "N/A"})</span>
+                              <span className="font-semibold text-foreground">{rpt.reportedBy || rpt.inspector || "Staff"}</span>
+                              <span className="text-xs text-muted-foreground font-mono tabular-nums">({rpt.reportDate || rpt.date_logged || rpt.date || "N/A"})</span>
                             </div>
-                            <p className="text-[11px] text-muted-foreground">{rpt.remarks || rpt.description || rpt.notes || "Routine physical inspection logged."}</p>
+                            <p className="text-xs text-muted-foreground">{rpt.remarks || rpt.description || rpt.notes || "Routine physical inspection logged."}</p>
                           </div>
-                          <Badge className="bg-emerald-50 border-emerald-200 text-emerald-700 text-[9px] uppercase font-bold">
+                          <Badge variant="success">
                             {rpt.condition || rpt.status || "VERIFIED"}
                           </Badge>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-muted-foreground/60 italic p-1">No physical routine inspections logged.</p>
+                    <p className="text-xs text-muted-foreground py-1">No physical routine inspections logged.</p>
                   )}
                 </div>
 
-                {/* 5. Retirement Details if Retired */}
+                {/* 4. Retirement Details if Retired */}
                 {selectedAssetForAudit.status === "RETIRED" && selectedAssetForAudit.disposalDetails && (
-                  <div className="space-y-2.5 p-4 bg-red-50 border border-red-200 rounded-xl">
-                    <h4 className="text-xs font-bold text-red-755 flex items-center gap-1.5">
-                      <XCircle size={13} />
+                  <div className="flex flex-col gap-2 p-4 bg-destructive-subtle border border-destructive/30 rounded-xl">
+                    <h4 className="text-xs font-semibold text-destructive-subtle-foreground flex items-center gap-1.5">
+                      <XCircle className="size-3.5" aria-hidden="true" />
                       Retirement Details
                     </h4>
-                    <div className="text-xs text-muted-foreground mt-2 font-mono space-y-1.5 leading-relaxed">
-                      <p><strong>Retirement ID:</strong> {selectedAssetForAudit.disposalId}</p>
-                      <p><strong>Retirement Date:</strong> {selectedAssetForAudit.disposalDetails.decommissionDate}</p>
-                      <p><strong>Retired By:</strong> {selectedAssetForAudit.disposalDetails.decommissionedBy}</p>
-                      <p><strong>Pathway:</strong> {selectedAssetForAudit.disposalDetails.disposalPathway}</p>
-                      <p><strong>Breakdown Reasons:</strong> {selectedAssetForAudit.disposalDetails.breakdownReasons}</p>
+                    <div className="text-xs text-foreground font-mono tabular-nums flex flex-col gap-1.5 leading-relaxed">
+                      <p><span className="font-semibold">Retirement ID:</span> {selectedAssetForAudit.disposalId}</p>
+                      <p><span className="font-semibold">Retirement Date:</span> {selectedAssetForAudit.disposalDetails.decommissionDate}</p>
+                      <p><span className="font-semibold">Retired By:</span> {selectedAssetForAudit.disposalDetails.decommissionedBy}</p>
+                      <p><span className="font-semibold">Pathway:</span> {selectedAssetForAudit.disposalDetails.disposalPathway}</p>
+                      <p><span className="font-semibold">Breakdown Reasons:</span> {selectedAssetForAudit.disposalDetails.breakdownReasons}</p>
                     </div>
                   </div>
                 )}
               </div>
 
               <DialogFooter className="mt-2">
-                <Button
-                  onClick={() => setSelectedAssetForAudit(null)}
-                  className="bg-[#005A36] hover:bg-[#004225] text-white text-xs font-bold border-none"
-                >
+                <Button onClick={() => setSelectedAssetForAudit(null)}>
                   Close
                 </Button>
               </DialogFooter>
@@ -883,11 +914,11 @@ export function AdRICDirectorDashboard({ activeTab }: AdRICDirectorDashboardProp
   };
 
   return (
-    <div className="space-y-6 font-sans">
+    <div className="flex flex-col gap-6 font-sans">
       {/* Page Header */}
       {activeTab !== "analytics" && (
-        <div className="mb-6 print:hidden">
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">{TAB_TITLES[activeTab]}</h1>
+        <div className="print:hidden">
+          <h1 className="text-2xl font-semibold text-foreground">{TAB_TITLES[activeTab]}</h1>
         </div>
       )}
 
