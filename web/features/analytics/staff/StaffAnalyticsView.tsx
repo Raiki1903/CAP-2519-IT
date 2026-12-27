@@ -158,22 +158,13 @@ export const ConditionIndicatorsSection: React.FC<{
 
             return (
               <div key={item.assetTag} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={cn(
-                      "size-2.5 rounded-full shrink-0",
-                      isGreen ? "bg-success" : isYellow ? "bg-warning" : "bg-destructive"
-                    )}
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <span className="font-semibold text-foreground block truncate">
-                      {item.name} <span className="font-mono tabular-nums text-muted-foreground font-normal">({item.assetTag})</span>
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {[item.category, item.location].filter(Boolean).join(", ")}
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <span className="font-semibold text-foreground block truncate">
+                    {item.name} <span className="font-mono tabular-nums text-muted-foreground font-normal">({item.assetTag})</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {[item.category, item.location].filter(Boolean).join(", ")}
+                  </span>
                 </div>
                 <Badge variant={isGreen ? "success" : isYellow ? "warning" : "destructive"}>
                   {item.condition.replace(/_/g, " ")}

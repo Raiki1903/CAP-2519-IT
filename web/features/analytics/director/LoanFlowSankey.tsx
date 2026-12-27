@@ -111,7 +111,7 @@ function FlowNodeShape({ x, y, width, height, payload }: SankeyNodeProps): React
         y={y + height / 2}
         textAnchor={labelOnLeft ? "end" : "start"}
         dominantBaseline="middle"
-        fontSize={11}
+        fontSize={12}
         fontWeight={600}
         fill="var(--foreground)"
         stroke="var(--card)"
