@@ -9,29 +9,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServerData } from "@web/state/serverData";
 import * as inspectionsApi from "@web/api/inspections.api";
+import { AssetTagBadge } from "@web/features/assets/assetBadges";
 import { EMPTY_INSPECTION, InspectionFields, toInspectionInput, type InspectionFieldsValue } from "@web/features/inspections/InspectionFields";
 import { compressImage, ASSET_PHOTO_MAX_SIDE, PHOTO_UNREADABLE_MESSAGE } from "@web/features/images/compressImage";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@web/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@web/components/ui/select";
 import { Button } from "@web/components/ui/button";
 import { Badge } from "@web/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@web/components/ui/card";
 import { Label } from "@web/components/ui/label";
+import { Skeleton } from "@web/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@web/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@web/components/ui/table";
 import { DEFAULT_ROUTINE_PERIOD_DAYS, OTHER_INSPECTION_GROUP_ID, ROUTINE_PERIOD_OPTIONS } from "@shared/constants/inspectionGroups";
 import type { RoutineQueueEntry, RoutineQueueGroup } from "@shared/types/inspections";
-import { cn } from "@web/components/ui/utils";
-import { ClipboardCheck, Camera, Upload } from "lucide-react";
-
-// The dot colour of each group's tab. The groups themselves are in shared/constants/inspectionGroups.ts.
-const GROUP_COLORS: Record<string, string> = {
-  A: "text-blue-600",
-  B: "text-violet-600",
-  C: "text-amber-600",
-  D: "text-emerald-600",
-  [OTHER_INSPECTION_GROUP_ID]: "text-slate-500",
-};
+import { CheckCircle2, ClipboardCheck, Camera, Upload } from "lucide-react";
 
 /** A date-time as "Oct 9, 2026". */
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -49,6 +42,7 @@ export function InspectionQueue({ onReportSaved }: { onReportSaved: () => Promis
   const [groups, setGroups] = useState<RoutineQueueGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [activeGroup, setActiveGroup] = useState("A");
   const [selected, setSelected] = useState<RoutineQueueEntry | null>(null);
   const [inspection, setInspection] = useState<InspectionFieldsValue>(EMPTY_INSPECTION);
@@ -112,78 +106,138 @@ export function InspectionQueue({ onReportSaved }: { onReportSaved: () => Promis
       await loadQueue();
       await onReportSaved();
       syncFromDb();
-      alert(`Inspection saved for ${name}.`);
+      setStatusNotice(`Inspection saved for ${name}.`);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <>
-      <div className="flex items-center gap-3 mb-4">
-        <Label className="text-xs font-bold text-foreground">Not inspected in the last</Label>
+    <div className="flex flex-col gap-4 mb-8">
+      <div className="flex flex-wrap items-center gap-3">
+        <Label htmlFor="inspection-period-select" className="text-xs font-medium text-foreground">
+          Not inspected in the last
+        </Label>
         <Select value={String(days)} onValueChange={v => setDays(Number(v))}>
-          <SelectTrigger className="h-9 w-36 text-xs" aria-label="Inspection period">
+          <SelectTrigger id="inspection-period-select" className="h-9 w-36 text-sm" aria-label="Inspection period">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {ROUTINE_PERIOD_OPTIONS.map(d => <SelectItem key={d} value={String(d)}>{d} days</SelectItem>)}
+            {ROUTINE_PERIOD_OPTIONS.map(d => (
+              <SelectItem key={d} value={String(d)}>{d} days</SelectItem>
+            ))}
           </SelectContent>
         </Select>
-        <p className="text-[11px] text-muted-foreground">Only Available assets are listed. An asset that is out, in repair, missing or retired is left out.</p>
+        <p className="text-xs text-muted-foreground">
+          Only Available assets are listed. Assets that are out, in repair, missing, or retired are omitted.
+        </p>
       </div>
 
-      {loadError && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">{loadError}</div>}
+      {statusNotice && (
+        <Alert variant="success">
+          <CheckCircle2 className="size-4" aria-hidden="true" />
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{statusNotice}</span>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-xs text-current"
+              onClick={() => setStatusNotice(null)}
+            >
+              Dismiss
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {loadError && (
+        <Alert variant="destructive">
+          <AlertDescription>{loadError}</AlertDescription>
+        </Alert>
+      )}
 
       {loading && groups.length === 0 ? (
-        <Card className="p-6 text-center text-xs text-muted-foreground mb-8">Loading the inspection queue...</Card>
+        <Card className="p-5">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-9 w-64" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+            <Skeleton className="h-44 w-full" />
+          </div>
+        </Card>
       ) : (
-        <Tabs value={activeGroup} onValueChange={setActiveGroup}>
-          <TabsList className="mb-4 h-auto gap-1 bg-muted/40">
+        <Tabs value={activeGroup} onValueChange={setActiveGroup} className="gap-4">
+          <TabsList className="flex-wrap h-auto">
             {shownGroups.map(g => (
-              <TabsTrigger key={g.group} value={g.group} className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white">
-                <span className={cn("w-2 h-2 rounded-full", GROUP_COLORS[g.group].replace("text-", "bg-"))} />
-                {g.name}
-                {g.assets.length > 0 && <Badge className="text-[9px] bg-red-100 text-red-700 border-red-200 ml-0.5">{g.assets.length}</Badge>}
+              <TabsTrigger key={g.group} value={g.group} className="text-xs gap-2">
+                <span>{g.name}</span>
+                {g.assets.length > 0 && (
+                  <Badge variant="destructive" className="tabular-nums">
+                    {g.assets.length}
+                  </Badge>
+                )}
               </TabsTrigger>
             ))}
           </TabsList>
 
           {shownGroups.map(g => (
-            <TabsContent key={g.group} value={g.group}>
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                {[{ val: String(g.assets.length), label: "Due for inspection" }, { val: g.labs.join(", ") || "None", label: "Labs" }].map(({ val, label }) => (
-                  <Card key={label}><CardContent className="pt-4 pb-4"><p className="text-xl font-extrabold text-foreground">{val}</p><p className="text-xs text-muted-foreground">{label}</p></CardContent></Card>
-                ))}
+            <TabsContent key={g.group} value={g.group} className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Card>
+                  <CardContent className="pt-4 pb-4 flex flex-col gap-1">
+                    <p className="text-xs font-medium text-muted-foreground">Due for inspection</p>
+                    <p className="text-2xl font-semibold text-foreground metric-value tabular-nums">{g.assets.length}</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-4 pb-4 flex flex-col gap-1">
+                    <p className="text-xs font-medium text-muted-foreground">Labs in group</p>
+                    <p className="text-base font-semibold text-foreground">{g.labs.join(", ") || "None"}</p>
+                  </CardContent>
+                </Card>
               </div>
-              <Card className="overflow-hidden p-0 mb-8">
-                <CardHeader className="px-5 py-4 flex-row items-center justify-between space-y-0 border-b border-border">
-                  <CardTitle className="text-sm">Inspection Queue: {g.name} ({g.labs.join(", ") || "no labs"})</CardTitle>
+
+              <Card className="overflow-hidden p-0">
+                <CardHeader className="px-5 py-4 flex-row items-center justify-between border-b border-border">
+                  <CardTitle className="text-sm font-semibold">
+                    Inspection Queue: {g.name} ({g.labs.join(", ") || "no labs"})
+                  </CardTitle>
                 </CardHeader>
                 {g.assets.length > 0 ? (
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-muted/30">
-                        {["Asset", "Lab", "Last Inspected by TSG", "Condition", "Action"].map(h => <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>)}
+                      <TableRow>
+                        {["Asset", "Lab", "Last inspected by TSG", "Condition", "Action"].map(h => (
+                          <TableHead key={h}>{h}</TableHead>
+                        ))}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {g.assets.map(entry => (
                         <TableRow key={entry.asset.tag}>
                           <TableCell>
-                            <p className="text-xs font-semibold text-foreground">{entry.asset.name}</p>
-                            <p className="text-[10px] text-muted-foreground font-mono">{entry.asset.tag}</p>
+                            <div className="flex flex-col gap-1 items-start">
+                              <p className="text-sm font-medium text-foreground">{entry.asset.name}</p>
+                              <AssetTagBadge tag={entry.asset.tag} />
+                            </div>
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{entry.asset.homeLab.code}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{entry.lastTsgInspectionAt ? shortDate(entry.lastTsgInspectionAt) : "Never"}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{entry.asset.conditionLabel ?? "Not inspected"}</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">{entry.asset.homeLab.code}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground tabular-nums">
+                            {entry.lastTsgInspectionAt ? shortDate(entry.lastTsgInspectionAt) : "Never"}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {entry.asset.conditionLabel ?? "Not inspected"}
+                          </TableCell>
                           <TableCell>
                             <Button
+                              type="button"
                               size="sm"
                               onClick={() => openDialog(entry)}
-                              className="bg-[#005A36] hover:bg-[#004225] text-white font-bold text-[10px] h-7 px-2.5 gap-1 shadow-sm"
                             >
-                              <ClipboardCheck size={11} /> Inspect / Log Report
+                              <ClipboardCheck className="size-4" aria-hidden="true" /> Inspect Asset
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -191,7 +245,7 @@ export function InspectionQueue({ onReportSaved }: { onReportSaved: () => Promis
                     </TableBody>
                   </Table>
                 ) : (
-                  <div className="p-6 text-center text-xs text-muted-foreground bg-muted/10">
+                  <div className="p-6 text-center text-sm text-muted-foreground bg-muted/20">
                     No Available asset in {g.name} is due for an inspection within {days} days.
                   </div>
                 )}
@@ -204,29 +258,31 @@ export function InspectionQueue({ onReportSaved }: { onReportSaved: () => Promis
       {/* Log Routine Inspection Dialog for one queue item */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && !isSubmitting && setSelected(null)}>
         {selected && (
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-sm font-bold text-foreground flex items-center gap-2">
-                <ClipboardCheck className="text-[#005A36]" size={16} /> Log Routine Inspection
+              <DialogTitle className="flex items-center gap-2">
+                <ClipboardCheck className="size-5 text-primary shrink-0" aria-hidden="true" />
+                <span>Log Routine Inspection</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Record the condition you found for {selected.asset.name} ({selected.asset.tag}). It becomes the asset's condition.
+              <DialogDescription>
+                Record the condition found for {selected.asset.name} ({selected.asset.tag}). It becomes the asset's current condition.
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-3.5 my-2">
-              <InspectionFields value={inspection} onChange={setInspection} heading="Condition Rating" />
+            <div className="flex flex-col gap-4 py-1">
+              <InspectionFields value={inspection} onChange={setInspection} heading="Condition rating" />
 
-              <div>
-                <Label className="text-xs font-bold text-foreground flex items-center gap-1">
-                  <Camera size={13} className="text-[#005A36]" /> Inspection Photo Evidence / Proof (Optional)
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="inspection-img-input" className="text-xs font-medium text-foreground flex items-center gap-1.5">
+                  <Camera className="size-4 text-primary" aria-hidden="true" />
+                  <span>Inspection photo proof (optional)</span>
                 </Label>
-                <div className="mt-1 flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <input
                     type="file"
                     accept="image/*"
                     id="inspection-img-input"
-                    className="hidden"
+                    className="sr-only"
                     onChange={async (e) => {
                       const input = e.target;
                       const file = input.files?.[0];
@@ -242,42 +298,46 @@ export function InspectionQueue({ onReportSaved }: { onReportSaved: () => Promis
                   />
                   <label
                     htmlFor="inspection-img-input"
-                    className="px-3 py-1.5 rounded-md border border-slate-300 bg-slate-50 text-slate-700 font-semibold text-xs cursor-pointer hover:bg-slate-100 flex items-center gap-1.5"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground cursor-pointer hover:bg-muted transition-colors duration-150 focus-within:outline-2 focus-within:outline-ring"
                   >
-                    <Upload size={13} /> {photo ? "Change Photo Proof" : "Upload Inspection Photo"}
+                    <Upload className="size-4" aria-hidden="true" />
+                    <span>{photo ? "Change Photo" : "Upload Photo"}</span>
                   </label>
                   {photo && (
                     <div className="flex items-center gap-2">
-                      <img src={photo} alt="Inspection Proof" className="w-8 h-8 object-cover rounded border border-slate-300" />
-                      <button
+                      <img src={photo} alt="Inspection proof" className="size-10 object-cover rounded border border-border" />
+                      <Button
                         type="button"
+                        variant="link"
+                        size="sm"
                         onClick={() => setPhoto("")}
-                        className="text-[10px] text-red-600 hover:underline font-bold"
+                        className="h-auto p-0 text-xs text-destructive"
                       >
                         Remove
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
               </div>
 
-              {submitError && <p className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs font-semibold text-red-700">{submitError}</p>}
+              {submitError && (
+                <Alert variant="destructive">
+                  <AlertDescription>{submitError}</AlertDescription>
+                </Alert>
+              )}
             </div>
 
             <DialogFooter className="gap-2">
-              <Button variant="outline" size="sm" disabled={isSubmitting} onClick={() => setSelected(null)}>Cancel</Button>
-              <Button
-                size="sm"
-                disabled={isSubmitting}
-                className="bg-[#005A36] hover:bg-[#004225] text-white font-bold text-xs"
-                onClick={submit}
-              >
-                {isSubmitting ? "Submitting..." : "Submit & Finalize Inspection"}
+              <Button type="button" variant="outline" size="sm" disabled={isSubmitting} onClick={() => setSelected(null)}>
+                Cancel
+              </Button>
+              <Button type="button" size="sm" disabled={isSubmitting} onClick={submit}>
+                {isSubmitting ? "Saving..." : "Save Inspection"}
               </Button>
             </DialogFooter>
           </DialogContent>
         )}
       </Dialog>
-    </>
+    </div>
   );
 }

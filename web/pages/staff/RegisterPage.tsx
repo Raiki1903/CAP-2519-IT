@@ -15,9 +15,9 @@ export function RegisterPage() {
   if (currentUser && currentUser.staffUnit !== "TSG") return <Navigate to="/staff/overview" replace />;
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">Register Asset</h1>
+    <div className="flex flex-col gap-6">
+      <div className="pb-4 border-b border-border">
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">Register Asset</h1>
         <p className="text-muted-foreground text-sm">Add newly acquired equipment to the inventory.</p>
       </div>
 

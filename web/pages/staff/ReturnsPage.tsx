@@ -7,9 +7,11 @@
  */
 import { useState } from "react";
 import type { Loan } from "@shared/types/loans";
+import { AssetTagBadge } from "@web/features/assets/assetBadges";
 import { usePendingReturns } from "@web/features/returns/usePendingReturns";
 import { useStaffAssets } from "@web/features/assets/useStaffAssets";
 import { ReturnForm } from "@web/features/returns/ReturnForm";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
@@ -32,80 +34,90 @@ export function ReturnsPage() {
   const rows = [...requested, ...walkIns];
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">Pending Returns</h1>
-        <p className="text-muted-foreground text-sm">Verify physical equipment presence, condition check, and close borrow records.</p>
+    <div className="flex flex-col gap-6">
+      <div className="pb-4 border-b border-border">
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">Pending Returns</h1>
+        <p className="text-muted-foreground text-sm">
+          Verify physical equipment presence, record condition checks, and close borrow records.
+        </p>
       </div>
 
       {!isTsg ? (
         <Card className="p-6 text-sm text-muted-foreground">Only TSG staff receive returns.</Card>
       ) : (
-        <Card className="overflow-hidden p-0">
-          {error && <div className="text-xs text-red-600 bg-red-50 border-b border-red-200 px-4 py-2">{error}</div>}
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/30">
-                {["Asset ID", "Asset Name", "Custodian", "Return By", "Custodian Comments", "Action"].map(h => (
-                  <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.length === 0 ? (
+        <div className="flex flex-col gap-4">
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          <Card className="overflow-hidden p-0">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    {loading ? "Loading pending returns…" : "No pending return requests in queue."}
-                  </TableCell>
+                  {["Asset tag", "Asset name", "Custodian", "Return by", "Custodian comments", "Action"].map(h => (
+                    <TableHead key={h}>{h}</TableHead>
+                  ))}
                 </TableRow>
-              ) : (
-                rows.map(loan => {
-                  const matchingAsset = displayedAssets.find(a => a.id === loan.asset.tag);
-                  const asked = loan.status === "RETURN_REQUESTED";
-                  return (
-                    <TableRow key={loan.loanId}>
-                      <TableCell className="font-bold text-primary text-xs">{loan.asset.tag}</TableCell>
-                      <TableCell className="text-xs font-semibold text-foreground">{loan.asset.name}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{borrowerName(loan)}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{loan.returnBy}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground italic max-w-[200px] truncate" title={loan.remarks ?? undefined}>
-                        {asked ? `"${loan.remarks || "None"}"` : <Badge variant="outline" className="text-[10px] not-italic">Not asked yet</Badge>}
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          size="sm"
-                          className="text-xs h-7"
-                          onClick={() => {
-                            setSelected({
-                              loan,
-                              asset: matchingAsset ?? {
-                                id: loan.asset.tag,
-                                name: loan.asset.name,
-                                custodian: borrowerName(loan),
-                                status: "Pending Return",
-                                // Used only when the asset is not in the list (for example, deleted since the request).
-                                category: "Computing Array"
-                              },
-                            });
-                          }}
-                        >
-                          Evaluate &amp; Finalize
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </Card>
+              </TableHeader>
+              <TableBody>
+                {rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8 text-sm text-muted-foreground">
+                      {loading ? "Loading pending returns..." : "No pending return requests in queue."}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rows.map(loan => {
+                    const matchingAsset = displayedAssets.find(a => a.id === loan.asset.tag);
+                    const asked = loan.status === "RETURN_REQUESTED";
+                    return (
+                      <TableRow key={loan.loanId}>
+                        <TableCell>
+                          <AssetTagBadge tag={loan.asset.tag} />
+                        </TableCell>
+                        <TableCell className="text-sm font-medium text-foreground">{loan.asset.name}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{borrowerName(loan)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground tabular-nums">{loan.returnBy}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-52 truncate" title={loan.remarks ?? undefined}>
+                          {asked ? (loan.remarks || "None") : <Badge variant="outline">Not requested yet</Badge>}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => {
+                              setSelected({
+                                loan,
+                                asset: matchingAsset ?? {
+                                  id: loan.asset.tag,
+                                  name: loan.asset.name,
+                                  custodian: borrowerName(loan),
+                                  status: "Pending Return",
+                                  // Used only when the asset is not in the list (for example, deleted since the request).
+                                  category: "Computing Array"
+                                },
+                              });
+                            }}
+                          >
+                            Evaluate Return
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
       )}
 
       {/* Dialog for Finalizing Returns */}
       <Dialog open={selected !== null} onOpenChange={open => { if (!open) setSelected(null); }}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-sm font-bold text-foreground">Evaluate &amp; Finalize Return</DialogTitle>
+            <DialogTitle>Evaluate Return</DialogTitle>
           </DialogHeader>
           {selected && (
             <ReturnForm

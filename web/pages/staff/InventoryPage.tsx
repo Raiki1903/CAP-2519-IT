@@ -7,7 +7,7 @@
  * Used by: Staff asset editing (TSG and the Secretary), deletion and disposal requests (TSG only); the AdRIC Director's and the
  * IT Admin's view of the inventory.
  */
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useServerData } from "@web/state/serverData";
 import { useSession } from "@web/state/session";
 import { useStaffAssets } from "@web/features/assets/useStaffAssets";
@@ -17,7 +17,7 @@ import { AssetImagePlaceholder } from "@web/features/assets/AssetImagePlaceholde
 import { AssetDetailModal, type AssetDetail } from "@web/features/assets/AssetDetailModal";
 import { EditAssetDialog } from "@web/features/assets/EditAssetDialog";
 import { DeleteAssetDialog } from "@web/features/assets/DeleteAssetDialog";
-import { statusBadgeClass, ConditionState, assetStatusLabel } from "@web/features/assets/assetBadges";
+import { AssetStatusBadge, AssetTagBadge, ConditionState } from "@web/features/assets/assetBadges";
 import { ASSET_SEARCH_PLACEHOLDER, matchesAssetSearch } from "@web/features/assets/assetSearch";
 import { DisposalFormDialog } from "@web/features/disposals/DisposalFormDialog";
 import { Button } from "@web/components/ui/button";
@@ -26,7 +26,9 @@ import { Badge } from "@web/components/ui/badge";
 import { Card } from "@web/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@web/components/ui/table";
 import { cn } from "@web/components/ui/utils";
-import { Search, LayoutGrid, Table2, Pencil, Archive, Trash2 } from "lucide-react";
+import { Search, LayoutGrid, Table2, Pencil, Archive, Trash2, ArrowUp, ArrowDown } from "lucide-react";
+
+const SELECT_CLASS = "flex h-9 w-full rounded-md border border-input bg-input-background px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1";
 
 /**
  * Lists the assets and opens the edit, decommission, and delete dialogs for an active one.
@@ -63,11 +65,14 @@ export function InventoryPage({ readOnly = false }: { readOnly?: boolean }) {
     status: eq.status, statusLabel: eq.statusLabel, condition: eq.condition, healthScore: eq.healthScore, isOverdue: eq.isOverdue,
     assetCondition: eq.assetCondition, custodian: eq.custodian,
     acquisitionValue: eq.acquisitionValue, presentValue: eq.presentValue, usefulLifeYears: eq.usefulLifeYears,
-    description: eq.description || eq.remarks || "No additional Staff remarks recorded.",
+    description: eq.description || eq.remarks || "",
     image: eq.image || eq.image_url,
     disposalId: eq.disposalId,
     disposalDetails: eq.disposalDetails
   });
+
+  const inServiceCount = displayedAssets.filter(a => a.status !== "RETIRED").length;
+  const retiredCount = displayedAssets.filter(a => a.status === "RETIRED").length;
 
   const filtered = displayedAssets.filter(eq => {
     const matchSearch = matchesAssetSearch(eq, search);
@@ -82,63 +87,137 @@ export function InventoryPage({ readOnly = false }: { readOnly?: boolean }) {
     return matchSearch && matchFunding && matchLoc && matchSubTab;
   });
 
+  const handleRowKeyDown = (eq: any) => (e: KeyboardEvent<HTMLTableRowElement>) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setSelectedAsset(openAsset(eq));
+    }
+  };
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-border/80">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
         <div>
           <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">Asset Inventory</h1>
-          <p className="text-muted-foreground text-sm">{displayedAssets.filter(a => a.status !== "RETIRED").length} assets in service across campuses</p>
+          <p className="text-muted-foreground text-sm tabular-nums">
+            {inServiceCount} assets in service across campuses
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-lg overflow-hidden border border-border bg-card p-0.5 gap-0.5">
-            <Button variant={viewMode === "gallery" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("gallery")} className="h-7 rounded-md text-xs gap-1.5"><LayoutGrid size={13} />Gallery</Button>
-            <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="h-7 rounded-md text-xs gap-1.5"><Table2 size={13} />Table</Button>
+          <div className="flex rounded-lg overflow-hidden border border-border bg-card p-1 gap-1" role="group" aria-label="View mode">
+            <Button
+              type="button"
+              variant={viewMode === "gallery" ? "default" : "ghost"}
+              size="sm"
+              aria-pressed={viewMode === "gallery"}
+              onClick={() => setViewMode("gallery")}
+            >
+              <LayoutGrid className="size-4" aria-hidden="true" />
+              Gallery
+            </Button>
+            <Button
+              type="button"
+              variant={viewMode === "table" ? "default" : "ghost"}
+              size="sm"
+              aria-pressed={viewMode === "table"}
+              onClick={() => setViewMode("table")}
+            >
+              <Table2 className="size-4" aria-hidden="true" />
+              Table
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Sub-tab selection bar */}
-      <div className="flex border-b border-border gap-5">
+      <div className="flex border-b border-border gap-6" role="tablist" aria-label="Asset lifecycle filter">
         <button
           type="button"
+          role="tab"
+          aria-selected={inventorySubTab === "active"}
           onClick={() => setInventorySubTab("active")}
-          className={cn("pb-2.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer", inventorySubTab === "active" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
+          className={cn(
+            "pb-2.5 text-sm font-medium border-b-2 transition-colors duration-150 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+            inventorySubTab === "active"
+              ? "border-primary text-primary"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          )}
         >
-          In Service ({displayedAssets.filter(a => a.status !== "RETIRED").length})
+          In Service ({inServiceCount})
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={inventorySubTab === "disposed"}
           onClick={() => setInventorySubTab("disposed")}
-          className={cn("pb-2.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer", inventorySubTab === "disposed" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
+          className={cn(
+            "pb-2.5 text-sm font-medium border-b-2 transition-colors duration-150 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+            inventorySubTab === "disposed"
+              ? "border-primary text-primary"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          )}
         >
-          Retired ({displayedAssets.filter(a => a.status === "RETIRED").length})
+          Retired ({retiredCount})
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={13} />
-          <Input className="pl-8" placeholder={ASSET_SEARCH_PLACEHOLDER} value={search} onChange={e => setSearch(e.target.value)} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-4 pointer-events-none" aria-hidden="true" />
+          <Input
+            className="pl-9"
+            aria-label="Search assets"
+            placeholder={ASSET_SEARCH_PLACEHOLDER}
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
         </div>
-        <select value={filterFunding} onChange={e => setFilterFunding(e.target.value)}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <select
+          aria-label="Filter by funding source"
+          value={filterFunding}
+          onChange={e => setFilterFunding(e.target.value)}
+          className={SELECT_CLASS}
+        >
           <option value="All">All Funding Sources</option>
           {(lookups?.fundingSources ?? []).map(f => <option key={f.fundingSourceId} value={f.name}>{f.name}</option>)}
         </select>
-        <select value={filterLoc} onChange={e => setFilterLoc(e.target.value)}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <select
+          aria-label="Filter by campus"
+          value={filterLoc}
+          onChange={e => setFilterLoc(e.target.value)}
+          className={SELECT_CLASS}
+        >
           <option value="All">All Campuses</option>
           <option value="Manila">Manila</option>
           <option value="Laguna">Laguna</option>
         </select>
-        <select value={sortBy} onChange={e => setSortBy(e.target.value as any)}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <select
+          aria-label="Sort assets by"
+          value={sortBy}
+          onChange={e => setSortBy(e.target.value as any)}
+          className={SELECT_CLASS}
+        >
           <option value="name">Sort by Name</option>
           <option value="category">Sort by Category</option>
           <option value="procured">Sort by Procurement Date</option>
         </select>
-        <Button variant="outline" onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")} className="h-10 text-xs font-bold">
-          {sortOrder === "asc" ? "↑ Ascending" : "↓ Descending"}
+        <Button
+          type="button"
+          variant="outline"
+          aria-label={`Sort order: ${sortOrder === "asc" ? "Ascending" : "Descending"}`}
+          onClick={() => setSortOrder(prev => prev === "asc" ? "desc" : "asc")}
+          className="h-9"
+        >
+          {sortOrder === "asc" ? (
+            <>
+              <ArrowUp className="size-4" aria-hidden="true" /> Ascending
+            </>
+          ) : (
+            <>
+              <ArrowDown className="size-4" aria-hidden="true" /> Descending
+            </>
+          )}
         </Button>
       </div>
 
@@ -158,9 +237,11 @@ export function InventoryPage({ readOnly = false }: { readOnly?: boolean }) {
         });
 
         return sortedAssets.length === 0 ? (
-          <Card className="text-center py-10 text-muted-foreground">No assets matched your active filters</Card>
+          <Card className="text-center py-10 text-sm text-muted-foreground">
+            No assets matched your active filters.
+          </Card>
         ) : viewMode === "gallery" ? (
-          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {sortedAssets.map(eq => (
               <AssetGalleryCard
                 key={eq.id}
@@ -176,59 +257,94 @@ export function InventoryPage({ readOnly = false }: { readOnly?: boolean }) {
           <Card className="overflow-hidden p-0">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/30">
-                  {["", "Asset ID", "Name", "Category", "Availability", "Custodian", "Location", "Condition", "Funding", ...(readOnly ? [] : ["Action"])].map(h => <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>)}
+                <TableRow>
+                  {["", "Asset tag", "Name", "Category", "Availability", "Custodian", "Location", "Condition", "Funding", ...(readOnly ? [] : ["Actions"])].map((h, i) => (
+                    <TableHead key={h || `col-${i}`}>{h}</TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {sortedAssets.map(eq => (
-                  <TableRow key={eq.id} className={cn("cursor-pointer transition-colors", eq.status === "RETIRED" ? "opacity-50 grayscale bg-muted/10 hover:bg-muted/20" : "")} onClick={() => setSelectedAsset(openAsset(eq))}>
-                    <TableCell><div className="w-10 h-7 rounded overflow-hidden"><AssetImagePlaceholder category={eq.category} aspectRatio="4/3" imageUrl={eq.image || eq.image_url} /></div></TableCell>
-                    <TableCell className="font-bold text-primary text-xs">{eq.id}</TableCell>
-                    <TableCell className="text-xs font-semibold text-foreground">{eq.name}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{eq.category}</TableCell>
-                    <TableCell><Badge className={cn("text-[10px]", statusBadgeClass[eq.status])}>{assetStatusLabel(eq.status)}</Badge></TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{eq.custodian || "None"}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{eq.currentLocation || eq.location}</TableCell>
-                    <TableCell><ConditionState value={eq.assetCondition} /></TableCell>
-                    <TableCell><Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">{eq.funding}</Badge></TableCell>
-                    {!readOnly && <TableCell onClick={(e) => e.stopPropagation()}>
-                      {inventorySubTab === "active" ? (
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
-                            onClick={() => setEditingAsset(eq)}
-                            title="Edit Asset"
-                          >
-                            <Pencil size={13} />
-                          </Button>
-                          {tsgSteps && <>
+                  <TableRow
+                    key={eq.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${eq.name} (${eq.id})`}
+                    className={cn(
+                      "cursor-pointer focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]",
+                      eq.status === "RETIRED" && "opacity-70 bg-muted/20"
+                    )}
+                    onClick={() => setSelectedAsset(openAsset(eq))}
+                    onKeyDown={handleRowKeyDown(eq)}
+                  >
+                    <TableCell>
+                      <div className="w-10 rounded overflow-hidden border border-border">
+                        <AssetImagePlaceholder category={eq.category} aspectRatio="4/3" imageUrl={eq.image || eq.image_url} />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <AssetTagBadge tag={eq.id} />
+                    </TableCell>
+                    <TableCell className="text-sm font-medium text-foreground">{eq.name}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{eq.category}</TableCell>
+                    <TableCell>
+                      <AssetStatusBadge status={eq.status} />
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{eq.custodian || "None"}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{eq.currentLocation || eq.location}</TableCell>
+                    <TableCell>
+                      <ConditionState value={eq.assetCondition} />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{eq.funding || "None"}</Badge>
+                    </TableCell>
+                    {!readOnly && (
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        {inventorySubTab === "active" ? (
+                          <div className="flex items-center gap-1">
                             <Button
+                              type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-amber-600 hover:text-amber-800 hover:bg-amber-50"
-                              onClick={() => setDisposalAsset(eq)}
-                              title="Retire Asset"
+                              aria-label={`Edit ${eq.name}`}
+                              className="size-8 text-muted-foreground hover:text-foreground"
+                              onClick={() => setEditingAsset(eq)}
+                              title="Edit Asset"
                             >
-                              <Archive size={13} />
+                              <Pencil className="size-4" aria-hidden="true" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50"
-                              onClick={() => setAssetToDelete(eq.id)}
-                              title="Delete Asset"
-                            >
-                              <Trash2 size={13} />
-                            </Button>
-                          </>}
-                        </div>
-                      ) : (
-                        <span className="text-[10px] uppercase font-bold text-red-500 tracking-wider">Retired</span>
-                      )}
-                    </TableCell>}
+                            {tsgSteps && (
+                              <>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Retire ${eq.name}`}
+                                  className="size-8 text-warning-subtle-foreground hover:bg-warning-subtle"
+                                  onClick={() => setDisposalAsset(eq)}
+                                  title="Retire Asset"
+                                >
+                                  <Archive className="size-4" aria-hidden="true" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Delete ${eq.name}`}
+                                  className="size-8 text-destructive hover:bg-destructive-subtle"
+                                  onClick={() => setAssetToDelete(eq.id)}
+                                  title="Delete Asset"
+                                >
+                                  <Trash2 className="size-4" aria-hidden="true" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        ) : (
+                          <Badge variant="destructive">Retired</Badge>
+                        )}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

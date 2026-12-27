@@ -8,6 +8,7 @@
 import { useState } from "react";
 import type { Maintenance } from "@shared/types/maintenance";
 import * as maintenanceApi from "@web/api/maintenance.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@web/components/ui/dialog";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
@@ -19,6 +20,8 @@ import { EMPTY_INSPECTION, InspectionFields, toInspectionInput, type InspectionF
 type Mode = "view" | "receive" | "start" | "stage" | "complete" | "cancel";
 
 const STAGE_LABELS = { REPAIRING: "Repairing (TSG repairs it)", EXTERNAL_SERVICE: "External Service (the warranty holder or a repair shop)" } as const;
+
+const SELECT_CLASS = "flex h-9 w-full rounded-md border border-input bg-input-background px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1";
 
 /** A date-time as "Oct 9, 2026, 02:15 PM". */
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -58,10 +61,10 @@ export function RepairProgressDialog({ ticket, canAct, startMode = "view", onClo
 
   const steps: { mode: Mode; label: string }[] = [];
   if (canAct) {
-    if (status === "PENDING_RECEIPT") steps.push({ mode: "receive", label: "Receive the asset" }, { mode: "cancel", label: "Cancel ticket" });
-    if (status === "INSPECTING") steps.push({ mode: "start", label: "Start the work" }, { mode: "complete", label: "Complete" }, { mode: "cancel", label: "Cancel ticket" });
+    if (status === "PENDING_RECEIPT") steps.push({ mode: "receive", label: "Receive Asset" }, { mode: "cancel", label: "Cancel Ticket" });
+    if (status === "INSPECTING") steps.push({ mode: "start", label: "Start Work" }, { mode: "complete", label: "Complete" }, { mode: "cancel", label: "Cancel Ticket" });
     if (status === "REPAIRING" || status === "EXTERNAL_SERVICE") {
-      steps.push({ mode: "stage", label: status === "REPAIRING" ? "Send to External Service" : "Back to Repairing" }, { mode: "complete", label: "Complete" });
+      steps.push({ mode: "stage", label: status === "REPAIRING" ? "Send to External Service" : "Return to Repairing" }, { mode: "complete", label: "Complete" });
     }
   }
 
@@ -107,56 +110,65 @@ export function RepairProgressDialog({ ticket, canAct, startMode = "view", onClo
 
   const titles: Record<Mode, string> = {
     view: `MNT-${ticket.maintenanceId}: ${ticket.statusLabel}`,
-    receive: "Receive the asset",
-    start: "Start the work",
-    stage: "Change the stage",
-    complete: "Complete the work",
-    cancel: "Cancel this ticket",
+    receive: "Receive Asset",
+    start: "Start Work",
+    stage: "Change Stage",
+    complete: "Complete Work",
+    cancel: "Cancel Ticket",
   };
 
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-sm font-bold text-foreground">{titles[mode]}</DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
+          <DialogTitle>{titles[mode]}</DialogTitle>
+          <DialogDescription>
             {ticket.asset.name} ({ticket.asset.tag})
           </DialogDescription>
         </DialogHeader>
 
         {mode === "view" ? (
-          <div className="flex flex-col gap-3 py-2 text-xs">
-            <div className="bg-muted/40 rounded-xl p-3 border space-y-1.5">
-              <p><strong className="text-foreground">Issue type:</strong> {ticket.issueType?.name ?? "Not recorded"} ({ticket.typeLabel})</p>
-              <p><strong className="text-foreground">Reported by:</strong> {"hidden" in ticket.reportedBy ? "Not shown" : ticket.reportedBy.name} on {when(ticket.reportedAt)}</p>
-              {ticket.receivedAt && <p><strong className="text-foreground">Received by TSG:</strong> {when(ticket.receivedAt)}</p>}
+          <div className="flex flex-col gap-4 py-1 text-xs">
+            <div className="bg-muted/40 rounded-lg p-3.5 border border-border flex flex-col gap-1.5 text-muted-foreground">
+              <p><span className="font-semibold text-foreground">Issue type:</span> {ticket.issueType?.name ?? "Not recorded"} ({ticket.typeLabel})</p>
+              <p className="tabular-nums"><span className="font-semibold text-foreground">Reported by:</span> {"hidden" in ticket.reportedBy ? "Not shown" : ticket.reportedBy.name} on {when(ticket.reportedAt)}</p>
+              {ticket.receivedAt && <p className="tabular-nums"><span className="font-semibold text-foreground">Received by TSG:</span> {when(ticket.receivedAt)}</p>}
               {warrantyUntil && (
-                <p className={ticket.underWarranty ? "font-bold text-blue-700" : "text-muted-foreground"}>
+                <p className={ticket.underWarranty ? "font-medium text-info-subtle-foreground tabular-nums" : "text-muted-foreground tabular-nums"}>
                   {ticket.underWarranty ? `Under warranty until ${warrantyUntil}` : `Warranty ended ${warrantyUntil}`}
                 </p>
               )}
-              {ticket.provider && <p><strong className="text-foreground">With:</strong> {ticket.provider}</p>}
-              {ticket.warrantyOverrideReason && <p><strong className="text-foreground">Why TSG repairs it under warranty:</strong> {ticket.warrantyOverrideReason}</p>}
+              {ticket.provider && <p><span className="font-semibold text-foreground">With:</span> {ticket.provider}</p>}
+              {ticket.warrantyOverrideReason && <p><span className="font-semibold text-foreground">Why TSG repairs it under warranty:</span> {ticket.warrantyOverrideReason}</p>}
             </div>
+
             {ticket.issueType && status === "PENDING_RECEIPT" && (
-              <p className="text-[11px] text-muted-foreground">Suggested first step: {ticket.issueType.suggestedAction}</p>
+              <p className="text-xs text-muted-foreground">Suggested first step: {ticket.issueType.suggestedAction}</p>
             )}
-            <div className="space-y-1">
-              <Label className="text-xs font-bold text-foreground">What was reported</Label>
-              <p className="text-xs text-foreground bg-muted/20 p-3 rounded-lg border border-dashed border-border leading-relaxed italic">"{ticket.issueDescription}"</p>
+
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-muted-foreground">What was reported</span>
+              <p className="text-sm text-foreground leading-relaxed">{ticket.issueDescription}</p>
             </div>
+
             {ticket.completedAt && (
-              <div className="space-y-1">
-                <Label className="text-xs font-bold text-foreground">{status === "CANCELLED" ? "Cancelled" : "Closed"} on {when(ticket.completedAt)}</Label>
-                {ticket.resolutionRemarks && <p className="text-xs text-foreground bg-muted/20 p-3 rounded-lg border border-border">{ticket.resolutionRemarks}</p>}
+              <div className="flex flex-col gap-1 pt-2 border-t border-border">
+                <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                  {status === "CANCELLED" ? "Cancelled" : "Closed"} on {when(ticket.completedAt)}
+                </span>
+                {ticket.resolutionRemarks && (
+                  <p className="text-sm text-foreground leading-relaxed">{ticket.resolutionRemarks}</p>
+                )}
               </div>
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-3 py-2">
+          <div className="flex flex-col gap-4 py-1">
             {mode === "receive" && (
               <>
-                <p className="text-[11px] text-muted-foreground">Check the asset as it arrives. If a borrower holds it, the loan ends and the asset stays with TSG.</p>
+                <p className="text-xs text-muted-foreground">
+                  Check the asset as it arrives. If a borrower holds it, the loan ends and the asset stays with TSG.
+                </p>
                 <InspectionFields value={inspection} onChange={setInspection} heading="Condition on arrival" />
               </>
             )}
@@ -164,34 +176,55 @@ export function RepairProgressDialog({ ticket, canAct, startMode = "view", onClo
             {(mode === "start" || mode === "stage") && (
               <>
                 {warrantyUntil && ticket.underWarranty && (
-                  <p className="text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
-                    Under warranty until {warrantyUntil}. Send it to the warranty holder, or write why TSG repairs it.
-                  </p>
+                  <Alert variant="info">
+                    <AlertDescription className="text-xs tabular-nums">
+                      Under warranty until {warrantyUntil}. Send it to the warranty holder, or explain why TSG repairs it.
+                    </AlertDescription>
+                  </Alert>
                 )}
                 {mode === "start" ? (
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-bold text-foreground">Stage</Label>
+                    <Label htmlFor="repair-progress-stage" className="text-xs font-medium text-foreground">Stage</Label>
                     <select
+                      id="repair-progress-stage"
                       value={stage}
                       onChange={e => setStage(e.target.value as "REPAIRING" | "EXTERNAL_SERVICE")}
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-bold"
+                      className={SELECT_CLASS}
                     >
-                      {(Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[]).map(s => <option key={s} value={s}>{STAGE_LABELS[s]}</option>)}
+                      {(Object.keys(STAGE_LABELS) as (keyof typeof STAGE_LABELS)[]).map(s => (
+                        <option key={s} value={s}>{STAGE_LABELS[s]}</option>
+                      ))}
                     </select>
                   </div>
                 ) : (
-                  <p className="text-xs text-foreground">Move this ticket to <strong>{STAGE_LABELS[targetStage]}</strong>.</p>
+                  <p className="text-sm text-foreground">
+                    Move this ticket to <span className="font-semibold">{STAGE_LABELS[targetStage]}</span>.
+                  </p>
                 )}
                 {needsProvider && (
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-bold text-foreground">Provider</Label>
-                    <Input value={provider} onChange={e => setProvider(e.target.value)} maxLength={255} placeholder="The warranty holder or the repair shop" className="text-xs" />
+                    <Label htmlFor="repair-progress-provider" className="text-xs font-medium text-foreground">Provider</Label>
+                    <Input
+                      id="repair-progress-provider"
+                      value={provider}
+                      onChange={e => setProvider(e.target.value)}
+                      maxLength={255}
+                      placeholder="The warranty holder or repair shop"
+                    />
                   </div>
                 )}
                 {needsReason && (
                   <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-bold text-foreground">Why TSG repairs it under warranty</Label>
-                    <Textarea value={overrideReason} onChange={e => setOverrideReason(e.target.value)} rows={3} className="text-xs resize-y" />
+                    <Label htmlFor="repair-progress-override" className="text-xs font-medium text-foreground">
+                      Why TSG repairs it under warranty
+                    </Label>
+                    <Textarea
+                      id="repair-progress-override"
+                      value={overrideReason}
+                      onChange={e => setOverrideReason(e.target.value)}
+                      rows={3}
+                      className="text-sm resize-y"
+                    />
                   </div>
                 )}
               </>
@@ -200,51 +233,79 @@ export function RepairProgressDialog({ ticket, canAct, startMode = "view", onClo
             {mode === "complete" && (
               <>
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs font-bold text-foreground">Outcome</Label>
+                  <Label htmlFor="repair-progress-outcome" className="text-xs font-medium text-foreground">Outcome</Label>
                   <select
+                    id="repair-progress-outcome"
                     value={outcome}
                     onChange={e => setOutcome(e.target.value as "RESOLVED" | "BEYOND_REPAIR")}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-bold"
+                    className={SELECT_CLASS}
                   >
-                    <option value="RESOLVED">Resolved (the asset is Available again, back home)</option>
-                    <option value="BEYOND_REPAIR">Beyond Repair (the asset stays in Maintenance until a retirement is requested)</option>
+                    <option value="RESOLVED">Resolved (asset returns to Available at home lab)</option>
+                    <option value="BEYOND_REPAIR">Beyond Repair (asset stays in Maintenance until retirement)</option>
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs font-bold text-foreground">What was done</Label>
-                  <Textarea value={remarks} onChange={e => setRemarks(e.target.value)} rows={3} maxLength={2000} placeholder="For example: replaced the PSU, stress tested for 2 hours." className="text-xs resize-y" />
+                  <Label htmlFor="repair-progress-remarks" className="text-xs font-medium text-foreground">What was done</Label>
+                  <Textarea
+                    id="repair-progress-remarks"
+                    value={remarks}
+                    onChange={e => setRemarks(e.target.value)}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder="For example: replaced the PSU, stress tested for 2 hours."
+                    className="text-sm resize-y"
+                  />
                 </div>
-                <InspectionFields value={inspection} onChange={setInspection} heading="Condition after the work" />
+                <InspectionFields value={inspection} onChange={setInspection} heading="Condition after work" />
               </>
             )}
 
             {mode === "cancel" && (
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Remarks (optional)</Label>
-                <Textarea value={remarks} onChange={e => setRemarks(e.target.value)} rows={3} maxLength={2000} className="text-xs resize-y" />
+                <Label htmlFor="repair-progress-cancel-remarks" className="text-xs font-medium text-foreground">Remarks (optional)</Label>
+                <Textarea
+                  id="repair-progress-cancel-remarks"
+                  value={remarks}
+                  onChange={e => setRemarks(e.target.value)}
+                  rows={3}
+                  maxLength={2000}
+                  className="text-sm resize-y"
+                />
               </div>
             )}
           </div>
         )}
 
-        {error && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{error}</p>}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
         <DialogFooter className="gap-2 flex-wrap">
           {mode === "view" ? (
             <>
-              <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
+              <Button type="button" variant="outline" size="sm" onClick={onClose}>Close</Button>
               {steps.map(s => (
-                <Button key={s.mode} size="sm" variant={s.mode === "cancel" ? "outline" : "default"} onClick={() => open(s.mode)}
-                  className={s.mode === "cancel" ? "text-red-600 border-red-200 hover:bg-red-50 font-bold text-xs" : "bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs"}>
+                <Button
+                  key={s.mode}
+                  type="button"
+                  size="sm"
+                  variant={s.mode === "cancel" ? "outline" : "default"}
+                  onClick={() => open(s.mode)}
+                  className={s.mode === "cancel" ? "text-destructive border-destructive/30 hover:bg-destructive-subtle" : undefined}
+                >
                   {s.label}
                 </Button>
               ))}
             </>
           ) : (
             <>
-              <Button variant="outline" size="sm" disabled={saving} onClick={() => (startMode === "view" ? open("view") : onClose())}>Back</Button>
-              <Button size="sm" disabled={saving || !canSubmit} onClick={submit} className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs">
-                {saving ? "Saving…" : titles[mode]}
+              <Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => (startMode === "view" ? open("view") : onClose())}>
+                Back
+              </Button>
+              <Button type="button" size="sm" disabled={saving || !canSubmit} onClick={submit}>
+                {saving ? "Saving..." : titles[mode]}
               </Button>
             </>
           )}

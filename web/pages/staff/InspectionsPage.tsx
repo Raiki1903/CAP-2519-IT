@@ -22,16 +22,14 @@ export function InspectionsPage() {
   const isTsg = currentUser?.staffUnit === "TSG";
 
   return (
-    <div>
-      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-foreground mb-1">Inspections</h1>
-          <p className="text-muted-foreground text-sm">
-            {isTsg
-              ? "Inspect the assets that are due, one lab group at a time, and review the condition reports on file."
-              : "Review the condition reports on file."}
-          </p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <div className="pb-4 border-b border-border">
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">Inspections</h1>
+        <p className="text-muted-foreground text-sm">
+          {isTsg
+            ? "Inspect the assets that are due, one lab group at a time, and review the condition reports on file."
+            : "Review the condition reports on file."}
+        </p>
       </div>
 
       {isTsg && <InspectionQueue onReportSaved={fetchDbReports} />}

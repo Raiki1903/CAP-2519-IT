@@ -10,10 +10,12 @@ import { useServerData } from "@web/state/serverData";
 import * as assetsApi from "@web/api/assets.api";
 import { ASSET_CONDITIONS, ASSET_CONDITION_LABELS, SUGGESTED_HEALTH_SCORE, type AssetCondition } from "@shared/enums/assetCondition";
 import type { AssetCreateInput } from "@shared/types/assets";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
+import { Textarea } from "@web/components/ui/textarea";
 import { Badge } from "@web/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@web/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@web/components/ui/card";
 import { Label } from "@web/components/ui/label";
 import { Separator } from "@web/components/ui/separator";
 import { useFormLookups } from "@web/features/lookups/useLookups";
@@ -39,6 +41,8 @@ interface IntakeForm {
   image?: string;
   remarks?: string;
 }
+
+const SELECT_CLASS = "flex h-9 w-full rounded-md border border-input bg-input-background px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1";
 
 const generateAdricSerial = () => {
   const year = new Date().getFullYear();
@@ -115,7 +119,7 @@ export function IntakeWizard() {
       setPhotoError(null);
       setStep(1);
     } catch (err: any) {
-      console.error("❌ Asset registration failed:", err);
+      console.error("Asset registration failed:", err);
       setRegistrationError(err.message || "Could not reach the server. Please try again.");
     } finally {
       setSubmitted(false);
@@ -124,55 +128,87 @@ export function IntakeWizard() {
 
   return (
     <Card className="max-w-xl mx-auto">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-border pb-4 px-5">
-        <div>
-          <CardTitle className="text-sm">New Asset</CardTitle>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Fill in every field.</p>
+      <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
+        <div className="flex flex-col gap-0.5">
+          <CardTitle className="text-base font-semibold">New Asset</CardTitle>
+          <CardDescription className="text-xs">Complete the required details for this equipment.</CardDescription>
         </div>
-        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-extrabold">STEP {step} OF 3</Badge>
+        <Badge variant="secondary">Step {step} of 3</Badge>
       </CardHeader>
-      <CardContent className="p-5 space-y-4">
-        {lookupsFailed && <p className="text-xs text-red-600 font-semibold">Could not load the options. Reload the page.</p>}
+
+      <CardContent className="flex flex-col gap-5">
+        {lookupsFailed && (
+          <Alert variant="destructive">
+            <AlertDescription>Could not load the options. Reload the page.</AlertDescription>
+          </Alert>
+        )}
+
         {step === 1 && (
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-bold text-foreground">Asset Name</Label>
-              <Input placeholder="e.g. MacBook Pro M3 Max" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+              <Label htmlFor="intake-name" className="text-xs font-medium text-foreground">Asset Name</Label>
+              <Input
+                id="intake-name"
+                placeholder="e.g. MacBook Pro M3 Max"
+                value={form.name}
+                onChange={e => setForm({ ...form, name: e.target.value })}
+              />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Manufacturer</Label>
-                <Input placeholder="Apple Inc." value={form.manufacturer} onChange={e => setForm({ ...form, manufacturer: e.target.value })} />
+                <Label htmlFor="intake-manufacturer" className="text-xs font-medium text-foreground">Manufacturer</Label>
+                <Input
+                  id="intake-manufacturer"
+                  placeholder="Apple Inc."
+                  value={form.manufacturer}
+                  onChange={e => setForm({ ...form, manufacturer: e.target.value })}
+                />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Serial Number</Label>
-                <Input placeholder="SN-C02Z4..." value={form.serial} onChange={e => setForm({ ...form, serial: e.target.value })} />
+                <Label htmlFor="intake-serial" className="text-xs font-medium text-foreground">Serial Number</Label>
+                <Input
+                  id="intake-serial"
+                  placeholder="SN-C02Z4..."
+                  value={form.serial}
+                  onChange={e => setForm({ ...form, serial: e.target.value })}
+                  className="font-mono tabular-nums"
+                />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Asset Category</Label>
-                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Label htmlFor="intake-category" className="text-xs font-medium text-foreground">Asset Category</Label>
+                <select
+                  id="intake-category"
+                  value={form.category}
+                  onChange={e => setForm({ ...form, category: e.target.value })}
+                  className={SELECT_CLASS}
+                >
                   {categories.map(c => (
                     <option key={c.key} value={c.key}>{c.label}</option>
                   ))}
                 </select>
               </div>
+
               <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-foreground">Upload Asset Photo (.jpg or .png)</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="intake-photo" className="text-xs font-medium text-foreground">Asset Photo (.jpg or .png)</Label>
                   {form.image && (
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      size="sm"
                       onClick={() => setForm({ ...form, image: "" })}
-                      className="text-[10px] text-red-600 hover:underline font-semibold"
+                      className="h-auto p-0 text-xs text-destructive"
                     >
                       Remove Photo
-                    </button>
+                    </Button>
                   )}
                 </div>
                 <Input
+                  id="intake-photo"
                   type="file"
                   accept=".jpg,.jpeg,.png"
                   onChange={async e => {
@@ -181,7 +217,7 @@ export function IntakeWizard() {
                     if (!file) return;
                     setPhotoError(null);
                     if (!/\.(jpg|jpeg|png)$/i.test(file.name)) {
-                      alert("Security Error: Only valid .jpg and .png image files are permitted!");
+                      setPhotoError("Only .jpg and .png image files are allowed.");
                       input.value = "";
                       return;
                     }
@@ -194,13 +230,15 @@ export function IntakeWizard() {
                       input.value = "";
                     }
                   }}
-                  className="text-xs text-slate-500 cursor-pointer"
+                  className="text-xs text-muted-foreground cursor-pointer"
                 />
-                {photoError && <p className="text-[11px] font-semibold text-red-600">{photoError}</p>}
+                {photoError && (
+                  <p role="alert" className="text-xs font-medium text-destructive">{photoError}</p>
+                )}
                 {form.image && (
-                  <div className="mt-1 flex items-center gap-2 bg-muted/30 p-1.5 rounded border border-border">
-                    <img src={form.image} alt="Preview" className="w-8 h-8 object-cover rounded border" />
-                    <span className="text-[10px] text-emerald-700 font-bold">Image loaded successfully</span>
+                  <div className="flex items-center gap-2 bg-muted/40 p-2 rounded-md border border-border">
+                    <img src={form.image} alt="Asset preview" className="size-8 object-cover rounded border border-border" />
+                    <span className="text-xs text-success-subtle-foreground font-medium">Photo ready</span>
                   </div>
                 )}
               </div>
@@ -209,100 +247,151 @@ export function IntakeWizard() {
         )}
 
         {step === 2 && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Procurement Date</Label>
-                <Input type="date" value={form.procured} onChange={e => setForm({ ...form, procured: e.target.value })} />
+                <Label htmlFor="intake-procured" className="text-xs font-medium text-foreground">Procurement Date</Label>
+                <Input
+                  id="intake-procured"
+                  type="date"
+                  value={form.procured}
+                  onChange={e => setForm({ ...form, procured: e.target.value })}
+                  className="tabular-nums"
+                />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Warranty Expiration</Label>
-                <Input type="date" value={form.warranty} onChange={e => setForm({ ...form, warranty: e.target.value })} />
+                <Label htmlFor="intake-warranty" className="text-xs font-medium text-foreground">Warranty Expiration</Label>
+                <Input
+                  id="intake-warranty"
+                  type="date"
+                  value={form.warranty}
+                  onChange={e => setForm({ ...form, warranty: e.target.value })}
+                  className="tabular-nums"
+                />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Funding Source</Label>
-                <select value={form.fundingSourceId} onChange={e => setForm({ ...form, fundingSourceId: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Label htmlFor="intake-funding" className="text-xs font-medium text-foreground">Funding Source</Label>
+                <select
+                  id="intake-funding"
+                  value={form.fundingSourceId}
+                  onChange={e => setForm({ ...form, fundingSourceId: e.target.value })}
+                  className={SELECT_CLASS}
+                >
                   <option value="">None</option>
                   {(lookups?.fundingSources ?? []).map(f => <option key={f.fundingSourceId} value={String(f.fundingSourceId)}>{f.name}</option>)}
                 </select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Owning Project</Label>
-                <select value={form.projectId} onChange={e => setForm({ ...form, projectId: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Label htmlFor="intake-project" className="text-xs font-medium text-foreground">Owning Project</Label>
+                <select
+                  id="intake-project"
+                  value={form.projectId}
+                  onChange={e => setForm({ ...form, projectId: e.target.value })}
+                  className={SELECT_CLASS}
+                >
                   <option value="">None</option>
                   {(lookups?.projects ?? []).map(p => <option key={p.projectId} value={String(p.projectId)}>{p.code}: {p.name}</option>)}
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Acquisition Value (₱)</Label>
-                <Input type="number" min={0} placeholder="e.g. 50000" value={form.acquisitionValue || ""} onChange={e => setForm({ ...form, acquisitionValue: parseFloat(e.target.value) || 0 })} />
+                <Label htmlFor="intake-value" className="text-xs font-medium text-foreground">Acquisition Value (PHP)</Label>
+                <Input
+                  id="intake-value"
+                  type="number"
+                  min={0}
+                  placeholder="e.g. 50000"
+                  value={form.acquisitionValue || ""}
+                  onChange={e => setForm({ ...form, acquisitionValue: parseFloat(e.target.value) || 0 })}
+                  className="tabular-nums"
+                />
               </div>
             </div>
           </div>
         )}
 
         {step === 3 && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Home Lab</Label>
-                <select value={form.centerId} onChange={e => setForm({ ...form, centerId: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Label htmlFor="intake-lab" className="text-xs font-medium text-foreground">Home Lab</Label>
+                <select
+                  id="intake-lab"
+                  value={form.centerId}
+                  onChange={e => setForm({ ...form, centerId: e.target.value })}
+                  className={SELECT_CLASS}
+                >
                   {labs.map(l => (
                     <option key={l.centerId} value={String(l.centerId)}>{l.code} ({l.campusLabel})</option>
                   ))}
                 </select>
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">Home Room</Label>
-                <Input placeholder="e.g. G406" value={form.homeRoom} onChange={e => setForm({ ...form, homeRoom: e.target.value })} />
+                <Label htmlFor="intake-room" className="text-xs font-medium text-foreground">Home Room</Label>
+                <Input
+                  id="intake-room"
+                  placeholder="e.g. G406"
+                  value={form.homeRoom}
+                  onChange={e => setForm({ ...form, homeRoom: e.target.value })}
+                />
               </div>
             </div>
+
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-bold text-foreground">Condition at Intake</Label>
-              <select value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value as AssetCondition })}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Label htmlFor="intake-condition" className="text-xs font-medium text-foreground">Condition at Intake</Label>
+              <select
+                id="intake-condition"
+                value={form.condition}
+                onChange={e => setForm({ ...form, condition: e.target.value as AssetCondition })}
+                className={SELECT_CLASS}
+              >
                 {(ASSET_CONDITIONS as AssetCondition[]).map(c => (
                   <option key={c} value={c}>{ASSET_CONDITION_LABELS[c]} (health score {SUGGESTED_HEALTH_SCORE[c]})</option>
                 ))}
               </select>
             </div>
+
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-bold text-foreground">Initial Inspection Remarks</Label>
-              <textarea
+              <Label htmlFor="intake-remarks" className="text-xs font-medium text-foreground">Initial Inspection Remarks</Label>
+              <Textarea
+                id="intake-remarks"
                 value={form.remarks || ""}
                 onChange={e => setForm({ ...form, remarks: e.target.value })}
-                placeholder="Freely input any comments, technical notes, or initial remarks on this specific asset..."
+                placeholder="Notes, accessories included, or observations at intake..."
                 rows={3}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+                className="text-sm resize-y"
               />
             </div>
           </div>
         )}
 
-        <Separator className="my-4" />
+        <Separator />
 
-        <div className="flex justify-between">
+        <div className="flex items-center justify-between gap-3">
           {step > 1 ? (
-            <Button variant="outline" onClick={() => setStep(step - 1)}>Back</Button>
+            <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>Back</Button>
           ) : <div />}
 
           {step < 3 ? (
-            <Button onClick={() => setStep(step + 1)} disabled={!form.name || !form.serial}>Continue Step {step + 1}</Button>
+            <Button type="button" onClick={() => setStep(step + 1)} disabled={!form.name || !form.serial}>
+              Continue to Step {step + 1}
+            </Button>
           ) : (
-            <Button onClick={handleSubmit} disabled={submitted}>
-              {submitted ? "Compiling registry..." : "Commit Intake Registry"}
+            <Button type="button" onClick={handleSubmit} disabled={submitted}>
+              {submitted ? "Saving..." : "Register Asset"}
             </Button>
           )}
         </div>
+
         {registrationError && (
-          <p className="text-xs text-red-600 font-semibold mt-2">{registrationError}</p>
+          <Alert variant="destructive">
+            <AlertDescription>{registrationError}</AlertDescription>
+          </Alert>
         )}
       </CardContent>
     </Card>

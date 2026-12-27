@@ -9,6 +9,8 @@ import { Search, CheckCircle2, AlertCircle, RefreshCw, Package, RotateCcw } from
 import { PAGE_TITLES } from "@shared/constants/pageTitles";
 import { useSession } from "@web/state/session";
 import { listLoansByStatus } from "@web/api/loans.api";
+import { AssetTagBadge } from "@web/features/assets/assetBadges";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Badge } from "@web/components/ui/badge";
@@ -106,12 +108,12 @@ export function LoansPage() {
 
   if (!isTsg) {
     return (
-      <div className="p-8 max-w-xl mx-auto text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
-          <AlertCircle size={24} />
+      <div className="p-8 max-w-xl mx-auto text-center flex flex-col items-center gap-3">
+        <div className="size-12 rounded-xl bg-destructive-subtle text-destructive flex items-center justify-center">
+          <AlertCircle className="size-6" aria-hidden="true" />
         </div>
-        <h2 className="text-lg font-bold text-foreground">Access Restricted</h2>
-        <p className="text-xs text-muted-foreground">
+        <h1 className="text-lg font-semibold text-foreground">Access Restricted</h1>
+        <p className="text-sm text-muted-foreground">
           The {PAGE_TITLES.loans} console is restricted to TSG staff accounts.
         </p>
       </div>
@@ -133,106 +135,103 @@ export function LoansPage() {
     loadData();
   };
 
-  const headCls = "text-[10px] font-bold tracking-wider";
-  const actionBtnCls = "h-7 text-[10px] font-bold px-2";
-
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       {/* Page Header */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="pb-4 border-b border-border flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-foreground mb-1">{PAGE_TITLES.loans}</h1>
+          <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">{PAGE_TITLES.loans}</h1>
           <p className="text-muted-foreground text-sm">
             Process equipment handovers, inspect returns, manage active loans, and prepare clearance records.
           </p>
         </div>
-        <Button size="sm" variant="outline" onClick={loadData} disabled={loading}>
-          <RefreshCw size={13} className={cn(loading && "animate-spin")} />
+        <Button type="button" size="sm" variant="outline" onClick={loadData} disabled={loading}>
+          <RefreshCw className={cn("size-4", loading && "animate-spin")} aria-hidden="true" />
           Refresh
         </Button>
       </div>
 
       {feedback && (
-        <div
-          className={cn(
-            "mb-4 p-3 rounded-lg border text-xs flex items-center justify-between",
-            feedback.type === "success"
-              ? "bg-primary/10 border-primary/20 text-primary"
-              : "bg-destructive/10 border-destructive/20 text-destructive"
+        <Alert variant={feedback.type === "success" ? "success" : "destructive"}>
+          {feedback.type === "success" ? (
+            <CheckCircle2 className="size-4" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="size-4" aria-hidden="true" />
           )}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === "success" ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+          <AlertDescription className="flex items-center justify-between gap-3">
             <span>{feedback.text}</span>
-          </div>
-          <Button variant="link" size="sm" onClick={() => setFeedback(null)} className="h-auto p-0 ml-4 text-[11px] font-semibold text-current">
-            Dismiss
-          </Button>
-        </div>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={() => setFeedback(null)}
+              className="h-auto p-0 text-xs text-current"
+            >
+              Dismiss
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* Tabs and Search */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as "releases" | "returns" | "clearance")}>
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as "releases" | "returns" | "clearance")} className="gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <TabsList className="mb-4 h-auto gap-1 bg-muted/40">
-            <TabsTrigger value="releases" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white">
-              Releases
-              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-                {releases.length}
-              </Badge>
+          <TabsList className="flex-wrap h-auto">
+            <TabsTrigger value="releases" className="text-xs gap-2">
+              <span>Releases</span>
+              <Badge variant="secondary" className="tabular-nums">{releases.length}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="returns" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white">
-              Returns
-              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-                {returns.length}
-              </Badge>
+            <TabsTrigger value="returns" className="text-xs gap-2">
+              <span>Returns</span>
+              <Badge variant="secondary" className="tabular-nums">{returns.length}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="clearance" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white">
-              Clearance
-              <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-                {clearanceRows.length}
-              </Badge>
+            <TabsTrigger value="clearance" className="text-xs gap-2">
+              <span>Clearance</span>
+              <Badge variant="secondary" className="tabular-nums">{clearanceRows.length}</Badge>
             </TabsTrigger>
           </TabsList>
 
-          <div className="relative mb-4 w-full sm:w-72">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <Input
               type="text"
+              aria-label={activeTab === "clearance" ? "Search borrower name" : "Search loans by tag, asset, or borrower"}
               placeholder={activeTab === "clearance" ? "Search borrower name..." : "Search tag, asset, or borrower..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 text-xs h-9"
+              className="pl-9"
             />
           </div>
         </div>
 
         {/* Tab 1: Releases */}
-        <TabsContent value="releases">
-          <div className="flex items-center gap-3 mb-1">
-            <Package size={18} className="text-primary" />
-            <h3 className="text-foreground font-bold text-sm tracking-wide uppercase">Pending Releases</h3>
+        <TabsContent value="releases" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Package className="size-5 text-primary shrink-0" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-foreground">Pending Releases</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Approved borrow requests awaiting equipment handover and TSG release inspection.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mb-4">
-            Approved borrow requests awaiting equipment handover and TSG release inspection.
-          </p>
 
           {filteredReleases.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground bg-muted/20 border border-dashed border-border rounded-xl">
+            <div className="p-6 text-center text-sm text-muted-foreground bg-muted/30 border border-dashed border-border rounded-xl">
               {searchQuery ? "No pending releases match your filter." : "No loans waiting for release."}
             </div>
           ) : (
-            <Card className="overflow-hidden p-0 border border-border">
+            <Card className="overflow-hidden p-0">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className={headCls}>Asset Tag</TableHead>
-                    <TableHead className={headCls}>Asset Name</TableHead>
-                    <TableHead className={headCls}>Borrower</TableHead>
-                    <TableHead className={headCls}>Destination</TableHead>
-                    <TableHead className={headCls}>Return By</TableHead>
-                    <TableHead className={headCls}>Approved By</TableHead>
-                    <TableHead className={headCls}>Action</TableHead>
+                  <TableRow>
+                    <TableHead>Asset tag</TableHead>
+                    <TableHead>Asset name</TableHead>
+                    <TableHead>Borrower</TableHead>
+                    <TableHead>Destination</TableHead>
+                    <TableHead>Return by</TableHead>
+                    <TableHead>Approved by</TableHead>
+                    <TableHead>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -243,16 +242,18 @@ export function LoansPage() {
 
                     return (
                       <TableRow key={l.loanId}>
-                        <TableCell className="font-bold text-xs font-mono text-primary">{l.asset.tag}</TableCell>
-                        <TableCell className="text-xs font-bold text-foreground">{l.asset.name}</TableCell>
-                        <TableCell className="text-xs text-foreground">{borrower}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{destination}</TableCell>
-                        <TableCell className="text-xs text-foreground font-medium">{l.returnBy}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{approver}</TableCell>
+                        <TableCell>
+                          <AssetTagBadge tag={l.asset.tag} />
+                        </TableCell>
+                        <TableCell className="text-sm font-medium text-foreground">{l.asset.name}</TableCell>
+                        <TableCell className="text-sm text-foreground">{borrower}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{destination}</TableCell>
+                        <TableCell className="text-xs text-foreground font-medium tabular-nums">{l.returnBy}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{approver}</TableCell>
                         <TableCell>
                           <Button
+                            type="button"
                             size="sm"
-                            className={actionBtnCls}
                             onClick={() => {
                               setSelectedReleaseLoan(l);
                               setReleaseDialogOpen(true);
@@ -271,30 +272,32 @@ export function LoansPage() {
         </TabsContent>
 
         {/* Tab 2: Returns */}
-        <TabsContent value="returns">
-          <div className="flex items-center gap-3 mb-1">
-            <RotateCcw size={18} className="text-primary" />
-            <h3 className="text-foreground font-bold text-sm tracking-wide uppercase">Incoming Returns &amp; Active Loans</h3>
+        <TabsContent value="returns" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <RotateCcw className="size-5 text-primary shrink-0" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-foreground">Incoming Returns &amp; Active Loans</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Requested returns and walk-in returns for active loans out with researchers.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mb-4">
-            Requested returns and walk-in returns for active loans out with researchers.
-          </p>
 
           {filteredReturns.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground bg-muted/20 border border-dashed border-border rounded-xl">
+            <div className="p-6 text-center text-sm text-muted-foreground bg-muted/30 border border-dashed border-border rounded-xl">
               {searchQuery ? "No returns match your filter." : "No active loans out for return."}
             </div>
           ) : (
-            <Card className="overflow-hidden p-0 border border-border">
+            <Card className="overflow-hidden p-0">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className={headCls}>Asset Tag</TableHead>
-                    <TableHead className={headCls}>Asset Name</TableHead>
-                    <TableHead className={headCls}>Borrower</TableHead>
-                    <TableHead className={headCls}>Return Due</TableHead>
-                    <TableHead className={headCls}>Status</TableHead>
-                    <TableHead className={headCls}>Action</TableHead>
+                  <TableRow>
+                    <TableHead>Asset tag</TableHead>
+                    <TableHead>Asset name</TableHead>
+                    <TableHead>Borrower</TableHead>
+                    <TableHead>Return due</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -303,22 +306,24 @@ export function LoansPage() {
 
                     return (
                       <TableRow key={l.loanId}>
-                        <TableCell className="font-bold text-xs font-mono text-primary">{l.asset.tag}</TableCell>
-                        <TableCell className="text-xs font-bold text-foreground">{l.asset.name}</TableCell>
-                        <TableCell className="text-xs text-foreground">{borrower}</TableCell>
-                        <TableCell className="text-xs text-foreground font-medium">{l.returnBy}</TableCell>
+                        <TableCell>
+                          <AssetTagBadge tag={l.asset.tag} />
+                        </TableCell>
+                        <TableCell className="text-sm font-medium text-foreground">{l.asset.name}</TableCell>
+                        <TableCell className="text-sm text-foreground">{borrower}</TableCell>
+                        <TableCell className="text-xs text-foreground font-medium tabular-nums">{l.returnBy}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="outline" className={cn("text-[10px] font-semibold", loanStatusBadgeClass(l.status))}>
+                            <Badge variant="outline" className={cn("font-medium", loanStatusBadgeClass(l.status))}>
                               {l.statusLabel}
                             </Badge>
                             {l.status === "ON_LOAN" && (
-                              <Badge variant="outline" className="text-muted-foreground text-[10px]">
+                              <Badge variant="outline" className="text-muted-foreground">
                                 Walk-in
                               </Badge>
                             )}
                             {l.isOverdue && (
-                              <Badge variant="destructive" className="text-[10px] font-bold">
+                              <Badge variant="destructive">
                                 Overdue
                               </Badge>
                             )}
@@ -326,8 +331,8 @@ export function LoansPage() {
                         </TableCell>
                         <TableCell>
                           <Button
+                            type="button"
                             size="sm"
-                            className={actionBtnCls}
                             onClick={() => {
                               setSelectedReturnLoan(l);
                               setReturnDialogOpen(true);

@@ -10,15 +10,13 @@ import { Wrench } from "lucide-react";
 /** Shows the page title and StaffAnalyticsView. Takes no props. */
 export function HealthPage() {
   return (
-    <div>
-      <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-border pb-4">
-        <div>
-          <h1 className="text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-            <Wrench className="w-6 h-6 text-[#005A36]" />
-            Analytics
-          </h1>
-          <p className="text-xs text-muted-foreground mt-1">Repairs, condition, warranties, and inspections.</p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <div className="border-b border-border pb-4">
+        <h1 className="text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2 mb-1">
+          <Wrench className="size-5 text-primary shrink-0" aria-hidden="true" />
+          <span>Analytics</span>
+        </h1>
+        <p className="text-sm text-muted-foreground">Repairs, condition, warranties, and inspections.</p>
       </div>
 
       <StaffAnalyticsView />

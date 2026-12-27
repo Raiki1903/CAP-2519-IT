@@ -13,6 +13,8 @@ import type { ReferenceLab } from "@shared/types/reference";
 import * as referenceApi from "@web/api/reference.api";
 import { forgetFormLookups } from "@web/features/lookups/useLookups";
 import { useReferenceList } from "./useReferenceList";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
+import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
@@ -73,15 +75,15 @@ function LabDialog({ lab, onClose, onSaved }: {
     <Dialog open onOpenChange={open => { if (!open && !saving) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{lab ? "Edit lab" : "Add lab"}</DialogTitle>
+          <DialogTitle>{lab ? "Edit Lab" : "Add Lab"}</DialogTitle>
           <DialogDescription>
             The lab's asset tags start with its short code, so the short code cannot change after the lab is saved.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="lab-code" className="text-xs font-bold">Short code</Label>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="lab-code" className="text-xs font-medium">Short code</Label>
             <Input
               id="lab-code"
               value={shortCode}
@@ -91,32 +93,36 @@ function LabDialog({ lab, onClose, onSaved }: {
               disabled={saving || Boolean(lab)}
               className="font-mono"
             />
-            {!lab && <p className="text-[11px] text-muted-foreground">2 to 10 letters and digits, for example CITe4D.</p>}
+            {!lab && <p className="text-xs text-muted-foreground">2 to 10 letters and digits, for example CITe4D.</p>}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="lab-name" className="text-xs font-bold">Name</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="lab-name" className="text-xs font-medium">Name</Label>
             <Input id="lab-name" value={name} maxLength={255} onChange={e => setName(e.target.value)} disabled={saving} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="lab-campus" className="text-xs font-bold">Campus</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="lab-campus" className="text-xs font-medium">Campus</Label>
             <Select value={campus} onValueChange={value => setCampus(value as Campus)} disabled={saving}>
-              <SelectTrigger id="lab-campus" className="h-9 text-xs">
+              <SelectTrigger id="lab-campus" className="h-9 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {CAMPUSES.map(value => (
-                  <SelectItem key={value} value={value} className="text-xs">{CAMPUS_LABELS[value]}</SelectItem>
+                  <SelectItem key={value} value={value}>{CAMPUS_LABELS[value]}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
-          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button onClick={save} disabled={saving || name.trim() === "" || shortCode.trim() === ""}>
-            {saving ? "Saving..." : lab ? "Save" : "Add lab"}
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button type="button" onClick={save} disabled={saving || name.trim() === "" || shortCode.trim() === ""}>
+            {saving ? "Saving..." : lab ? "Save" : "Add Lab"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -160,17 +166,21 @@ function DeleteLabDialog({ lab, onClose, onDeleted }: {
     <Dialog open onOpenChange={open => { if (!open && !deleting) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete lab</DialogTitle>
+          <DialogTitle>Delete Lab</DialogTitle>
           <DialogDescription>
             Delete lab {lab.shortCode} ({lab.name})? This can't be undone.
           </DialogDescription>
         </DialogHeader>
 
-        {error && <p role="alert" className="text-xs text-destructive py-2">{error}</p>}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={deleting}>Cancel</Button>
-          <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={deleting}>Cancel</Button>
+          <Button type="button" variant="destructive" onClick={confirmDelete} disabled={deleting}>
             {deleting ? "Deleting..." : "Delete"}
           </Button>
         </DialogFooter>
@@ -205,41 +215,48 @@ export function LabsSection({ onNotice }: { onNotice: (message: string) => void 
   };
 
   return (
-    <div>
-      <div className="mb-3 flex justify-end">
-        <Button size="sm" onClick={() => setEditing("new")}>Add lab</Button>
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <Button type="button" size="sm" onClick={() => setEditing("new")}>Add Lab</Button>
       </div>
-      {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
+            <TableRow>
               {["Short code", "Name", "Campus", "Assets", "Actions"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground text-xs">
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground text-sm">
                   {loading ? "Loading labs..." : "No labs yet."}
                 </TableCell>
               </TableRow>
             ) : rows.map(lab => (
               <TableRow key={lab.centerId}>
-                <TableCell className="text-xs font-mono font-semibold">{lab.shortCode}</TableCell>
-                <TableCell className="text-xs">{lab.name}</TableCell>
-                <TableCell className="text-xs">{lab.campusLabel}</TableCell>
-                <TableCell className="text-xs">{lab.assetCount}</TableCell>
                 <TableCell>
-                  <div className="flex items-center gap-1.5">
-                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setEditing(lab)}>Edit</Button>
+                  <Badge variant="tag">{lab.shortCode}</Badge>
+                </TableCell>
+                <TableCell className="text-sm font-medium text-foreground">{lab.name}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{lab.campusLabel}</TableCell>
+                <TableCell className="text-sm tabular-nums">{lab.assetCount}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Button type="button" size="sm" variant="outline" onClick={() => setEditing(lab)}>Edit</Button>
                     {lab.canDelete && (
                       <Button
+                        type="button"
                         size="sm"
                         variant="outline"
-                        className="h-7 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="text-destructive border-destructive/30 hover:bg-destructive-subtle"
                         onClick={() => setDeleting(lab)}
                       >
                         Delete

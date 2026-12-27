@@ -10,8 +10,10 @@ import { Trash2 } from "lucide-react";
 import type { AssetRemark } from "@shared/types/assets";
 import { ASSET_REMARK_MAX_LENGTH } from "@shared/constants/assetRemarks";
 import * as assetsApi from "@web/api/assets.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@web/components/ui/dialog";
 import { Button } from "@web/components/ui/button";
+import { Label } from "@web/components/ui/label";
 import { Textarea } from "@web/components/ui/textarea";
 
 /** A remark's time, for example "Nov 8, 2026, 3:05 PM". */
@@ -108,83 +110,102 @@ export function AssetRemarks({ assetTag }: { assetTag: string }) {
   };
 
   return (
-    <div className="mt-4 bg-white border border-slate-200 rounded-xl p-3 text-xs">
-      <p className="font-extrabold text-slate-700 uppercase tracking-wider text-[10px]">Remarks</p>
+    <section className="flex flex-col gap-3">
+      <h3 className="text-sm font-semibold text-foreground">Remarks</h3>
 
       {canAdd && (
-        <div className="mt-3 space-y-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="asset-remark-draft" className="sr-only">Add a remark</Label>
           <Textarea
+            id="asset-remark-draft"
             value={draft}
             onChange={e => setDraft(e.target.value)}
             maxLength={ASSET_REMARK_MAX_LENGTH}
             placeholder="Write a remark about this asset"
-            className="text-xs min-h-16"
+            className="text-sm min-h-20"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] text-slate-400">{draft.length}/{ASSET_REMARK_MAX_LENGTH}</span>
-            <Button size="sm" className="text-xs font-bold" disabled={saving || !draft.trim()} onClick={add}>
-              {saving ? "Saving…" : "Add Remark"}
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {draft.length}/{ASSET_REMARK_MAX_LENGTH}
+            </span>
+            <Button type="button" size="sm" disabled={saving || !draft.trim()} onClick={add}>
+              {saving ? "Saving..." : "Add Remark"}
             </Button>
           </div>
-          {addError && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{addError}</p>}
+          {addError && (
+            <Alert variant="destructive">
+              <AlertDescription>{addError}</AlertDescription>
+            </Alert>
+          )}
         </div>
       )}
 
-      <div className="mt-3 pt-3 border-t border-slate-100 space-y-2 text-[11px] text-slate-600 max-h-56 overflow-y-auto">
+      <div className="max-h-56 overflow-y-auto divide-y divide-border text-xs text-muted-foreground">
         {loading && remarks.length === 0 ? (
-          <p className="text-slate-400 italic py-1">Loading the remarks…</p>
+          <p className="py-2">Loading remarks...</p>
         ) : loadError ? (
-          <p className="text-red-500 italic py-1">{loadError}</p>
+          <Alert variant="destructive">
+            <AlertDescription>{loadError}</AlertDescription>
+          </Alert>
         ) : remarks.length === 0 ? (
-          <p className="text-slate-400 italic py-1">No remarks yet.</p>
+          <p className="py-2">No remarks yet.</p>
         ) : (
           remarks.map(r => (
-            <div key={r.remarkId} className="py-1 border-b border-slate-50 last:border-b-0">
+            <div key={r.remarkId} className="py-2.5 first:pt-0 last:pb-0 flex flex-col gap-1">
               <div className="flex justify-between items-center gap-2">
-                <span><strong className="text-slate-700">{r.author.name}</strong></span>
-                <span className="flex items-center gap-1 shrink-0">
-                  <span className="text-[10px] text-slate-400">{remarkTime(r.createdAt)}</span>
+                <span className="font-medium text-foreground">{r.author.name}</span>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-xs text-muted-foreground tabular-nums">{remarkTime(r.createdAt)}</span>
                   {r.canDelete && (
                     <Button
-                      variant="ghost" size="icon"
-                      className="h-6 w-6 text-muted-foreground hover:text-red-600"
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8 text-muted-foreground hover:text-destructive"
                       title="Delete remark"
                       aria-label="Delete remark"
                       onClick={() => setToDelete(r)}
                     >
-                      <Trash2 size={12} />
+                      <Trash2 className="size-4" aria-hidden="true" />
                     </Button>
                   )}
                 </span>
               </div>
-              <p className="mt-1 bg-white p-2 rounded-lg border border-slate-100 text-[11px] text-slate-600 whitespace-pre-wrap break-words">{r.text}</p>
+              <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words">
+                {r.text}
+              </p>
             </div>
           ))
         )}
       </div>
 
       <Dialog open={toDelete !== null} onOpenChange={open => { if (!open) closeDelete(); }}>
-        {/* z-[60]: this opens over AssetDetailModal, whose card is at z-index 51. Escape closes only this dialog: the
-            modal closes on an Escape that reaches window, so it is stopped here. */}
+        {/* z-[60]: this opens over AssetDetailModal's dialog content. */}
         <DialogContent className="max-w-md z-[60]" overlayClassName="z-[60]" onEscapeKeyDown={e => e.stopPropagation()}>
           <DialogHeader>
-            <DialogTitle className="text-sm font-bold text-foreground">Delete this remark?</DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              The remark by <strong className="text-foreground">{toDelete?.author.name}</strong> will no longer show on {assetTag}.
+            <DialogTitle>Delete this remark?</DialogTitle>
+            <DialogDescription>
+              The remark by <span className="font-medium text-foreground">{toDelete?.author.name}</span> will no longer show on {assetTag}.
             </DialogDescription>
           </DialogHeader>
           {toDelete && (
-            <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 whitespace-pre-wrap break-words max-h-32 overflow-y-auto">{toDelete.text}</p>
+            <p className="text-sm text-foreground bg-muted/50 border border-border rounded-md px-3 py-2 whitespace-pre-wrap break-words max-h-32 overflow-y-auto">
+              {toDelete.text}
+            </p>
           )}
-          {deleteError && <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">{deleteError}</p>}
+          {deleteError && (
+            <Alert variant="destructive">
+              <AlertDescription>{deleteError}</AlertDescription>
+            </Alert>
+          )}
           <DialogFooter className="gap-2">
-            <Button variant="outline" size="sm" disabled={deleting} onClick={closeDelete}>Cancel</Button>
-            <Button variant="destructive" size="sm" disabled={deleting} onClick={confirmDelete}>
-              {deleting ? "Deleting…" : "Delete Remark"}
+            <Button type="button" variant="outline" size="sm" disabled={deleting} onClick={closeDelete}>Cancel</Button>
+            <Button type="button" variant="destructive" size="sm" disabled={deleting} onClick={confirmDelete}>
+              {deleting ? "Deleting..." : "Delete Remark"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }

@@ -1,23 +1,61 @@
 /**
- * Asset badge styles: colours for an asset's status and condition, the status's display name, and the condition label component.
- * Layer: feature component. Called by features/assets/AssetGalleryCard.tsx, AssetDetailModal.tsx, EditAssetDialog.tsx, pages/staff/InventoryPage.tsx,
- * and, for assetStatusLabel, the Lab Head, Custodian, and Director pages.
- * Calls: ui/utils.ts, @shared/enums/assetStatus (the labels).
+ * Asset badge styles: semantic variants for an asset's status and condition, the status's display name,
+ * and reusable status, tag, and condition badge components.
+ * Layer: feature component. Called by features/assets/AssetGalleryCard.tsx, AssetDetailModal.tsx, EditAssetDialog.tsx,
+ * pages/staff/InventoryPage.tsx, and, for assetStatusLabel, the Lab Head, Custodian, and Director pages.
+ * Calls: components/ui/badge.tsx, @shared/enums/assetStatus, @shared/enums/assetCondition.
  * Used by: Staff inventory and asset editing; every screen that shows an asset's availability.
  */
-import { cn } from "@web/components/ui/utils";
+import { Badge } from "@web/components/ui/badge";
+import { ASSET_CONDITION_LABELS, type AssetCondition } from "@shared/enums/assetCondition";
 import { ASSET_STATUS_LABELS, type AssetStatus } from "@shared/enums/assetStatus";
 
-/** Badge classes per asset status, keyed by the stored value ("AVAILABLE", "ON_LOAN", ...). */
-// LabHeadDashboard, CustodianPortal, and ReturnForm still keep their own copies of
-// these maps; merging them is future work.
+/** Badge variant names supported by the shared Badge primitive for asset statuses and conditions. */
+export type SemanticBadgeVariant = "success" | "warning" | "info" | "destructive" | "secondary" | "outline";
+
+/** Semantic Badge variant per asset status, keyed by the stored value ("AVAILABLE", "ON_LOAN", ...). */
+export function assetStatusVariant(status: string | undefined | null): SemanticBadgeVariant {
+  switch (status) {
+    case "AVAILABLE":
+      return "success";
+    case "ON_LOAN":
+      return "info";
+    case "MAINTENANCE":
+    case "PENDING_RETIREMENT":
+      return "warning";
+    case "RETIRED":
+      return "destructive";
+    case "MISSING":
+    default:
+      return "outline";
+  }
+}
+
+/** Semantic Badge variant per asset condition enum name. */
+export function conditionBadgeVariant(condition: string | undefined | null): SemanticBadgeVariant {
+  switch (condition) {
+    case "PERFECT":
+      return "success";
+    case "OPERATIONAL":
+      return "info";
+    case "MINOR_DRIFT":
+    case "DEGRADED":
+      return "warning";
+    case "CRITICAL_DEFECT":
+      return "destructive";
+    default:
+      return "secondary";
+  }
+}
+
+/** Badge classes per asset status, kept for callers that pass classes directly to Badge. */
 export const statusBadgeClass: Record<string, string> = {
-  AVAILABLE: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  ON_LOAN: "bg-blue-50   text-blue-700   border-blue-200",
-  MAINTENANCE: "bg-amber-50  text-amber-700  border-amber-200",
-  PENDING_RETIREMENT: "bg-orange-50 text-orange-700 border-orange-200",
-  RETIRED: "bg-red-50    text-red-700    border-red-200",
-  MISSING: "bg-slate-100 text-slate-700  border-slate-300",
+  AVAILABLE: "bg-success-subtle text-success-subtle-foreground border-success/20",
+  ON_LOAN: "bg-info-subtle text-info-subtle-foreground border-info/20",
+  MAINTENANCE: "bg-warning-subtle text-warning-subtle-foreground border-warning/20",
+  PENDING_RETIREMENT: "bg-warning-subtle text-warning-subtle-foreground border-warning/20",
+  RETIRED: "bg-destructive-subtle text-destructive-subtle-foreground border-destructive/20",
+  MISSING: "bg-muted text-muted-foreground border-border",
 };
 
 /**
@@ -32,46 +70,91 @@ export function assetStatusLabel(status: string | undefined | null): string {
   return ASSET_STATUS_LABELS[status as AssetStatus] ?? status;
 }
 
+/**
+ * Semantic status badge for an asset's availability.
+ *
+ * @param status the stored asset status (for example "AVAILABLE")
+ * @param label optional override text; defaults to assetStatusLabel(status)
+ * @param className optional layout classes
+ */
+export function AssetStatusBadge({
+  status,
+  label,
+  className,
+}: {
+  status: string | undefined | null;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <Badge variant={assetStatusVariant(status)} className={className}>
+      {label || assetStatusLabel(status)}
+    </Badge>
+  );
+}
+
+/**
+ * Monospace tabular badge for an asset's property tag (for example "CITe4D-0004").
+ *
+ * @param tag the asset's human-facing tag
+ * @param className optional layout classes
+ */
+export function AssetTagBadge({
+  tag,
+  className,
+}: {
+  tag: string;
+  className?: string;
+}) {
+  return (
+    <Badge variant="tag" className={className}>
+      {tag}
+    </Badge>
+  );
+}
+
 // Keys are the Prisma enum member names of `asset_inspections.condition` (underscore
 // form), not the space-separated strings stored in the database; see the @map values
 // in schema.prisma.
 
-/** Text colour per condition. */
+/** Text colour per condition using semantic tokens. */
 export const CONDITION_TEXT_CLASS: Record<string, string> = {
-  PERFECT: "text-emerald-700",
-  OPERATIONAL: "text-blue-700",
-  MINOR_DRIFT: "text-amber-700",
-  DEGRADED: "text-orange-700",
-  CRITICAL_DEFECT: "text-red-700",
+  PERFECT: "text-success-subtle-foreground",
+  OPERATIONAL: "text-info-subtle-foreground",
+  MINOR_DRIFT: "text-warning-subtle-foreground",
+  DEGRADED: "text-warning-subtle-foreground",
+  CRITICAL_DEFECT: "text-destructive-subtle-foreground",
 };
-/** Dot and strip colour per condition. */
+
+/** Fill colour per condition using semantic tokens. */
 export const CONDITION_DOT_CLASS: Record<string, string> = {
-  PERFECT: "bg-emerald-400",
-  OPERATIONAL: "bg-blue-400",
-  MINOR_DRIFT: "bg-amber-400",
-  DEGRADED: "bg-orange-400",
-  CRITICAL_DEFECT: "bg-red-500",
+  PERFECT: "bg-success",
+  OPERATIONAL: "bg-info",
+  MINOR_DRIFT: "bg-warning",
+  DEGRADED: "bg-warning",
+  CRITICAL_DEFECT: "bg-destructive",
 };
-/** Selected-button colours per condition, for the edit dialog's condition picker. */
+
+/** Selected-button colours per condition, for condition pickers. */
 export const CONDITION_PILL_CLASS: Record<string, string> = {
-  PERFECT: "border-emerald-500 bg-emerald-50 text-emerald-700",
-  OPERATIONAL: "border-blue-500 bg-blue-50 text-blue-700",
-  MINOR_DRIFT: "border-amber-500 bg-amber-50 text-amber-700",
-  DEGRADED: "border-orange-500 bg-orange-50 text-orange-700",
-  CRITICAL_DEFECT: "border-red-500 bg-red-50 text-red-700",
+  PERFECT: "border-success bg-success-subtle text-success-subtle-foreground",
+  OPERATIONAL: "border-info bg-info-subtle text-info-subtle-foreground",
+  MINOR_DRIFT: "border-warning bg-warning-subtle text-warning-subtle-foreground",
+  DEGRADED: "border-warning bg-warning-subtle text-warning-subtle-foreground",
+  CRITICAL_DEFECT: "border-destructive bg-destructive-subtle text-destructive-subtle-foreground",
 };
 
 /**
- * A coloured dot and the condition name, for tables and cards.
+ * Semantic condition badge for tables and cards.
  *
  * @param value a condition enum name such as "MINOR_DRIFT"; treated as "PERFECT" when empty
  */
 export function ConditionState({ value }: { value?: string }) {
   const cond = value || "PERFECT";
+  const label = ASSET_CONDITION_LABELS[cond as AssetCondition] ?? cond.replace(/_/g, " ");
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-bold", CONDITION_TEXT_CLASS[cond] ?? "text-muted-foreground")}>
-      <span className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", CONDITION_DOT_CLASS[cond] ?? "bg-muted-foreground")} />
-      {cond.replace(/_/g, " ")}
-    </span>
+    <Badge variant={conditionBadgeVariant(cond)}>
+      {label}
+    </Badge>
   );
 }

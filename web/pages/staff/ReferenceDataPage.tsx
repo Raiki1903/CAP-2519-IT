@@ -9,7 +9,10 @@ import { PAGE_TITLES } from "@shared/constants/pageTitles";
 import { CategoriesSection } from "@web/features/reference/CategoriesSection";
 import { LabsSection } from "@web/features/reference/LabsSection";
 import { FundingSourcesSection } from "@web/features/reference/FundingSourcesSection";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
+import { Button } from "@web/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@web/components/ui/tabs";
+import { CheckCircle2 } from "lucide-react";
 
 /** The page's three tabs. */
 type Section = "categories" | "labs" | "funding";
@@ -29,25 +32,34 @@ export function ReferenceDataPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">{PAGE_TITLES.referenceData}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="pb-4 border-b border-border">
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">{PAGE_TITLES.referenceData}</h1>
         <p className="text-muted-foreground text-sm">{SECTIONS.find(s => s.key === section)!.about}</p>
       </div>
 
       {notice && (
-        <div role="status" className="mb-4 flex items-center justify-between rounded-md border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-medium text-primary">
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice(null)} className="font-bold ml-4 cursor-pointer hover:underline">
-            Dismiss
-          </button>
-        </div>
+        <Alert variant="success">
+          <CheckCircle2 className="size-4" aria-hidden="true" />
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{notice}</span>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={() => setNotice(null)}
+              className="h-auto p-0 text-xs text-current"
+            >
+              Dismiss
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
 
-      <Tabs value={section} onValueChange={value => { setSection(value as Section); setNotice(null); }}>
-        <TabsList className="mb-4 h-auto gap-1 bg-muted/40">
+      <Tabs value={section} onValueChange={value => { setSection(value as Section); setNotice(null); }} className="gap-4">
+        <TabsList>
           {SECTIONS.map(s => (
-            <TabsTrigger key={s.key} value={s.key} className="text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+            <TabsTrigger key={s.key} value={s.key} className="text-xs">
               {s.label}
             </TabsTrigger>
           ))}

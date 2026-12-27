@@ -7,10 +7,11 @@
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useStaffAssets } from "@web/features/assets/useStaffAssets";
+import { AssetTagBadge } from "@web/features/assets/assetBadges";
 import { Button } from "@web/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@web/components/ui/card";
 import { cn } from "@web/components/ui/utils";
-import { CheckCircle, QrCode, Printer } from "lucide-react";
+import { Check, QrCode, Printer } from "lucide-react";
 
 /** Lists the non-disposed assets for selection and prints the selected tags in a new window. Takes no props. */
 export function QrTagsPage() {
@@ -161,68 +162,138 @@ export function QrTagsPage() {
     `);
     printWindow.document.close();
   };
+
+  const allSelected = qrAssets.length > 0 && selectedQR.length === qrAssets.length;
+
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">QR Tags</h1>
+    <div className="flex flex-col gap-6">
+      <div className="pb-4 border-b border-border">
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">QR Tags</h1>
         <p className="text-muted-foreground text-sm">Pick assets and print their QR tags.</p>
       </div>
-      <div className="flex gap-4">
-        <Card className="flex-1 overflow-hidden p-0">
-          <CardHeader className="px-5 py-4 border-b border-border flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-sm">Select Assets</CardTitle>
-            <Button variant="ghost" size="sm" className="text-xs text-primary" onClick={() => setSelectedQR(qrAssets.map(a => a.id))}>Select All</Button>
+
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
+        <Card className="w-full lg:flex-1 min-w-0 overflow-hidden p-0 gap-0">
+          <CardHeader className="px-5 py-4 border-b border-border flex-row items-center justify-between gap-3">
+            <CardTitle className="text-sm font-semibold">Select Assets</CardTitle>
+            {qrAssets.length > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-primary"
+                onClick={() => setSelectedQR(allSelected ? [] : qrAssets.map(a => a.id))}
+              >
+                {allSelected ? "Clear Selection" : "Select All"}
+              </Button>
+            )}
           </CardHeader>
-          {qrAssets.map(asset => (
-            <div key={asset.id} onClick={() => toggleQR(asset.id)}
-              className={cn("flex items-center gap-3 px-5 py-3 cursor-pointer border-b border-border last:border-0 transition-colors", selectedQR.includes(asset.id) ? "bg-emerald-50" : "hover:bg-muted/30")}>
-              <div className={cn("w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0", selectedQR.includes(asset.id) ? "border-primary bg-primary" : "border-border bg-background")}>
-                {selectedQR.includes(asset.id) && <CheckCircle size={10} className="text-white" />}
-              </div>
-              <div className="flex-1"><p className="text-xs font-semibold text-foreground">{asset.name}</p><p className="text-[10px] text-muted-foreground">{asset.id} · {asset.lab} · {asset.location}</p></div>
-              <QrCode size={14} className="text-muted-foreground" />
+
+          {qrAssets.length === 0 ? (
+            <div className="py-12 px-5 text-center text-sm text-muted-foreground">
+              No active assets available for QR tagging.
             </div>
-          ))}
+          ) : (
+            <div className="divide-y divide-border">
+              {qrAssets.map(asset => {
+                const isSelected = selectedQR.includes(asset.id);
+                return (
+                  <button
+                    key={asset.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={isSelected}
+                    onClick={() => toggleQR(asset.id)}
+                    className={cn(
+                      "w-full text-left flex items-center gap-3 px-5 py-3.5 cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]",
+                      isSelected ? "bg-secondary" : "hover:bg-muted/40"
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors duration-150",
+                        isSelected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card"
+                      )}
+                    >
+                      {isSelected && <Check className="size-3" strokeWidth={2.5} />}
+                    </span>
+                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                      <p className="text-sm font-medium text-foreground truncate">{asset.name}</p>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                        <AssetTagBadge tag={asset.id} />
+                        {asset.lab && <span>{asset.lab}</span>}
+                        {asset.location && <span>{asset.location}</span>}
+                      </div>
+                    </div>
+                    <QrCode className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </Card>
 
-        <div className="w-72 flex-shrink-0 flex flex-col gap-3">
-          <Card className="flex-1">
-            <CardHeader><CardTitle className="text-sm">Tag Preview</CardTitle></CardHeader>
-            <CardContent>
-              {selectedQR.length === 0
-                ? <div className="flex flex-col items-center py-8 text-muted-foreground gap-2"><QrCode size={36} /><p className="text-xs">Select assets to preview</p></div>
-                : <div className="flex flex-col gap-3 max-h-72 overflow-y-auto">
+        <div className="w-full lg:w-80 shrink-0 flex flex-col gap-3">
+          <Card className="flex-1 gap-0">
+            <CardHeader className="pb-3 border-b border-border">
+              <CardTitle className="text-sm font-semibold">Tag Preview</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4">
+              {selectedQR.length === 0 ? (
+                <div className="flex flex-col items-center py-8 text-muted-foreground gap-2 text-center">
+                  <QrCode className="size-8 opacity-60" strokeWidth={1.5} aria-hidden="true" />
+                  <p className="text-xs">Select assets to preview tags</p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3 max-h-80 overflow-y-auto pr-1">
                   {selectedQR.map(id => {
-                    const a = qrAssets.find(x => x.id === id)!;
+                    const a = qrAssets.find(x => x.id === id);
+                    if (!a) return null;
                     return (
-                      <div key={id} className="border-2 border-foreground rounded-lg p-2.5">
-                        <div className="flex gap-2">
-                          <div className="w-14 h-14 bg-white rounded flex items-center justify-center flex-shrink-0 p-1 border border-border">
+                      <div key={id} className="border border-foreground/70 rounded-lg p-3 bg-card">
+                        <div className="flex gap-3 items-start">
+                          <div className="size-14 bg-card rounded flex items-center justify-center shrink-0 p-1 border border-border">
                             <QRCodeSVG
                               id={`qr-svg-${a.id}`}
                               value={`https://adric.dlsu.edu.ph/assets/${a.id}`}
                               size={48}
-                              bgColor={"#ffffff"}
-                              fgColor={"#111111"}
-                              level={"M"}
+                              bgColor="#ffffff"
+                              fgColor="#111111"
+                              level="M"
                             />
                           </div>
-                          <div>
-                            <p className="text-[9px] font-extrabold text-foreground leading-snug">{a.name}</p>
-                            <p className="text-[8px] text-muted-foreground">{a.id}</p>
-                            <p className="text-[8px] text-muted-foreground">{a.lab} · {a.location}</p>
-                            <p className="text-[7px] text-primary/70 font-mono mt-0.5 select-all">adric.dlsu.edu.ph/assets/{a.id}</p>
+                          <div className="min-w-0 flex flex-col gap-0.5">
+                            <p className="text-xs font-semibold text-foreground leading-snug break-words">{a.name}</p>
+                            <p className="text-xs font-mono text-muted-foreground tabular-nums">{a.id}</p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {[a.lab, a.location].filter(Boolean).join(", ")}
+                            </p>
+                            <p className="text-xs text-primary font-mono truncate select-all">
+                              adric.dlsu.edu.ph/assets/{a.id}
+                            </p>
                           </div>
                         </div>
-                        <p className="text-center text-[7px] text-muted-foreground tracking-wide mt-2 pt-1.5 border-t border-border">DLSU CCS AdRIC BEGA</p>
+                        <p className="text-center text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
+                          DLSU CCS AdRIC BEGA
+                        </p>
                       </div>
                     );
                   })}
                 </div>
-              }
+              )}
             </CardContent>
           </Card>
-          <Button disabled={!selectedQR.length} onClick={handlePrintTags} className="w-full gap-2 bg-[#005A36] hover:bg-[#004225] text-white"><Printer size={13} />Print {selectedQR.length > 0 ? `${selectedQR.length} Tag${selectedQR.length > 1 ? "s" : ""}` : "Tags"}</Button>
+
+          <Button
+            type="button"
+            disabled={selectedQR.length === 0}
+            onClick={handlePrintTags}
+            className="w-full min-h-11"
+          >
+            <Printer className="size-4" aria-hidden="true" />
+            Print {selectedQR.length > 0 ? `${selectedQR.length} Tag${selectedQR.length > 1 ? "s" : ""}` : "Tags"}
+          </Button>
         </div>
       </div>
     </div>
