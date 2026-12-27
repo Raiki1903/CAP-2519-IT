@@ -5,12 +5,14 @@
  * Used by: the IT Admin's Approvals page.
  */
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { USER_TYPE_LABELS } from "@shared/constants/signUp";
 import { DATABASE_ROLES, DATABASE_ROLE_LABELS, type DatabaseRole } from "@shared/enums/role";
 import type { LookupLab } from "@shared/types/lookups";
 import type { User } from "@shared/types/users";
 import * as usersApi from "@web/api/users.api";
 import { LabMultiSelect } from "@web/features/labs/LabMultiSelect";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
 import { Label } from "@web/components/ui/label";
@@ -68,30 +70,35 @@ export function ApproveSignUpDialog({ user, labs, onClose, onApproved }: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="approve-role" className="text-xs font-bold">Role</Label>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="approve-role">Role</Label>
             <Select value={role} onValueChange={value => setRole(value as DatabaseRole)} disabled={submitting}>
-              <SelectTrigger id="approve-role" className="h-9 text-xs">
+              <SelectTrigger id="approve-role">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {DATABASE_ROLES.map(value => (
-                  <SelectItem key={value} value={value} className="text-xs">{DATABASE_ROLE_LABELS[value]}</SelectItem>
+                  <SelectItem key={value} value={value}>{DATABASE_ROLE_LABELS[value]}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-bold">
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium leading-none text-foreground">
               Labs {role === "RESEARCHER" ? "(at least one)" : "(optional for this role)"}
-            </Label>
+            </p>
             <LabMultiSelect labs={labs} value={centerIds} onChange={setCenterIds} idPrefix="approve" disabled={submitting} />
-            {needsLab && <p className="text-[11px] text-red-600">Choose at least one lab for a Researcher.</p>}
+            {needsLab && <p className="text-xs text-destructive">Choose at least one lab for a Researcher.</p>}
           </div>
 
-          {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>

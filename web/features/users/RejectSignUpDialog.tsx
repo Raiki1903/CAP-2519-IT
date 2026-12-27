@@ -5,9 +5,11 @@
  * Used by: the IT Admin's Approvals page.
  */
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { REJECT_REMARKS_MAX_LENGTH } from "@shared/constants/signUp";
 import type { User } from "@shared/types/users";
 import * as usersApi from "@web/api/users.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
 import { Label } from "@web/components/ui/label";
@@ -40,7 +42,7 @@ export function RejectSignUpDialog({ user, onClose, onRejected }: {
     try {
       const data = await usersApi.rejectSignUp(user.userId, { remarks: remarks.trim() || null });
       if (!data.success) {
-        setError(data.error ?? "Could not reject this sign-up. Try again.");
+        setError(data.error ?? "Could not decline this sign-up. Try again.");
         return;
       }
       onRejected(user.userId);
@@ -55,34 +57,38 @@ export function RejectSignUpDialog({ user, onClose, onRejected }: {
     <Dialog open onOpenChange={open => { if (!open && !submitting) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Reject sign-up</DialogTitle>
+          <DialogTitle>Decline sign-up</DialogTitle>
           <DialogDescription>
             {user.firstName} {user.lastName} will not be able to log in, and will see that the sign-up was not approved.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="reject-remarks" className="text-xs font-bold">Remarks (optional)</Label>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="reject-remarks">Remarks (optional)</Label>
           <Textarea
             id="reject-remarks"
             value={remarks}
             onChange={e => setRemarks(e.target.value)}
             disabled={submitting}
             rows={4}
-            className="text-xs"
             aria-invalid={tooLong}
           />
-          <p className={tooLong ? "text-[11px] text-red-600 font-semibold" : "text-[11px] text-muted-foreground"}>
+          <p className={tooLong ? "text-xs text-destructive font-medium tabular-nums" : "text-xs text-muted-foreground tabular-nums"}>
             {length} / {REJECT_REMARKS_MAX_LENGTH}
             {tooLong && ` Remarks must be at most ${REJECT_REMARKS_MAX_LENGTH} characters.`}
           </p>
-          {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={submitting}>Cancel</Button>
           <Button variant="destructive" onClick={reject} disabled={submitting || tooLong}>
-            {submitting ? "Rejecting..." : "Confirm"}
+            {submitting ? "Declining..." : "Decline Sign-up"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -11,10 +11,12 @@ import * as assetsApi from "@web/api/assets.api";
 import type { AssetUpdateInput } from "@shared/types/assets";
 import { useFormLookups } from "@web/features/lookups/useLookups";
 import { compressImage, ASSET_PHOTO_MAX_SIDE, PHOTO_UNREADABLE_MESSAGE } from "@web/features/images/compressImage";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@web/components/ui/dialog";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
+import { cn } from "@web/components/ui/utils";
 import { Trash2 } from "lucide-react";
 
 /** The form's values: text inputs hold text, pickers hold an id as text ("" for none). */
@@ -66,7 +68,7 @@ function bodyValue(field: keyof EditForm, value: string): unknown {
   return value === "" ? null : value;
 }
 
-const SELECT_CLASS = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const SELECT_CLASS = "flex h-9 w-full rounded-md border border-input bg-input-background px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-1";
 
 /**
  * Edits one asset's master data and saves it through assetsApi.updateAssetRaw(), sending only the fields that changed.
@@ -114,93 +116,118 @@ export function EditAssetDialog({ asset, onClose, onSave }: { asset: any; onClos
       onSave(result.asset);
       onClose();
     } catch (err: any) {
-      console.error("❌ Asset update failed:", err);
+      console.error("Asset update failed:", err);
       setError(err.message || "Could not reach the server. Please try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  const text = (field: keyof EditForm, label: string, extra = "", span = false) => (
-    <div className={span ? "flex flex-col gap-1.5 col-span-2" : "flex flex-col gap-1.5"}>
-      <Label className="text-xs font-bold text-foreground">{label}</Label>
-      <Input value={form[field]} onChange={set(field)} className={`text-xs ${extra}`} />
-    </div>
-  );
+  const text = (field: keyof EditForm, label: string, extra = "", span = false) => {
+    const id = `edit-asset-${field}`;
+    return (
+      <div className={cn("flex flex-col gap-1.5", span && "sm:col-span-2")}>
+        <Label htmlFor={id} className="text-xs font-medium text-foreground">{label}</Label>
+        <Input id={id} value={form[field]} onChange={set(field)} className={cn("text-sm", extra)} />
+      </div>
+    );
+  };
 
   return (
     <Dialog open={!!asset} onOpenChange={open => { if (!open) onClose(); }}>
       <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-sm font-bold text-foreground">Edit Asset: {asset?.id}</DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
+          <DialogTitle>Edit Asset: {asset?.id}</DialogTitle>
+          <DialogDescription>
             Correct this asset's details. Status, holder, location, and condition change through their own steps.
           </DialogDescription>
         </DialogHeader>
-        {lookupsFailed && <p className="text-xs text-red-600 font-semibold px-1">Could not load the options. Reload the page.</p>}
-        <div className="grid grid-cols-2 gap-3 py-3">
+
+        {lookupsFailed && (
+          <Alert variant="destructive">
+            <AlertDescription>Could not load the options. Reload the page.</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2">
           {text("name", "Asset Name", "", true)}
-          {text("serialNumber", "Serial Number", "font-mono")}
+          {text("serialNumber", "Serial Number", "font-mono tabular-nums")}
           {text("manufacturer", "Manufacturer")}
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Category</Label>
-            <select value={form.category} onChange={set("category")} className={SELECT_CLASS}>
+            <Label htmlFor="edit-asset-category" className="text-xs font-medium text-foreground">Category</Label>
+            <select id="edit-asset-category" value={form.category} onChange={set("category")} className={SELECT_CLASS}>
               {categoryOptions.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
           </div>
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Funding Source</Label>
-            <select value={form.fundingSourceId} onChange={set("fundingSourceId")} className={SELECT_CLASS}>
+            <Label htmlFor="edit-asset-fundingSourceId" className="text-xs font-medium text-foreground">Funding Source</Label>
+            <select id="edit-asset-fundingSourceId" value={form.fundingSourceId} onChange={set("fundingSourceId")} className={SELECT_CLASS}>
               <option value="">None</option>
               {(lookups?.fundingSources ?? []).map(f => <option key={f.fundingSourceId} value={String(f.fundingSourceId)}>{f.name}</option>)}
             </select>
           </div>
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Acquisition Value (₱)</Label>
-            <Input type="number" min={0} value={form.acquisitionValue} onChange={set("acquisitionValue")} className="text-xs" />
+            <Label htmlFor="edit-asset-acquisitionValue" className="text-xs font-medium text-foreground">Acquisition Value (PHP)</Label>
+            <Input
+              id="edit-asset-acquisitionValue"
+              type="number"
+              min={0}
+              value={form.acquisitionValue}
+              onChange={set("acquisitionValue")}
+              className="text-sm tabular-nums"
+            />
           </div>
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Owning Project</Label>
-            <select value={form.projectId} onChange={set("projectId")} className={SELECT_CLASS}>
+            <Label htmlFor="edit-asset-projectId" className="text-xs font-medium text-foreground">Owning Project</Label>
+            <select id="edit-asset-projectId" value={form.projectId} onChange={set("projectId")} className={SELECT_CLASS}>
               <option value="">None</option>
               {(lookups?.projects ?? []).map(p => <option key={p.projectId} value={String(p.projectId)}>{p.code}: {p.name}</option>)}
             </select>
           </div>
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Procurement Date</Label>
-            <Input type="date" value={form.procurementDate} onChange={set("procurementDate")} className="text-xs" />
+            <Label htmlFor="edit-asset-procurementDate" className="text-xs font-medium text-foreground">Procurement Date</Label>
+            <Input id="edit-asset-procurementDate" type="date" value={form.procurementDate} onChange={set("procurementDate")} className="text-sm tabular-nums" />
           </div>
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Warranty Expiration</Label>
-            <Input type="date" value={form.warrantyExpiry} onChange={set("warrantyExpiry")} className="text-xs" />
+            <Label htmlFor="edit-asset-warrantyExpiry" className="text-xs font-medium text-foreground">Warranty Expiration</Label>
+            <Input id="edit-asset-warrantyExpiry" type="date" value={form.warrantyExpiry} onChange={set("warrantyExpiry")} className="text-sm tabular-nums" />
           </div>
+
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-bold text-foreground">Home Lab</Label>
-            <select value={form.centerId} onChange={set("centerId")} className={SELECT_CLASS}>
+            <Label htmlFor="edit-asset-centerId" className="text-xs font-medium text-foreground">Home Lab</Label>
+            <select id="edit-asset-centerId" value={form.centerId} onChange={set("centerId")} className={SELECT_CLASS}>
               {(lookups?.labs ?? []).map(l => <option key={l.centerId} value={String(l.centerId)}>{l.code} ({l.campusLabel})</option>)}
             </select>
           </div>
+
           {text("homeRoom", "Home Room")}
-          {text("itsPropertyTag", "ITS Property Tag", "font-mono")}
-          {text("tsgTag", "TSG Tag", "font-mono")}
+          {text("itsPropertyTag", "ITS Property Tag", "font-mono tabular-nums")}
+          {text("tsgTag", "TSG Tag", "font-mono tabular-nums")}
           {text("accessories", "Accessories", "", true)}
 
-          <div className="flex flex-col gap-1.5 col-span-2 border-t border-border pt-2 mt-1">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-bold text-foreground">Asset Photo (.jpg or .png only)</Label>
+          <div className="flex flex-col gap-2 sm:col-span-2 border-t border-border pt-3 mt-1">
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="edit-asset-photo" className="text-xs font-medium text-foreground">Asset Photo (.jpg or .png)</Label>
               {form.imageUrl && (
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => setForm({ ...form, imageUrl: "" })}
-                  className="text-[10px] h-6 px-2 text-red-600 border-red-200 hover:bg-red-50"
+                  className="text-destructive border-destructive/30 hover:bg-destructive-subtle"
                 >
-                  <Trash2 size={10} className="mr-1" /> Remove Photo
+                  <Trash2 className="size-4" aria-hidden="true" /> Remove Photo
                 </Button>
               )}
             </div>
             <Input
+              id="edit-asset-photo"
               type="file"
               accept=".jpg,.jpeg,.png"
               onChange={async e => {
@@ -208,7 +235,7 @@ export function EditAssetDialog({ asset, onClose, onSave }: { asset: any; onClos
                 const file = input.files?.[0];
                 if (!file) return;
                 if (!/\.(jpg|jpeg|png)$/i.test(file.name)) {
-                  alert("Security Error: Only valid .jpg and .png image files are permitted!");
+                  setError("Only .jpg and .png image files are allowed.");
                   input.value = "";
                   return;
                 }
@@ -222,20 +249,26 @@ export function EditAssetDialog({ asset, onClose, onSave }: { asset: any; onClos
                   input.value = "";
                 }
               }}
-              className="text-xs w-full text-slate-500 cursor-pointer"
+              className="text-xs text-muted-foreground cursor-pointer"
             />
             {form.imageUrl && (
-              <div className="mt-2 flex items-center gap-3 bg-muted/20 p-2 rounded-lg border border-border">
-                <img src={form.imageUrl} alt="Asset Preview" className="w-12 h-12 object-cover rounded border" />
-                <p className="text-[10px] text-muted-foreground">Photo set. It shows on every card and drawer after saving.</p>
+              <div className="flex items-center gap-3 bg-muted/30 p-2 rounded-lg border border-border">
+                <img src={form.imageUrl} alt="Asset preview" className="size-12 object-cover rounded border border-border" />
+                <p className="text-xs text-muted-foreground">Photo set. It shows on every card and detail view after saving.</p>
               </div>
             )}
           </div>
         </div>
-        {error && <p className="text-xs text-red-600 font-semibold px-1">{error}</p>}
-        <DialogFooter className="gap-2 mt-4">
-          <Button variant="outline" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={handleSave} disabled={saving} className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold">
+
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <DialogFooter className="gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>Cancel</Button>
+          <Button type="button" size="sm" onClick={handleSave} disabled={saving}>
             {saving ? "Saving..." : "Save Changes"}
           </Button>
         </DialogFooter>

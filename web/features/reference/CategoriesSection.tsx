@@ -11,6 +11,7 @@ import type { ReferenceCategory } from "@shared/types/reference";
 import * as referenceApi from "@web/api/reference.api";
 import { forgetFormLookups } from "@web/features/lookups/useLookups";
 import { useReferenceList } from "./useReferenceList";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
@@ -77,7 +78,7 @@ function CategoryDialog({ category, onClose, onSaved }: {
     <Dialog open onOpenChange={open => { if (!open && !saving) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{category ? "Edit category" : "Add category"}</DialogTitle>
+          <DialogTitle>{category ? "Edit Category" : "Add Category"}</DialogTitle>
           <DialogDescription>
             {category
               ? `The code ${category.code} stays the same: the assets keep it.`
@@ -85,29 +86,49 @@ function CategoryDialog({ category, onClose, onSaved }: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="category-label" className="text-xs font-bold">Label</Label>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="category-label" className="text-xs font-medium">Label</Label>
             <Input id="category-label" value={label} maxLength={100} onChange={e => setLabel(e.target.value)} disabled={saving} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="category-life" className="text-xs font-bold">Useful life (years)</Label>
-            <Input id="category-life" type="number" min={1} max={50} step={1} value={usefulLife} onChange={e => setUsefulLife(e.target.value)} disabled={saving} />
-            <p className="text-[11px] text-muted-foreground">{USEFUL_LIFE_HINT}</p>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="category-life" className="text-xs font-medium">Useful life (years)</Label>
+            <Input
+              id="category-life"
+              type="number"
+              min={1}
+              max={50}
+              step={1}
+              value={usefulLife}
+              onChange={e => setUsefulLife(e.target.value)}
+              disabled={saving}
+              className="tabular-nums"
+            />
+            <p className="text-xs text-muted-foreground">{USEFUL_LIFE_HINT}</p>
           </div>
           {category && (
-            <div className="flex items-center gap-2">
-              <Switch id="category-active" checked={isActive} onCheckedChange={setIsActive} disabled={saving} />
-              <Label htmlFor="category-active" className="text-xs font-bold">Active</Label>
-              <span className="text-[11px] text-muted-foreground">An inactive category is not offered for a new asset. Assets that have it keep it.</span>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2">
+                <Switch id="category-active" checked={isActive} onCheckedChange={setIsActive} disabled={saving} />
+                <Label htmlFor="category-active" className="text-xs font-medium">Active</Label>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                An inactive category is not offered for a new asset. Assets that have it keep it.
+              </p>
             </div>
           )}
-          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button onClick={save} disabled={saving || label.trim() === ""}>{saving ? "Saving..." : category ? "Save" : "Add category"}</Button>
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button type="button" onClick={save} disabled={saving || label.trim() === ""}>
+            {saving ? "Saving..." : category ? "Save" : "Add Category"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -132,38 +153,44 @@ export function CategoriesSection({ onNotice }: { onNotice: (message: string) =>
   };
 
   return (
-    <div>
-      <div className="mb-3 flex justify-end">
-        <Button size="sm" onClick={() => setEditing("new")}>Add category</Button>
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <Button type="button" size="sm" onClick={() => setEditing("new")}>Add Category</Button>
       </div>
-      {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
-              {["Label", "Code", "Useful life", "Assets", "Active", "Actions"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+            <TableRow>
+              {["Label", "Code", "Useful life", "Assets", "Status", "Actions"].map(h => (
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground text-xs">
+                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground text-sm">
                   {loading ? "Loading categories..." : "No categories yet."}
                 </TableCell>
               </TableRow>
             ) : rows.map(c => (
               <TableRow key={c.code}>
-                <TableCell className="text-xs font-semibold">{c.label}</TableCell>
-                <TableCell className="text-xs font-mono">{c.code}</TableCell>
-                <TableCell className="text-xs">{c.usefulLifeYears} {c.usefulLifeYears === 1 ? "year" : "years"}</TableCell>
-                <TableCell className="text-xs">{c.assetCount}</TableCell>
-                <TableCell className="text-xs">
-                  <Badge variant={c.isActive ? "default" : "secondary"} className="text-[10px]">{c.isActive ? "Active" : "Inactive"}</Badge>
+                <TableCell className="text-sm font-medium text-foreground">{c.label}</TableCell>
+                <TableCell className="text-xs font-mono text-muted-foreground">{c.code}</TableCell>
+                <TableCell className="text-sm tabular-nums">{c.usefulLifeYears} {c.usefulLifeYears === 1 ? "year" : "years"}</TableCell>
+                <TableCell className="text-sm tabular-nums">{c.assetCount}</TableCell>
+                <TableCell>
+                  <Badge variant={c.isActive ? "success" : "secondary"}>
+                    {c.isActive ? "Active" : "Inactive"}
+                  </Badge>
                 </TableCell>
                 <TableCell>
-                  <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setEditing(c)}>Edit</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setEditing(c)}>Edit</Button>
                 </TableCell>
               </TableRow>
             ))}

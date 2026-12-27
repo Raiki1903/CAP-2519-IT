@@ -13,20 +13,21 @@ import { useServerData, holderLabel, type DisposalDetails } from "@web/state/ser
 import * as assetsApi from "@web/api/assets.api";
 import * as maintenanceApi from "@web/api/maintenance.api";
 import { otherIssueTypeId, useFormLookups } from "@web/features/lookups/useLookups";
-import { motion, AnimatePresence } from "motion/react";
 import {
-  X, Wrench, CornerUpLeft, Printer,
+  Wrench, CornerUpLeft, Printer,
   Tag, MapPin, Building2, Calendar, Activity, Bookmark, Clock, Wallet, TrendingDown
 } from "lucide-react";
 import { AssetImagePlaceholder } from "./AssetImagePlaceholder";
-import { assetStatusLabel } from "./assetBadges";
+import { AssetStatusBadge, AssetTagBadge } from "./assetBadges";
 import { AssetTsgSteps } from "./AssetTsgSteps";
 import { AssetRemarks } from "./AssetRemarks";
 import { ReturnForm } from "@web/features/returns/ReturnForm";
 import { RepairForm } from "@web/features/repairs/RepairForm";
 import { LoanForm } from "@web/features/loans/LoanForm";
+import { Alert, AlertDescription, AlertTitle } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Badge } from "@web/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
 import { Separator } from "@web/components/ui/separator";
 import { cn } from "@web/components/ui/utils";
 import { QRCodeSVG } from "qrcode.react";
@@ -86,20 +87,11 @@ export interface AssetDetail {
 
 type FormView = "detail" | "return" | "repair" | "loan";
 
-const viewTitles: Record<FormView, string> = {
-  detail: "Details",
-  return: "Asset Return",
+const VIEW_TITLES: Record<FormView, string | null> = {
+  detail: null,
+  return: "Return Asset",
   repair: "Request Repair",
-  loan: "Request Loan",
-};
-
-const STATUS_CLASS: Record<string, string> = {
-  AVAILABLE: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  ON_LOAN: "bg-blue-50   text-blue-700   border-blue-200",
-  MAINTENANCE: "bg-amber-50  text-amber-700  border-amber-200",
-  PENDING_RETIREMENT: "bg-orange-50 text-orange-700 border-orange-200",
-  RETIRED: "bg-red-50    text-red-700    border-red-200",
-  MISSING: "bg-slate-100 text-slate-700  border-slate-300",
+  loan: "Request a Loan",
 };
 
 interface Props {
@@ -109,7 +101,7 @@ interface Props {
 
 /**
  * Shows one asset, with its current custodian under the name and its asset history, and switches between its detail view and the request forms.
- * The buttons depend on role and status: a Custodian can request a loan (Active),
+ * The buttons depend on role and status: a Custodian can request a loan (Available),
  * a repair or return (On Loan); Staff can send it to maintenance, and record its return
  * when it is On Loan or Overdue; a Lab Head sees the details and the history, with no buttons. Calls assetsApi.getAssetHistory() and
  * reloads the shared loan list (reloadLoans) when it opens.
@@ -170,7 +162,11 @@ export function AssetDetailModal({ asset: propAsset, onClose }: Props) {
     }
   };
 
-  const resetAndClose = () => { setView("detail"); onClose(); };
+  const resetAndClose = () => {
+    setView("detail");
+    setFlagError(null);
+    onClose();
+  };
   const goBack = () => setView("detail");
 
   // The history loads as soon as the modal opens, so the detail screen can show it.
@@ -191,17 +187,11 @@ export function AssetDetailModal({ asset: propAsset, onClose }: Props) {
     }
   }, [propAsset?.id, reloadLoans]);
 
-  // Close the modal when the user presses Escape. (issue #119)
+  // Reset form view whenever a different asset opens.
   useEffect(() => {
-    if (!asset) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        resetAndClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [asset]);
+    setView("detail");
+    setFlagError(null);
+  }, [propAsset?.id]);
 
   // Every step, newest first, for the history on the detail screen.
   const newestFirstEvents = [...historyEvents].reverse();
@@ -235,20 +225,16 @@ export function AssetDetailModal({ asset: propAsset, onClose }: Props) {
   // A custodian never sees who filed someone else's request, only that one exists. (D2)
   const requestPendingTile = (
     <Button
+      type="button"
       variant="outline"
       disabled
       title={isOwnPendingRequest
         ? `Your ${pendingRequest?.kind} request for this asset is waiting for a decision.`
         : "Another user already has a pending request for this asset."}
-      className="w-full h-auto flex-col py-4 px-2 gap-2 text-muted-foreground"
+      className="w-full min-h-11 py-3 px-4 gap-2 text-muted-foreground"
     >
-      <Clock size={20} />
-      <span
-        className="text-[10px] font-extrabold leading-tight text-center"
-        style={{ fontFamily: "'Montserrat', sans-serif" }}
-      >
-        {isOwnPendingRequest ? <>Your request<br />is pending</> : <>Requested by<br />another user</>}
-      </span>
+      <Clock className="size-4" aria-hidden="true" />
+      <span>{isOwnPendingRequest ? "Your request is pending" : "Requested by another user"}</span>
     </Button>
   );
 
@@ -264,439 +250,343 @@ export function AssetDetailModal({ asset: propAsset, onClose }: Props) {
   const presentValueAmount = asset && "presentValue" in asset ? asset.presentValue : null;
   const usefulLifeYears = asset && "usefulLifeYears" in asset ? asset.usefulLifeYears : null;
 
-  const metaRows: { icon: typeof Tag; label: string; value: string; hint?: string }[] = asset ? [
-    { icon: Tag, label: "Serial No.", value: asset.serial ?? "—" },
-    { icon: Tag, label: "Property Tag", value: asset.id },
+  const metaRows: { icon: typeof Tag; label: string; value: string; hint?: string; tabular?: boolean }[] = asset ? [
+    { icon: Tag, label: "Serial No.", value: asset.serial ?? "-", tabular: true },
+    { icon: Tag, label: "Property Tag", value: asset.id, tabular: true },
     { icon: Building2, label: "Funding Source", value: asset.funding || "DOST" },
     { icon: Bookmark, label: "Owning Project", value: project ? `${project.code}: ${project.name}` : "None" },
     { icon: Activity, label: "Condition", value: descriptiveCond },
-    { icon: MapPin, label: "Campus", value: asset.location ?? "—" },
-    { icon: MapPin, label: "Current Location", value: asset.currentLocation ?? asset.location ?? "—" },
-    { icon: Building2, label: "Lab", value: asset.lab ?? "—" },
-    { icon: Wallet, label: "Acquisition Value", value: acquisitionValue !== null ? peso(acquisitionValue) : "—" },
+    { icon: MapPin, label: "Campus", value: asset.location ?? "-" },
+    { icon: MapPin, label: "Current Location", value: asset.currentLocation ?? asset.location ?? "-" },
+    { icon: Building2, label: "Lab", value: asset.lab ?? "-" },
+    { icon: Wallet, label: "Acquisition Value", value: acquisitionValue !== null ? peso(acquisitionValue) : "-", tabular: true },
     {
-      icon: TrendingDown, label: "Present Value", value: presentValueAmount !== null ? peso(presentValueAmount) : "—",
+      icon: TrendingDown,
+      label: "Present Value",
+      value: presentValueAmount !== null ? peso(presentValueAmount) : "-",
       hint: usefulLifeYears !== null ? `Straight-line, ${usefulLifeYears}-year life` : undefined,
+      tabular: true,
     },
-    { icon: Calendar, label: "Procured", value: asset.procured ?? "—" },
-    { icon: Calendar, label: "Warranty Exp.", value: asset.warranty ?? "—" },
+    { icon: Calendar, label: "Procured", value: asset.procured ?? "-", tabular: true },
+    { icon: Calendar, label: "Warranty Exp.", value: asset.warranty ?? "-", tabular: true },
   ] : [];
 
-  // Title for each view
-  const viewTitles: Record<FormView, string | null> = {
-    detail: null,
-      return: "Return Asset",
-    repair: "Request Repair",
-    loan: "Request a Loan",
-  };
+  const serviceRemarks =
+    (asset as any)?.remarks ||
+    (asset as any)?.tsgRemarks ||
+    (asset as any)?.itsRemarks ||
+    asset?.description ||
+    "";
 
   return (
-    <AnimatePresence onExitComplete={() => setView("detail")}>
+    <Dialog open={!!asset} onOpenChange={(open) => { if (!open) resetAndClose(); }}>
       {asset && (
-        <>
-          {/* ── Backdrop ── */}
-          <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={resetAndClose}
-            style={{
-              position: "fixed", inset: 0, zIndex: 50,
-              background: "rgba(17,24,39,0.40)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-            }}
-          />
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
+          {/* Persistent header */}
+          <DialogHeader className="px-6 pt-5 pb-4 pr-12 border-b border-border text-left shrink-0 gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <AssetTagBadge tag={asset.id} />
+              {view === "detail" && (
+                <>
+                  <Badge variant="outline">{asset.category}</Badge>
+                  <AssetStatusBadge status={asset.status} />
+                </>
+              )}
+            </div>
+            <DialogTitle className="text-lg font-semibold leading-snug text-foreground break-words">
+              {VIEW_TITLES[view] ? `${VIEW_TITLES[view]}: ${asset.name}` : asset.name}
+            </DialogTitle>
+            {view === "detail" ? (
+              <DialogDescription className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                {asset.manufacturer && <span>Manufacturer: {asset.manufacturer}</span>}
+                <span>
+                  Custodian: <span className="font-medium text-foreground">{holderLabel(asset.custodian, asset.custodianHidden)}</span>
+                </span>
+              </DialogDescription>
+            ) : (
+              <DialogDescription className="text-xs text-muted-foreground">
+                Property tag {asset.id}
+              </DialogDescription>
+            )}
+          </DialogHeader>
 
-          {/* ── Modal card ── */}
-          <motion.div
-            key="modal"
-            initial={{ opacity: 0, scale: 0.94, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 18 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              position: "fixed", inset: 0, zIndex: 51,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              padding: "16px", pointerEvents: "none",
-            }}
-          >
-            <div
-              className="bg-white rounded-2xl shadow-2xl overflow-hidden"
-              style={{
-                pointerEvents: "auto",
-                width: "100%", maxWidth: "min(92vw, 680px)",
-                maxHeight: "90vh", overflowY: "auto",
-                border: "1px solid #E5E7EB",
-              }}
-              onClick={e => e.stopPropagation()}
-            >
-              {/* ── Persistent header ── */}
-              <div className="flex items-start justify-between px-5 pt-5 pb-3 border-b border-border sticky top-0 bg-white z-10">
-                <div className="flex-1 pr-3 min-w-0">
-                  <p className="text-[10px] font-extrabold text-primary tracking-[2px] uppercase mb-0.5">
-                    {asset.id}
-                  </p>
-                  <h2
-                    className="text-foreground text-base font-extrabold leading-tight truncate"
-                    style={{ fontFamily: "'Montserrat', sans-serif" }}
-                  >
-                    {view !== "detail" && (
-                      <span className="text-muted-foreground font-normal mr-1.5 text-sm">
-                        {viewTitles[view]}:
-                      </span>
-                    )}
-                    {asset.name}
-                  </h2>
-                  {view === "detail" && (
-                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                      {asset.manufacturer && (
-                        <span className="text-xs text-muted-foreground">{asset.manufacturer}</span>
-                      )}
-                      {asset.manufacturer && <span className="text-muted-foreground text-xs">·</span>}
-                      <Badge className="text-[10px] bg-muted/60 text-muted-foreground border-border">
-                        {asset.category}
-                      </Badge>
-                      <Badge className={cn("text-[10px]", STATUS_CLASS[asset.status] ?? "bg-muted text-muted-foreground")}>
-                        {assetStatusLabel(asset.status)}
-                      </Badge>
-                    </div>
-                  )}
-                  {/* The holder at a glance; a Custodian sees "Not shown" for someone else's asset, as everywhere else. (D2) */}
-                  {view === "detail" && (
-                    <p className="text-xs text-muted-foreground mt-1.5 truncate">
-                      Custodian: <strong className="text-foreground">{holderLabel(asset.custodian, asset.custodianHidden)}</strong>
-                    </p>
-                  )}
-                </div>
-                <Button
-                  variant="ghost" size="icon"
-                  onClick={resetAndClose}
-                  className="flex-shrink-0 text-muted-foreground"
-                >
-                  <X size={16} />
-                </Button>
-              </div>
-
-              {/* ── Body — animated view transition ── */}
-              <div className="px-5 pb-5 pt-4">
-                <AnimatePresence mode="wait">
-                  {view === "detail" && (
-                    <motion.div
-                      key="detail"
-                      initial={{ opacity: 0, x: -12 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 12 }}
-                      transition={{ duration: 0.18 }}
-                    >
-                      {/* Image + metadata */}
-                      <div className={cn("flex flex-wrap gap-4 mb-5", asset.status === "RETIRED" && "opacity-60 filter grayscale")}>
-                        <div
-                          className="rounded-xl overflow-hidden border border-border flex-shrink-0"
-                          style={{ width: 148 }}
-                        >
-                          <AssetImagePlaceholder category={asset.category} aspectRatio="4/3" imageUrl={asset.image || (asset as any).image_url} />
-                        </div>
-                        <div className="flex-1 min-w-[16rem] grid grid-cols-2 gap-x-4 gap-y-3 content-start">
-                          {metaRows.map(({ icon: Icon, label, value, hint }) => (
-                            <div key={label}>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase flex items-center gap-1 mb-0.5">
-                                <Icon size={8} />{label}
-                              </p>
-                              <p className="text-xs font-semibold text-foreground truncate" title={value}>
-                                {value}
-                              </p>
-                              {hint && <p className="text-[9px] text-muted-foreground/70 mt-0.5">{hint}</p>}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Retirement details card */}
-                      {asset.status === "RETIRED" && (
-                        <div className="bg-red-50/50 border border-red-200/50 rounded-xl p-4 mt-4">
-                          <p className="text-xs font-bold text-red-800">Asset Retired</p>
-                          <p className="text-[10px] text-red-600/80 mt-1">This hardware unit has been permanently retired and is no longer in service.</p>
-                          {asset.disposalDetails && (
-                            <div className="mt-3 text-left border-t border-red-200/30 pt-2.5 space-y-1 font-mono text-[10px] text-red-800">
-                              <p><strong>Retirement ID:</strong> {asset.disposalId}</p>
-                              <p><strong>Retired By:</strong> {asset.disposalDetails.decommissionedBy ?? "Not shown"}</p>
-                              <p><strong>Last Custodian:</strong> {asset.disposalDetails.lastCustodian ?? "Not shown"}</p>
-                              <p><strong>Pathway:</strong> {asset.disposalDetails.disposalPathway}</p>
-                              <p><strong>Justification:</strong> {asset.disposalDetails.breakdownReasons}</p>
-                            </div>
-                          )}
-                          {asset.disposalId && (role === "Staff" || role === "AdRICDirector") && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 text-[10px] font-bold px-2 mt-3 gap-1.5 bg-white"
-                              onClick={() => window.open(`/retirements/${asset.disposalId!.replace(/^RET-/, "")}/record`, "_blank")}
-                            >
-                              <Printer size={12} />
-                              Print Retirement Record
-                            </Button>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Staff technical service remarks */}
-                      <div className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                        <p className="text-[10px] font-extrabold text-slate-700 tracking-[1.5px] uppercase">Staff Service Remarks</p>
-                        <p className="text-xs text-slate-600 leading-relaxed italic bg-white p-2.5 rounded-lg border border-slate-100">
-                          {(asset as any).remarks || asset.tsgRemarks || asset.itsRemarks || asset.description || "Hardware inspected & verified operational. Routine diagnostic check completed with no outstanding hardware faults."}
+          {/* Scrollable body */}
+          <div className="px-6 py-5 overflow-y-auto flex-1">
+            {view === "detail" && (
+              <div className="flex flex-col gap-5">
+                {/* Image and metadata */}
+                <div className={cn("flex flex-wrap gap-5", asset.status === "RETIRED" && "opacity-75")}>
+                  <div className="w-36 rounded-lg overflow-hidden border border-border shrink-0">
+                    <AssetImagePlaceholder category={asset.category} aspectRatio="4/3" imageUrl={asset.image || (asset as any).image_url} />
+                  </div>
+                  <div className="flex-1 min-w-[16rem] grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 content-start">
+                    {metaRows.map(({ icon: Icon, label, value, hint, tabular }) => (
+                      <div key={label} className="min-w-0">
+                        <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{label}</span>
                         </p>
+                        <p
+                          className={cn("text-sm font-medium text-foreground truncate mt-0.5", tabular && "tabular-nums")}
+                          title={value}
+                        >
+                          {value}
+                        </p>
+                        {hint && <p className="text-xs text-muted-foreground mt-0.5">{hint}</p>}
                       </div>
+                    ))}
+                  </div>
+                </div>
 
-                      {/* Remarks, for every role: the server says who may add and who may delete each one. */}
-                      <AssetRemarks assetTag={asset.id} />
-
-                      {/* The asset's history, always shown */}
-                      <div className="mt-4 bg-white border border-slate-200 rounded-xl p-3 text-xs">
-                        <p className="font-extrabold text-slate-700 uppercase tracking-wider text-[10px]">Asset History</p>
-                        <div className="mt-3 pt-3 border-t border-slate-100 space-y-2 font-mono text-[11px] text-slate-600 max-h-56 overflow-y-auto">
-                          {loadingHistory ? (
-                            <p className="text-slate-400 italic py-1">Loading the history…</p>
-                          ) : historyError ? (
-                            <p className="text-red-500 italic py-1">{historyError}</p>
-                          ) : newestFirstEvents.length === 0 ? (
-                            <p className="text-slate-400 italic py-1">Nothing recorded yet.</p>
-                          ) : (
-                            newestFirstEvents.map((e, idx) => (
-                              <div key={idx} className="py-1 border-b border-slate-50 last:border-b-0">
-                                <div className="flex justify-between items-center gap-2">
-                                  <span>{e.label}{e.actor ? <>: <strong>{actorLabel(e.actor)}</strong></> : null}</span>
-                                  <span className="text-[10px] text-slate-400 shrink-0">{new Date(e.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-                                </div>
-                                {e.details && (
-                                  <div className="mt-1.5 bg-white p-2 rounded-lg border border-slate-100 italic text-[11px] text-slate-600">
-                                    "{e.details}"
-                                  </div>
-                                )}
-                              </div>
-                            ))
-                          )}
+                {/* Retirement details */}
+                {asset.status === "RETIRED" && (
+                  <Alert variant="destructive">
+                    <AlertTitle>Asset Retired</AlertTitle>
+                    <AlertDescription className="flex flex-col gap-2">
+                      <p>This hardware unit has been permanently retired and is no longer in service.</p>
+                      {asset.disposalDetails && (
+                        <div className="pt-2 border-t border-destructive/20 flex flex-col gap-1 font-mono text-xs tabular-nums">
+                          <p><span className="font-semibold">Retirement ID:</span> {asset.disposalId}</p>
+                          <p><span className="font-semibold">Retired By:</span> {asset.disposalDetails.decommissionedBy ?? "Not shown"}</p>
+                          <p><span className="font-semibold">Last Custodian:</span> {asset.disposalDetails.lastCustodian ?? "Not shown"}</p>
+                          <p><span className="font-semibold">Pathway:</span> {asset.disposalDetails.disposalPathway}</p>
+                          <p><span className="font-semibold">Justification:</span> {asset.disposalDetails.breakdownReasons}</p>
                         </div>
-                      </div>
+                      )}
+                      {asset.disposalId && (role === "Staff" || role === "AdRICDirector") && (
+                        <div className="pt-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="bg-card"
+                            onClick={() => window.open(`/retirements/${asset.disposalId!.replace(/^RET-/, "")}/record`, "_blank")}
+                          >
+                            <Printer className="size-4" aria-hidden="true" />
+                            Print Retirement Record
+                          </Button>
+                        </div>
+                      )}
+                    </AlertDescription>
+                  </Alert>
+                )}
 
-                      {/* ── Action panel conditional rendering ── */}
-                      {asset.status !== "RETIRED" && (role === "Staff" || role === "Custodian") && (
-                        <>
-                          <Separator className="mb-4" />
+                <Separator />
 
-                          {/* QR tag, Staff only */}
-                          {role === "Staff" && (
-                            <div className="flex items-center gap-4 bg-muted/40 border border-dashed rounded-xl p-3 shadow-sm mb-4">
-                              <div className="bg-white p-1 rounded-lg border flex-shrink-0 shadow-sm">
-                                <QRCodeSVG
-                                  value={`https://adric.dlsu.edu.ph/assets/${asset.id}`}
-                                  size={80}
-                                  level="H"
-                                  includeMargin={true}
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-foreground">QR Tag</p>
-                                <p className="text-[10px] text-muted-foreground mt-0.5 leading-relaxed">
-                                  Link:
-                                  <span className="font-mono text-primary select-all text-[9px] block mt-1 bg-background p-1.5 rounded border border-border truncate">https://adric.dlsu.edu.ph/assets/{asset.id}</span>
-                                </p>
-                              </div>
-                            </div>
-                          )}
+                {/* Staff service remarks */}
+                <section className="flex flex-col gap-1.5">
+                  <h3 className="text-sm font-semibold text-foreground">Staff Service Remarks</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {serviceRemarks || "No remarks recorded"}
+                  </p>
+                </section>
 
-                          <p className="text-[10px] font-extrabold text-muted-foreground tracking-[2px] uppercase mb-3">
-                            Asset Actions
-                          </p>
-                          {pendingRequest && role !== "Custodian" && (
-                            <p className="text-[11px] text-muted-foreground mb-3 flex items-center gap-1.5">
-                              <Clock size={12} />
-                              Pending {pendingRequest.kind} request from <strong className="text-foreground">{pendingRequest.requesterName}</strong>
+                <Separator />
+
+                {/* Remarks, for every role: the server says who may add and who may delete each one. */}
+                <AssetRemarks assetTag={asset.id} />
+
+                <Separator />
+
+                {/* The asset's history, always shown */}
+                <section className="flex flex-col gap-3">
+                  <h3 className="text-sm font-semibold text-foreground">Asset History</h3>
+                  <div className="max-h-56 overflow-y-auto divide-y divide-border text-xs text-muted-foreground">
+                    {loadingHistory ? (
+                      <p className="py-2">Loading history...</p>
+                    ) : historyError ? (
+                      <Alert variant="destructive">
+                        <AlertDescription>{historyError}</AlertDescription>
+                      </Alert>
+                    ) : newestFirstEvents.length === 0 ? (
+                      <p className="py-2">Nothing recorded yet.</p>
+                    ) : (
+                      newestFirstEvents.map((e, idx) => (
+                        <div key={idx} className="py-2.5 first:pt-0 last:pb-0 flex flex-col gap-1">
+                          <div className="flex justify-between items-start gap-3">
+                            <span className="text-foreground">
+                              {e.label}
+                              {e.actor ? <>: <span className="font-medium">{actorLabel(e.actor)}</span></> : null}
+                            </span>
+                            <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
+                              {new Date(e.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            </span>
+                          </div>
+                          {e.details && (
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                              {e.details}
                             </p>
                           )}
-                          <div className="w-full">
-                            {asset.status === "AVAILABLE" ? (
-                              <div className="grid grid-cols-1 gap-2.5">
-                                {/* 0 — Request Loan */}
-                                {role === "Custodian" && pendingRequest && requestPendingTile}
-                                {role === "Custodian" && !pendingRequest && (
-                                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                                    <Button
-                                      className="w-full h-auto flex-col py-4 px-2 gap-2 text-white shadow-sm"
-                                      style={{ background: "#005A36" }}
-                                      onClick={() => setView("loan")}
-                                    >
-                                      <Bookmark size={20} />
-                                      <span
-                                        className="text-[10px] font-extrabold leading-tight text-center"
-                                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                                      >
-                                        Request<br />Loan
-                                      </span>
-                                    </Button>
-                                  </motion.div>
-                                )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </section>
 
-                                {/* Staff direct maintenance */}
-                                {role === "Staff" && currentUser?.staffUnit === "TSG" && (
-                                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                                    <Button
-                                      variant="outline"
-                                      className="w-full h-auto flex-col py-4 px-2 gap-2 text-amber-700 border-amber-300 hover:bg-amber-50 hover:border-amber-500"
-                                      onClick={handleDirectMaintenance}
-                                    >
-                                      <Wrench size={20} />
-                                      <span
-                                        className="text-[10px] font-extrabold leading-tight text-center"
-                                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                                      >
-                                        Flag for<br />Maintenance
-                                      </span>
-                                    </Button>
-                                    {flagError && <p className="text-[10px] text-red-600 mt-1.5 text-center">{flagError}</p>}
-                                  </motion.div>
-                                )}
-                              </div>
-                            ) : asset.status === "MAINTENANCE" ? (
-                              <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-4 flex items-start gap-3">
-                                <Wrench size={18} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                                <div>
-                                  <p className="text-xs font-bold text-amber-800">Asset Under Maintenance</p>
-                                  <p className="text-[11px] text-amber-700 mt-1 leading-relaxed">
-                                    Staff are currently servicing this unit. Repair requests and returns are unavailable until maintenance is completed and the asset is handed back.
-                                  </p>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className={cn("grid gap-2.5", role === "Custodian" && holdsThisAsset ? "grid-cols-2" : canRecordReturn ? "grid-cols-2" : "grid-cols-1")}>
-                                {/* 2a — Request Repair (Form) */}
-                                {(role === "Custodian") && (
-                                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                                    <Button
-                                      variant="outline"
-                                      className="w-full h-auto flex-col py-4 px-2 gap-2 text-amber-700 border-amber-300 hover:bg-amber-50 hover:border-amber-500"
-                                      onClick={() => setView("repair")}
-                                    >
-                                      <Wrench size={20} />
-                                      <span
-                                        className="text-[10px] font-extrabold leading-tight text-center"
-                                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                                      >
-                                        Request<br />Repair
-                                      </span>
-                                    </Button>
-                                  </motion.div>
-                                )}
+                {/* Action panel conditional rendering */}
+                {asset.status !== "RETIRED" && (role === "Staff" || role === "Custodian") && (
+                  <>
+                    <Separator />
 
-                                {/* 2b — Direct Send to Maintenance */}
-                                {role === "Staff" && currentUser?.staffUnit === "TSG" && (
-                                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                                    <Button
-                                      variant="outline"
-                                      className="w-full h-auto flex-col py-4 px-2 gap-2 text-amber-700 border-amber-300 hover:bg-amber-50 hover:border-amber-500"
-                                      onClick={handleDirectMaintenance}
-                                    >
-                                      <Wrench size={20} />
-                                      <span
-                                        className="text-[10px] font-extrabold leading-tight text-center"
-                                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                                      >
-                                        Flag for<br />Maintenance
-                                      </span>
-                                    </Button>
-                                    {flagError && <p className="text-[10px] text-red-600 mt-1.5 text-center">{flagError}</p>}
-                                  </motion.div>
-                                )}
+                    {/* QR tag, Staff only */}
+                    {role === "Staff" && (
+                      <div className="flex items-center gap-4 bg-muted/40 border border-border rounded-lg p-3">
+                        <div className="bg-card p-1.5 rounded-md border border-border shrink-0">
+                          <QRCodeSVG
+                            value={`https://adric.dlsu.edu.ph/assets/${asset.id}`}
+                            size={72}
+                            level="H"
+                            includeMargin={true}
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0 flex flex-col gap-1">
+                          <p className="text-sm font-semibold text-foreground">QR Tag</p>
+                          <p className="text-xs text-muted-foreground">Direct link for label printing and scanning:</p>
+                          <code className="font-mono text-xs text-primary select-all bg-card px-2 py-1 rounded border border-border truncate block">
+                            https://adric.dlsu.edu.ph/assets/{asset.id}
+                          </code>
+                        </div>
+                      </div>
+                    )}
 
-                                {/* 3a: Record Return, Staff, on an asset that is out */}
-                                {canRecordReturn && (
-                                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                                    <Button
-                                      className="w-full h-auto flex-col py-4 px-2 gap-2 text-white"
-                                      style={{ background: "#005A36" }}
-                                      onClick={() => setView("return")}
-                                    >
-                                      <CornerUpLeft size={20} />
-                                      <span
-                                        className="text-[10px] font-extrabold leading-tight text-center"
-                                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                                      >
-                                        Record<br />Return
-                                      </span>
-                                    </Button>
-                                  </motion.div>
-                                )}
+                    <div className="flex flex-col gap-3">
+                      <h3 className="text-sm font-semibold text-foreground">Asset Actions</h3>
+                      {pendingRequest && role !== "Custodian" && (
+                        <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                          <Clock className="size-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            Pending {pendingRequest.kind} request from <span className="font-medium text-foreground">{pendingRequest.requesterName}</span>
+                          </span>
+                        </p>
+                      )}
 
-                                {/* 3: Return Asset, only for the asset's holder */}
-                                {role === "Custodian" && holdsThisAsset && (
-                                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-                                    <Button
-                                      className="w-full h-auto flex-col py-4 px-2 gap-2 text-white"
-                                      style={{ background: "#005A36" }}
-                                      onClick={() => setView("return")}
-                                    >
-                                      <CornerUpLeft size={20} />
-                                      <span
-                                        className="text-[10px] font-extrabold leading-tight text-center"
-                                        style={{ fontFamily: "'Montserrat', sans-serif" }}
-                                      >
-                                        Return<br />Asset
-                                      </span>
-                                    </Button>
-                                  </motion.div>
+                      <div className="w-full">
+                        {asset.status === "AVAILABLE" ? (
+                          <div className="flex flex-col gap-2.5">
+                            {/* Request Loan */}
+                            {role === "Custodian" && pendingRequest && requestPendingTile}
+                            {role === "Custodian" && !pendingRequest && (
+                              <Button
+                                type="button"
+                                className="w-full min-h-11 gap-2"
+                                onClick={() => setView("loan")}
+                              >
+                                <Bookmark className="size-4" aria-hidden="true" />
+                                Request Loan
+                              </Button>
+                            )}
+
+                            {/* Staff direct maintenance */}
+                            {role === "Staff" && currentUser?.staffUnit === "TSG" && (
+                              <div className="flex flex-col gap-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="w-full min-h-11 gap-2 border-warning/40 text-warning-subtle-foreground hover:bg-warning-subtle"
+                                  onClick={handleDirectMaintenance}
+                                >
+                                  <Wrench className="size-4" aria-hidden="true" />
+                                  Flag for Maintenance
+                                </Button>
+                                {flagError && (
+                                  <Alert variant="destructive">
+                                    <AlertDescription>{flagError}</AlertDescription>
+                                  </Alert>
                                 )}
                               </div>
                             )}
                           </div>
-                          {role === "Staff" && currentUser?.staffUnit === "TSG" && <AssetTsgSteps asset={asset} />}
-                        </>
-                      )}
-                    </motion.div>
-                  )}
+                        ) : asset.status === "MAINTENANCE" ? (
+                          <Alert variant="warning">
+                            <Wrench className="size-4" aria-hidden="true" />
+                            <AlertTitle>Asset Under Maintenance</AlertTitle>
+                            <AlertDescription>
+                              Staff are currently servicing this unit. Repair requests and returns are unavailable until maintenance is completed and the asset is handed back.
+                            </AlertDescription>
+                          </Alert>
+                        ) : (
+                          <div className={cn("grid gap-2.5", (role === "Custodian" && holdsThisAsset) || canRecordReturn ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1")}>
+                            {/* Request Repair (Form) */}
+                            {role === "Custodian" && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full min-h-11 gap-2 border-warning/40 text-warning-subtle-foreground hover:bg-warning-subtle"
+                                onClick={() => setView("repair")}
+                              >
+                                <Wrench className="size-4" aria-hidden="true" />
+                                Request Repair
+                              </Button>
+                            )}
 
-                  {view === "return" && (
-                    <motion.div
-                      key="return"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <ReturnForm asset={asset} onBack={goBack} onClose={resetAndClose} />
-                    </motion.div>
-                  )}
+                            {/* Direct Send to Maintenance */}
+                            {role === "Staff" && currentUser?.staffUnit === "TSG" && (
+                              <div className="flex flex-col gap-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  className="w-full min-h-11 gap-2 border-warning/40 text-warning-subtle-foreground hover:bg-warning-subtle"
+                                  onClick={handleDirectMaintenance}
+                                >
+                                  <Wrench className="size-4" aria-hidden="true" />
+                                  Flag for Maintenance
+                                </Button>
+                                {flagError && (
+                                  <Alert variant="destructive">
+                                    <AlertDescription>{flagError}</AlertDescription>
+                                  </Alert>
+                                )}
+                              </div>
+                            )}
 
-                  {view === "repair" && (
-                    <motion.div
-                      key="repair"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <RepairForm asset={asset} onBack={goBack} onClose={resetAndClose} />
-                    </motion.div>
-                  )}
+                            {/* Record Return, Staff, on an asset that is out */}
+                            {canRecordReturn && (
+                              <Button
+                                type="button"
+                                className="w-full min-h-11 gap-2"
+                                onClick={() => setView("return")}
+                              >
+                                <CornerUpLeft className="size-4" aria-hidden="true" />
+                                Record Return
+                              </Button>
+                            )}
 
-                  {view === "loan" && (
-                    <motion.div
-                      key="loan"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <LoanForm asset={asset} onBack={goBack} onClose={resetAndClose} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                            {/* Return Asset, only for the asset's holder */}
+                            {role === "Custodian" && holdsThisAsset && (
+                              <Button
+                                type="button"
+                                className="w-full min-h-11 gap-2"
+                                onClick={() => setView("return")}
+                              >
+                                <CornerUpLeft className="size-4" aria-hidden="true" />
+                                Return Asset
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {role === "Staff" && currentUser?.staffUnit === "TSG" && <AssetTsgSteps asset={asset} />}
+                    </div>
+                  </>
+                )}
               </div>
-            </div>
-          </motion.div>
-        </>
+            )}
+
+            {view === "return" && (
+              <ReturnForm asset={asset} onBack={goBack} onClose={resetAndClose} />
+            )}
+
+            {view === "repair" && (
+              <RepairForm asset={asset} onBack={goBack} onClose={resetAndClose} />
+            )}
+
+            {view === "loan" && (
+              <LoanForm asset={asset} onBack={goBack} onClose={resetAndClose} />
+            )}
+          </div>
+        </DialogContent>
       )}
-    </AnimatePresence>
+    </Dialog>
   );
 }

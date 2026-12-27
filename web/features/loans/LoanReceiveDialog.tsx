@@ -5,6 +5,7 @@
  * Used by: TSG loan return inspection and damage reporting.
  */
 import { useState, useEffect } from "react";
+import { AlertCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +14,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@web/components/ui/dialog";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
@@ -134,17 +136,17 @@ export function LoanReceiveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-foreground">
+          <DialogTitle className="tabular-nums">
             Receive Returned Asset: {loan.asset.tag}
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
+          <DialogDescription>
             Verify the tag, inspect the asset condition, and file damage reports if required.
           </DialogDescription>
         </DialogHeader>
 
         {/* Loan Details */}
-        <div className="bg-muted/30 border border-border rounded-lg p-3 text-xs space-y-1.5">
-          <div className="grid grid-cols-2 gap-2">
+        <div className="bg-muted/40 border border-border rounded-lg p-3 text-sm flex flex-col gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <span className="text-muted-foreground">Asset:</span>{" "}
               <span className="font-semibold text-foreground">{loan.asset.name}</span>
@@ -154,39 +156,40 @@ export function LoanReceiveDialog({
               <span className="font-semibold text-foreground">{borrowerName}</span>
             </div>
             <div>
-              <span className="text-muted-foreground">Scheduled Return:</span>{" "}
-              <span className="font-semibold text-foreground">{loan.returnBy}</span>
+              <span className="text-muted-foreground">Scheduled return:</span>{" "}
+              <span className="font-semibold text-foreground tabular-nums">{loan.returnBy}</span>
             </div>
             <div>
-              <span className="text-muted-foreground">Loan Status:</span>{" "}
+              <span className="text-muted-foreground">Loan status:</span>{" "}
               <span className="font-semibold text-foreground">{loan.statusLabel}</span>
             </div>
           </div>
           {loan.remarks && (
             <div className="pt-1">
               <span className="text-muted-foreground">Borrower return note:</span>{" "}
-              <span className="text-foreground italic">{loan.remarks}</span>
+              <span className="text-foreground">{loan.remarks}</span>
             </div>
           )}
         </div>
 
         {/* Tag confirmation step */}
-        <div className="space-y-1.5 pt-2">
-          <Label className="text-xs font-bold text-foreground">
-            Confirm Asset Tag <span className="text-destructive">*</span>
+        <div className="flex flex-col gap-2 pt-2">
+          <Label htmlFor="receive-tag-confirm">
+            Confirm asset tag <span className="text-destructive">*</span>
           </Label>
           <Input
+            id="receive-tag-confirm"
             type="text"
             placeholder={`Type "${loan.asset.tag}" to confirm`}
             value={tagInput}
+            aria-invalid={Boolean(tagInput && !tagMatches)}
             onChange={(e) => setTagInput(e.target.value)}
-            className={tagInput && !tagMatches ? "border-destructive focus-visible:ring-destructive" : ""}
           />
         </div>
 
         {/* Inspection Form */}
-        <div className="pt-2 border-t border-border/40">
-          <p className="text-xs font-bold text-foreground mb-3">Return Inspection</p>
+        <div className="pt-3 border-t border-border">
+          <p className="text-sm font-semibold text-foreground mb-3">Return inspection</p>
           <InspectionStep
             value={inspection}
             onChange={setInspection}
@@ -195,13 +198,13 @@ export function LoanReceiveDialog({
         </div>
 
         {/* Damage Found Toggle */}
-        <div className="pt-3 border-t border-border/40 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <Label className="text-xs font-bold text-foreground cursor-pointer" htmlFor="damage-toggle">
-                Damage Found
+        <div className="pt-3 border-t border-border flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <Label className="cursor-pointer" htmlFor="damage-toggle">
+                Damage found
               </Label>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Turn on to open a repair ticket and transfer the asset to Maintenance.
               </p>
             </div>
@@ -214,16 +217,16 @@ export function LoanReceiveDialog({
           </div>
 
           {hasDamage && (
-            <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-3 space-y-3">
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">
-                  Issue Type <span className="text-destructive">*</span>
+            <div className="bg-destructive-subtle/40 border border-destructive/25 rounded-lg p-3 flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="receive-issue-type">
+                  Issue type <span className="text-destructive">*</span>
                 </Label>
                 <Select
                   value={issueTypeId ? String(issueTypeId) : ""}
                   onValueChange={(v) => setIssueTypeId(parseInt(v, 10) || null)}
                 >
-                  <SelectTrigger className="text-xs">
+                  <SelectTrigger id="receive-issue-type">
                     <SelectValue placeholder="Select an issue type" />
                   </SelectTrigger>
                   <SelectContent>
@@ -235,22 +238,22 @@ export function LoanReceiveDialog({
                   </SelectContent>
                 </Select>
                 {selectedIssueType && (
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Action: {selectedIssueType.suggestedAction}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold text-foreground">
-                  Damage Description <span className="text-destructive">*</span>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="receive-issue-desc">
+                  Damage description <span className="text-destructive">*</span>
                 </Label>
                 <Textarea
+                  id="receive-issue-desc"
                   rows={2}
                   value={issueDescription}
                   onChange={(e) => setIssueDescription(e.target.value)}
                   placeholder="Describe the defect, damage, or operational failure found during return..."
-                  className="text-xs"
                 />
               </div>
             </div>
@@ -258,10 +261,13 @@ export function LoanReceiveDialog({
         </div>
 
         {errorMessage && (
-          <p className="text-xs font-medium text-destructive pt-1">{errorMessage}</p>
+          <Alert variant="destructive">
+            <AlertCircle className="size-4" aria-hidden="true" />
+            <AlertDescription>{errorMessage}</AlertDescription>
+          </Alert>
         )}
 
-        <DialogFooter className="gap-2 sm:gap-0 pt-2">
+        <DialogFooter className="pt-2">
           <Button
             type="button"
             variant="outline"

@@ -90,10 +90,10 @@ function FlowTooltip({ active, payload }: { active?: boolean; payload?: { payloa
   const entry = payload[0].payload;
   const item = entry.payload ?? entry;
   const label = (node: FlowNode) => `${COLUMN_PREFIX[node.column]}${node.name}`;
-  const title = item.source && item.target ? `${label(item.source)} → ${label(item.target)}` : label(item);
+  const title = item.source && item.target ? `${label(item.source)} to ${label(item.target)}` : label(item);
   return (
-    <div className="rounded-lg border border-border bg-card p-2 text-xs shadow-sm">
-      <p className="font-bold text-foreground">{title}</p>
+    <div className="rounded-lg border border-border bg-card p-2.5 text-xs shadow-sm tabular-nums">
+      <p className="font-semibold text-foreground">{title}</p>
       <p className="text-muted-foreground">{loansText(item.value)}</p>
     </div>
   );
@@ -111,7 +111,7 @@ function FlowNodeShape({ x, y, width, height, payload }: SankeyNodeProps): React
         y={y + height / 2}
         textAnchor={labelOnLeft ? "end" : "start"}
         dominantBaseline="middle"
-        fontSize={11}
+        fontSize={12}
         fontWeight={600}
         fill="var(--foreground)"
         stroke="var(--card)"
@@ -165,7 +165,11 @@ export function LoanFlowSankey({ rows, colors }: LoanFlowSankeyProps) {
   const height = Math.max(MIN_CHART_HEIGHT_PX, tallestColumn * HEIGHT_PER_NODE_PX);
 
   return (
-    <div className="overflow-x-auto">
+    <div
+      className="overflow-x-auto"
+      role="img"
+      aria-label={`Loan flow diagram showing ${rows.length} campus to home lab to borrower lab paths`}
+    >
       <div style={{ minWidth: MIN_CHART_WIDTH_PX, height }}>
         <ResponsiveContainer width="100%" height="100%">
           <Sankey

@@ -5,9 +5,11 @@
  * Used by: the IT Admin's Users page.
  */
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { DATABASE_ROLES, DATABASE_ROLE_LABELS, type DatabaseRole } from "@shared/enums/role";
 import type { User } from "@shared/types/users";
 import * as usersApi from "@web/api/users.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
 import { Label } from "@web/components/ui/label";
@@ -63,20 +65,25 @@ export function ChangeRoleDialog({ user, onClose, onChanged }: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="change-role" className="text-xs font-bold">Role</Label>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="change-role">Role</Label>
           <Select value={role} onValueChange={value => setRole(value as DatabaseRole)} disabled={submitting}>
-            <SelectTrigger id="change-role" className="h-9 text-xs">
+            <SelectTrigger id="change-role">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {DATABASE_ROLES.map(value => (
-                <SelectItem key={value} value={value} className="text-xs">{DATABASE_ROLE_LABELS[value]}</SelectItem>
+                <SelectItem key={value} value={value}>{DATABASE_ROLE_LABELS[value]}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          {needsLab && <p className="text-[11px] text-destructive">A Researcher needs at least one lab. Change their labs first.</p>}
-          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+          {needsLab && <p className="text-xs text-destructive">A Researcher needs at least one lab. Change their labs first.</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>

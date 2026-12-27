@@ -43,7 +43,7 @@ export function useStaffAssets() {
         throw new Error(data.error || "Failed to fetch assets from server");
       }
     } catch (err: any) {
-      console.error("❌ Failed to fetch database assets:", err);
+      console.error("Failed to fetch database assets:", err);
       setDbAssetsError(err.message || "Could not load assets from DB.");
     } finally {
       setLoadingDbAssets(false);

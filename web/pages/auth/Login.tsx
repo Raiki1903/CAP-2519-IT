@@ -6,10 +6,13 @@
  */
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Eye, EyeOff, Shield, Lock } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock } from "lucide-react";
+import dlsuCcsLogo from "@web/assets/dlsu-ccs-logo.jpg";
+import dlsuLoginBg from "@web/assets/dlsu-login-bg.jpg";
 import { useSession, roleToSlug, setCookie, SESSION_MARKER_COOKIE, SESSION_MARKER_DAYS } from "@web/state/session";
 import * as authApi from "@web/api/auth.api";
 import type { Role } from "@shared/enums/role";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
@@ -33,7 +36,6 @@ export function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 1. Input validation first: Email address domain check
     if (!email) {
       setError("Please enter your institutional email address.");
       return;
@@ -51,7 +53,6 @@ export function Login() {
     setError("");
 
     try {
-      // 2. Query Express API to authenticate against MySQL Database in Prisma Studio
       let determinedRole: Role;
 
       try {
@@ -62,150 +63,196 @@ export function Login() {
           return;
         }
         determinedRole = data.role as Role;
-      } catch (e) {
+      } catch {
         // TODO(H-16): the server could not be reached, but the message blames the password. Step 13 (typed errors).
         setLoading(false);
         setError("Invalid institutional email address or password.");
         return;
       }
 
-      // 3. The login marker: no personal data, only "a login exists", so a reload knows to ask /me.
+      // The login marker: no personal data, only "a login exists", so a reload knows to ask /me.
       // The server trusts the HttpOnly adric_session cookie the login answer set, never this one.
       setCookie(SESSION_MARKER_COOKIE, "1", SESSION_MARKER_DAYS);
 
       setTimeout(() => {
         setRole(determinedRole);
         navigate(`/${roleToSlug[determinedRole]}`);
-      }, 1000);
+      }, 400);
 
-    } catch (err) {
+    } catch {
       setLoading(false);
       setError("An error occurred during authentication. Please try again.");
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-      <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden transition-all">
-        {/* Top green accent strip */}
-        <div className="h-2 bg-[#005A36]" />
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background">
+      {/* Left institutional overview panel */}
+      <div className="hidden lg:flex lg:col-span-5 bg-sidebar text-sidebar-foreground flex-col justify-between p-10 border-r border-sidebar-border">
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-lg bg-card flex items-center justify-center overflow-hidden p-1">
+            <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="size-full object-contain" />
+          </div>
+          <div className="flex flex-col">
+            <p className="text-base font-semibold text-sidebar-accent-foreground font-heading">
+              AdRIC BEGA
+            </p>
+            <p className="text-xs text-sidebar-muted">DLSU College of Computer Studies</p>
+          </div>
+        </div>
 
-        <div className="p-8 sm:p-10">
-          {/* Logo / Header */}
-          <div className="flex flex-col items-center text-center mb-8">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[#005A36] mb-4 shadow-md shadow-emerald-950/10">
-              <Shield size={24} className="text-white" />
-            </div>
-            <h2 className="text-lg font-extrabold text-[#005A36] tracking-wider uppercase">AdRIC AMS</h2>
-            <p className="text-[10px] text-muted-foreground tracking-[2px] font-bold uppercase mt-1">
-              DLSU Laboratory Infrastructure
+        <div className="flex flex-col gap-6 max-w-md">
+          <div className="flex flex-col gap-3">
+            <h2 className="text-3xl font-semibold text-sidebar-accent-foreground leading-snug">
+              Laboratory asset management for DLSU CCS AdRIC
+            </h2>
+            <p className="text-sm text-sidebar-foreground/85 leading-relaxed">
+              Track equipment registration, loans, inspections, maintenance, and retirement across AdRIC research laboratories.
             </p>
           </div>
 
-          <div className="text-center mb-6">
-            <h1 className="text-xl font-bold text-slate-800">Sign In</h1>
-            <p className="text-xs text-muted-foreground mt-1">Use your @dlsu.edu.ph account.</p>
+          <ul className="flex flex-col gap-3 pt-2 text-sm text-sidebar-foreground">
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="size-4 text-sidebar-primary mt-1 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Register and tag laboratory equipment with QR codes</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="size-4 text-sidebar-primary mt-1 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Manage researcher loan requests, releases, and returns</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="size-4 text-sidebar-primary mt-1 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Record equipment inspections, repairs, and condition checks</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="size-4 text-sidebar-primary mt-1 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Track equipment across Manila, Laguna, and McKinley campuses</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="flex flex-col gap-1 text-xs text-sidebar-muted border-t border-sidebar-border pt-5">
+          <p className="font-medium text-sidebar-foreground">De La Salle University</p>
+          <p>Advanced Research Institute for Informatics, Computing and Networking</p>
+        </div>
+      </div>
+
+      {/* Right sign-in form panel */}
+      <div className="lg:col-span-7 relative overflow-hidden flex items-center justify-center p-4 sm:p-8 bg-background">
+        <img
+          src={dlsuLoginBg}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 size-full object-cover opacity-20 pointer-events-none select-none"
+        />
+        <div className="relative z-10 w-full max-w-md bg-card rounded-xl border border-border shadow-float p-6 sm:p-8 flex flex-col gap-6">
+          <div className="flex items-center gap-3 lg:hidden">
+            <div className="size-9 rounded-lg flex items-center justify-center bg-card border border-border overflow-hidden p-1">
+              <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="size-full object-contain" />
+            </div>
+            <div className="flex flex-col">
+              <p className="text-sm font-semibold text-foreground font-heading">
+                AdRIC BEGA
+              </p>
+              <p className="text-xs text-muted-foreground">DLSU College of Computer Studies</p>
+            </div>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">
-                DLSU Email
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold text-foreground">Sign in</h1>
+            <p className="text-sm text-muted-foreground">
+              Use your institutional <span className="font-medium text-foreground">@dlsu.edu.ph</span> account.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="email" className="text-xs font-medium text-foreground">
+                DLSU email
               </Label>
-              <div className="relative">
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="username@dlsu.edu.ph"
-                  className="bg-slate-50/50 border-slate-200 focus-visible:ring-emerald-600 focus-visible:border-emerald-600"
-                />
-              </div>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="username@dlsu.edu.ph"
+                className="h-10"
+              />
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="password" className="text-xs font-medium text-foreground">
                 Password
               </Label>
               <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Enter your security password"
-                  className="pr-10 bg-slate-50/50 border-slate-200 focus-visible:ring-emerald-600 focus-visible:border-emerald-600"
+                  placeholder="Enter your password"
+                  className="h-10 pr-11"
                 />
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 size-8 text-slate-400 hover:text-slate-600 hover:bg-transparent"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 cursor-pointer"
                 >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </Button>
+                  {showPassword
+                    ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                </button>
               </div>
             </div>
 
             {sessionEnded && !error && (
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
-                Your session has ended. Please log in again.
-              </div>
+              <Alert variant="warning" role="status">
+                <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <AlertDescription className="text-xs">
+                  Your session has ended. Please log in again.
+                </AlertDescription>
+              </Alert>
             )}
 
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 flex items-start gap-2">
-                <span className="font-bold">Error:</span> {error}
-              </div>
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <AlertDescription className="text-xs">{error}</AlertDescription>
+              </Alert>
             )}
 
             <Button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 bg-[#005A36] hover:bg-[#004225] text-white transition-colors"
-              size="lg"
+              className="w-full h-10 mt-2"
             >
               {loading ? (
-                <div className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                  </svg>
+                <>
+                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
                   <span>Signing in...</span>
-                </div>
+                </>
               ) : (
-                <span className="flex items-center gap-2 justify-center">
-                  <Lock size={15} /> Sign In
-                </span>
+                <>
+                  <Lock className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sign in</span>
+                </>
               )}
             </Button>
           </form>
 
-          {/* Registration Section */}
-          <div className="mt-4 pt-4 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-500 mb-2">New Custodian / Researcher?</p>
+          <div className="pt-5 border-t border-border text-center flex flex-col gap-3">
+            <p className="text-xs text-muted-foreground">New Researcher or Staff member?</p>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => navigate("/register")}
-              className="w-full text-xs font-semibold text-[#005A36] border-emerald-600/30 hover:bg-emerald-50 cursor-pointer"
+              className="w-full text-primary border-primary/25 hover:bg-secondary/70"
             >
-              Register New Account
+              Register new account
             </Button>
-          </div>
-
-          {/* Institutional bottom branding */}
-          <div className="mt-6 pt-4 border-t border-slate-100 text-center">
-            <p className="text-[10px] text-slate-400 uppercase tracking-widest">
-              De La Salle University
-            </p>
-            <p className="text-[9px] text-slate-400 mt-1">
-              AdRIC Laboratory Networks · System Integrity v4.2.1
-            </p>
           </div>
         </div>
       </div>

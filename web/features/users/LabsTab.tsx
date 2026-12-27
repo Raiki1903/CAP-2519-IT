@@ -5,10 +5,12 @@
  * Used by: the IT Admin's Users page.
  */
 import { useCallback, useEffect, useState } from "react";
+import { AlertCircle } from "lucide-react";
 import type { LookupLab } from "@shared/types/lookups";
 import type { User } from "@shared/types/users";
 import * as usersApi from "@web/api/users.api";
 import { ChangeLabHeadDialog } from "@web/features/users/ChangeLabHeadDialog";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@web/components/ui/table";
@@ -61,32 +63,37 @@ export function LabsTab({ labs, onChanged }: {
   };
 
   return (
-    <div>
-      {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+    <div className="flex flex-col gap-4">
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
+            <TableRow>
               {["Lab", "Name", "Campus", "Head", "Action"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {labs.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground text-xs">No labs found.</TableCell>
+                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No labs found.</TableCell>
               </TableRow>
             ) : (
               labs.map(lab => {
                 const head = headOf(lab.centerId);
                 return (
                   <TableRow key={lab.centerId}>
-                    <TableCell className="text-xs font-semibold">{lab.code}</TableCell>
-                    <TableCell className="text-xs">{lab.name}</TableCell>
-                    <TableCell className="text-xs">{lab.campusLabel}</TableCell>
-                    <TableCell className="text-xs">
+                    <TableCell className="font-semibold text-foreground">{lab.code}</TableCell>
+                    <TableCell>{lab.name}</TableCell>
+                    <TableCell>{lab.campusLabel}</TableCell>
+                    <TableCell>
                       {loading && !head ? (
                         <span className="text-muted-foreground">Loading...</span>
                       ) : error && !head ? (
@@ -98,7 +105,7 @@ export function LabsTab({ labs, onChanged }: {
                       )}
                     </TableCell>
                     <TableCell>
-                      <Button size="sm" variant="outline" className="h-7 text-xs" disabled={loading || error !== null} onClick={() => setChanging(lab)}>
+                      <Button size="sm" variant="outline" disabled={loading || error !== null} onClick={() => setChanging(lab)}>
                         Change Head
                       </Button>
                     </TableCell>

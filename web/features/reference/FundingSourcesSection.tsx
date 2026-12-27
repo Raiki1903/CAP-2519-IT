@@ -11,6 +11,7 @@ import type { ReferenceFundingSource } from "@shared/types/reference";
 import * as referenceApi from "@web/api/reference.api";
 import { forgetFormLookups } from "@web/features/lookups/useLookups";
 import { useReferenceList } from "./useReferenceList";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
@@ -62,7 +63,7 @@ function FundingSourceDialog({ source, onClose, onSaved }: {
     <Dialog open onOpenChange={open => { if (!open && !saving) onClose(); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{source ? "Rename funding source" : "Add funding source"}</DialogTitle>
+          <DialogTitle>{source ? "Rename Funding Source" : "Add Funding Source"}</DialogTitle>
           <DialogDescription>
             {source
               ? `The ${source.assetCount} assets and ${source.projectCount} projects that name it show the new name.`
@@ -70,15 +71,23 @@ function FundingSourceDialog({ source, onClose, onSaved }: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="funding-name" className="text-xs font-bold">Name</Label>
-          <Input id="funding-name" value={name} maxLength={100} onChange={e => setName(e.target.value)} disabled={saving} />
-          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="funding-name" className="text-xs font-medium">Name</Label>
+            <Input id="funding-name" value={name} maxLength={100} onChange={e => setName(e.target.value)} disabled={saving} />
+          </div>
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-          <Button onClick={save} disabled={saving || name.trim() === ""}>{saving ? "Saving..." : source ? "Rename" : "Add funding source"}</Button>
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button type="button" onClick={save} disabled={saving || name.trim() === ""}>
+            {saving ? "Saving..." : source ? "Rename" : "Add Funding Source"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -103,34 +112,38 @@ export function FundingSourcesSection({ onNotice }: { onNotice: (message: string
   };
 
   return (
-    <div>
-      <div className="mb-3 flex justify-end">
-        <Button size="sm" onClick={() => setEditing("new")}>Add funding source</Button>
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <Button type="button" size="sm" onClick={() => setEditing("new")}>Add Funding Source</Button>
       </div>
-      {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
+            <TableRow>
               {["Name", "Assets", "Projects", "Actions"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-8 text-muted-foreground text-xs">
+                <TableCell colSpan={4} className="text-center py-8 text-muted-foreground text-sm">
                   {loading ? "Loading funding sources..." : "No funding sources yet."}
                 </TableCell>
               </TableRow>
             ) : rows.map(source => (
               <TableRow key={source.fundingSourceId}>
-                <TableCell className="text-xs font-semibold">{source.name}</TableCell>
-                <TableCell className="text-xs">{source.assetCount}</TableCell>
-                <TableCell className="text-xs">{source.projectCount}</TableCell>
+                <TableCell className="text-sm font-medium text-foreground">{source.name}</TableCell>
+                <TableCell className="text-sm tabular-nums">{source.assetCount}</TableCell>
+                <TableCell className="text-sm tabular-nums">{source.projectCount}</TableCell>
                 <TableCell>
-                  <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setEditing(source)}>Rename</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setEditing(source)}>Rename</Button>
                 </TableCell>
               </TableRow>
             ))}

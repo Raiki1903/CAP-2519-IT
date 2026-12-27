@@ -32,11 +32,11 @@ export function LabMultiSelect({ labs, value, onChange, idPrefix, disabled }: {
   };
 
   return (
-    <div className="max-h-48 overflow-y-auto rounded-md border border-slate-200 bg-white p-2 space-y-1" role="group" aria-label="Labs">
+    <div className="max-h-48 overflow-y-auto rounded-lg border border-border bg-input-background p-2 flex flex-col gap-1" role="group" aria-label="Labs">
       {labs.map(lab => {
         const id = `${idPrefix}-lab-${lab.centerId}`;
         return (
-          <div key={lab.centerId} className="flex items-start gap-2 rounded px-1.5 py-1 hover:bg-slate-50">
+          <div key={lab.centerId} className="flex items-start gap-2 rounded-md px-2 py-1 transition-colors duration-150 hover:bg-muted/60">
             <Checkbox
               id={id}
               checked={value.includes(lab.centerId)}
@@ -45,7 +45,7 @@ export function LabMultiSelect({ labs, value, onChange, idPrefix, disabled }: {
               className="mt-0.5"
             />
             <Label htmlFor={id} className="text-xs font-normal leading-snug cursor-pointer">
-              <span className="font-bold">{lab.code}</span> {lab.name} ({lab.campusLabel})
+              <span className="font-semibold text-foreground">{lab.code}</span> {lab.name} ({lab.campusLabel})
             </Label>
           </div>
         );

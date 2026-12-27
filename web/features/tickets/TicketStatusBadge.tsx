@@ -4,15 +4,15 @@
  * Layer: feature component. Called by pages/it-admin/TicketsPage.tsx, features/tickets/TicketDialog.tsx and
  * features/tickets/SupportTickets.tsx.
  * Calls: ui/badge.tsx; labels from @shared/constants/tickets.
- * Used by: the IT Admin's Tickets page and every Account page.
+ * Used by: the IT Admin's Tickets page and the Support Tickets page.
  */
 import { TICKET_STATUS_LABELS, type TicketStatus } from "@shared/constants/tickets";
 import { Badge } from "@web/components/ui/badge";
 
-const VARIANTS: Record<TicketStatus, "outline" | "secondary" | "default" | "destructive"> = {
-  OPEN: "outline",
-  IN_PROGRESS: "secondary",
-  RESOLVED: "default",
+const VARIANTS: Record<TicketStatus, "warning" | "info" | "success" | "destructive"> = {
+  OPEN: "warning",
+  IN_PROGRESS: "info",
+  RESOLVED: "success",
   REJECTED: "destructive",
 };
 
@@ -22,7 +22,7 @@ const VARIANTS: Record<TicketStatus, "outline" | "secondary" | "default" | "dest
  * @param status the ticket's status
  */
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
-  return <Badge variant={VARIANTS[status]} className="text-[10px]">{TICKET_STATUS_LABELS[status]}</Badge>;
+  return <Badge variant={VARIANTS[status]}>{TICKET_STATUS_LABELS[status]}</Badge>;
 }
 
 /**

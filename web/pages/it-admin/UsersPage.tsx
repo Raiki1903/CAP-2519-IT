@@ -9,7 +9,7 @@
  * Used by: the IT Admin.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PAGE_TITLES } from "@shared/constants/pageTitles";
+import { AlertCircle, CheckCircle2, Search } from "lucide-react";
 import { USER_TYPE_LABELS } from "@shared/constants/signUp";
 import { DATABASE_ROLE_LABELS } from "@shared/enums/role";
 import { ACCOUNT_STATUS_LABELS, type AccountStatus } from "@shared/constants/accountStatuses";
@@ -23,9 +23,11 @@ import { ChangeLabsDialog } from "@web/features/users/ChangeLabsDialog";
 import { ChangeRoleDialog } from "@web/features/users/ChangeRoleDialog";
 import { LabsTab } from "@web/features/users/LabsTab";
 import { ResetPasswordDialog } from "@web/features/users/ResetPasswordDialog";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
+import { Input } from "@web/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@web/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@web/components/ui/tooltip";
 
@@ -57,13 +59,13 @@ interface Notice {
   text: string;
 }
 
-/** A button the server would refuse for a lab's Head, shown greyed with the reason. */
+/** A button the server would refuse for a lab's Head, shown disabled with the reason. */
 function HeadBlockedButton({ label }: { label: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="inline-block" tabIndex={0}>
-          <Button size="sm" variant="outline" disabled className="h-7 text-xs opacity-50 cursor-not-allowed" title={HEAD_FIRST_MESSAGE}>
+          <Button size="sm" variant="outline" disabled title={HEAD_FIRST_MESSAGE}>
             {label}
           </Button>
         </span>
@@ -76,13 +78,13 @@ function HeadBlockedButton({ label }: { label: string }) {
 const statusBadgeVariant = (status: AccountStatus) => {
   switch (status) {
     case "ACTIVE":
-      return "default";
+      return "success" as const;
     case "INACTIVE":
-      return "secondary";
+      return "outline" as const;
     case "REJECTED":
-      return "destructive";
+      return "destructive" as const;
     default:
-      return "outline";
+      return "outline" as const;
   }
 };
 
@@ -168,39 +170,48 @@ export function UsersPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">{PAGE_TITLES.administration}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-foreground">Users</h1>
         <p className="text-muted-foreground text-sm">
           {section === "USERS"
-            ? "Users: view and manage active, inactive, and rejected accounts."
-            : "Labs: see each lab's Head, and change who heads it."}
+            ? "View and manage active, inactive, and rejected accounts."
+            : "See each lab's Head, and change who heads it."}
         </p>
       </div>
 
-      <div className="mb-4 flex gap-2 border-b border-border pb-3">
+      <div className="flex gap-2 border-b border-border pb-3">
         <Button size="sm" variant={section === "USERS" ? "default" : "outline"} onClick={() => setSection("USERS")}>Users</Button>
         <Button size="sm" variant={section === "LABS" ? "default" : "outline"} onClick={() => setSection("LABS")}>Labs</Button>
       </div>
 
       {notice && (
-        <div
-          role={notice.kind === "error" ? "alert" : "status"}
-          className={
-            "mb-4 flex items-center justify-between rounded-md border px-4 py-2 text-xs font-medium " +
-            (notice.kind === "error"
-              ? "border-destructive/30 bg-destructive/10 text-destructive"
-              : "border-primary/30 bg-primary/10 text-primary")
-          }
-        >
-          <span>{notice.text}</span>
-          <button type="button" onClick={() => setNotice(null)} className="font-bold ml-4 cursor-pointer hover:underline">
-            Dismiss
-          </button>
-        </div>
+        <Alert variant={notice.kind === "error" ? "destructive" : "success"} role={notice.kind === "error" ? "alert" : "status"}>
+          {notice.kind === "error" ? (
+            <AlertCircle className="size-4" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="size-4" aria-hidden="true" />
+          )}
+          <AlertDescription className="flex items-center justify-between gap-4">
+            <span>{notice.text}</span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setNotice(null)}>
+              Dismiss
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
-      {section === "USERS" && loadError && <p role="alert" className="mb-3 text-sm text-destructive">{loadError}</p>}
-      {lookupsFailed && <p role="alert" className="mb-3 text-sm text-destructive">Could not load the labs. Reload the page.</p>}
+      {section === "USERS" && loadError && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{loadError}</AlertDescription>
+        </Alert>
+      )}
+      {lookupsFailed && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>Could not load the labs. Reload the page.</AlertDescription>
+        </Alert>
+      )}
 
       {section === "LABS" && (
         lookups ? (
@@ -211,8 +222,8 @@ export function UsersPage() {
       )}
 
       {section === "USERS" && (
-        <>
-          <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {TABS.map(({ key, label }) => (
                 <Button key={key} size="sm" variant={tab === key ? "default" : "outline"} onClick={() => setTab(key)}>
@@ -221,32 +232,33 @@ export function UsersPage() {
               ))}
             </div>
 
-            <input
-              type="text"
-              placeholder="Filter by name, email, or ID..."
-              aria-label="Filter by name, email, or ID"
-              value={searchInput}
-              maxLength={SEARCH_MAX_LENGTH}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="rounded-md border border-input bg-background px-3 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-full sm:w-64"
-            />
+            <div className="relative w-full sm:w-64">
+              <Search className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+              <Input
+                type="text"
+                placeholder="Filter by name, email, or ID..."
+                aria-label="Filter by name, email, or ID"
+                value={searchInput}
+                maxLength={SEARCH_MAX_LENGTH}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="pl-9"
+              />
+            </div>
           </div>
 
           <Card className="overflow-hidden p-0">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/30">
-                  {["Name", "Email", "ID Number", "Type", "Role", "Labs / Head", "Status", "Actions"].map((h) => (
-                    <TableHead key={h} className="text-[10px] font-bold tracking-wider">
-                      {h}
-                    </TableHead>
+                <TableRow>
+                  {["Name", "Email", "ID number", "Type", "Role", "Labs / Head", "Status", "Actions"].map((h) => (
+                    <TableHead key={h}>{h}</TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {users.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground text-xs">
+                    <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                       {loading ? "Loading users..." : "No users found matching the filter criteria."}
                     </TableCell>
                   </TableRow>
@@ -261,51 +273,51 @@ export function UsersPage() {
 
                     return (
                       <TableRow key={user.userId}>
-                        <TableCell className="text-xs font-semibold">
+                        <TableCell className="font-semibold text-foreground">
                           {user.firstName} {user.lastName}
                         </TableCell>
-                        <TableCell className="text-xs">{user.email}</TableCell>
-                        <TableCell className="text-xs font-mono">{user.idNumber ?? "None"}</TableCell>
-                        <TableCell className="text-xs">{USER_TYPE_LABELS[user.userType]}</TableCell>
-                        <TableCell className="text-xs font-medium">{roleDisplay}</TableCell>
-                        <TableCell className="text-xs">
+                        <TableCell>{user.email}</TableCell>
+                        <TableCell className="font-mono tabular-nums">{user.idNumber ?? "None"}</TableCell>
+                        <TableCell>{USER_TYPE_LABELS[user.userType]}</TableCell>
+                        <TableCell className="font-medium">{roleDisplay}</TableCell>
+                        <TableCell>
                           <div className="flex flex-wrap items-center gap-1">
-                            {user.labs.length === 0 && <span className="text-muted-foreground text-[11px]">None</span>}
+                            {user.labs.length === 0 && <span className="text-muted-foreground text-xs">None</span>}
                             {user.labs.map((lab) => (
-                              <Badge key={lab.centerId} variant="outline" className="text-[10px]">
+                              <Badge key={lab.centerId} variant="outline">
                                 {lab.code}
                               </Badge>
                             ))}
                             {user.headOf && (
-                              <Badge variant="secondary" className="text-[10px] font-semibold">
+                              <Badge variant="secondary">
                                 Head: {user.headOf.code}
                               </Badge>
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge variant={statusBadgeVariant(user.accountStatus)} className="text-[10px]">
+                        <TableCell>
+                          <Badge variant={statusBadgeVariant(user.accountStatus)}>
                             {ACCOUNT_STATUS_LABELS[user.accountStatus] ?? user.accountStatus}
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {isOwn && <span className="text-[11px] text-muted-foreground">Your account</span>}
-                            {!isOwn && isAnonymized && <span className="text-[11px] text-muted-foreground">Anonymized</span>}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {isOwn && <span className="text-xs text-muted-foreground">Your account</span>}
+                            {!isOwn && isAnonymized && <span className="text-xs text-muted-foreground">Anonymized</span>}
 
                             {!isOwn && !isAnonymized && isManaged && (
                               <>
                                 {isHead ? (
                                   <HeadBlockedButton label="Change role" />
                                 ) : (
-                                  <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={() => setChangingRole(user)}>
+                                  <Button size="sm" variant="outline" disabled={busy} onClick={() => setChangingRole(user)}>
                                     Change role
                                   </Button>
                                 )}
-                                <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy || !lookups} onClick={() => setChangingLabs(user)}>
+                                <Button size="sm" variant="outline" disabled={busy || !lookups} onClick={() => setChangingLabs(user)}>
                                   Change labs
                                 </Button>
-                                <Button size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={() => setResettingPassword(user)}>
+                                <Button size="sm" variant="outline" disabled={busy} onClick={() => setResettingPassword(user)}>
                                   Reset password
                                 </Button>
                               </>
@@ -318,7 +330,7 @@ export function UsersPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-xs text-amber-700 hover:text-amber-800 hover:bg-amber-50"
+                                  className="border-warning/30 text-warning-subtle-foreground hover:bg-warning-subtle hover:text-warning-subtle-foreground"
                                   disabled={busy}
                                   onClick={() => runStep(user, usersApi.deactivateUser, `${user.firstName} ${user.lastName} deactivated.`)}
                                 >
@@ -331,7 +343,7 @@ export function UsersPage() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="h-7 text-xs text-primary hover:text-primary hover:bg-primary/10"
+                                className="border-primary/30 text-primary hover:bg-secondary hover:text-secondary-foreground"
                                 disabled={busy}
                                 onClick={() => runStep(user, usersApi.reactivateUser, `${user.firstName} ${user.lastName} reactivated.`)}
                               >
@@ -343,7 +355,7 @@ export function UsersPage() {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                                className="text-muted-foreground hover:text-destructive hover:bg-destructive-subtle"
                                 disabled={busy}
                                 onClick={() => setAnonymizing(user)}
                               >
@@ -359,7 +371,7 @@ export function UsersPage() {
               </TableBody>
             </Table>
           </Card>
-        </>
+        </div>
       )}
 
       {changingRole && (

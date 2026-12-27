@@ -111,9 +111,9 @@ export function DisposalRecordPrintPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/20">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center p-6">
-          <p className="text-sm font-semibold text-foreground">Preparing the retirement record...</p>
+          <p className="text-sm font-medium text-foreground">Preparing the retirement record...</p>
         </div>
       </div>
     );
@@ -121,15 +121,15 @@ export function DisposalRecordPrintPage() {
 
   if (error || !record) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/20 p-4">
-        <div className="max-w-md w-full bg-card border border-border rounded-xl p-6 shadow-sm text-center">
-          <AlertTriangle className="mx-auto text-destructive mb-3" size={36} />
-          <h2 className="text-base font-bold text-foreground mb-2">Unable to Prepare the Retirement Record</h2>
-          <p className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded p-3 mb-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <div className="max-w-md w-full bg-card border border-border rounded-xl p-6 shadow-sm text-center flex flex-col items-center gap-3">
+          <AlertTriangle className="text-destructive size-8" aria-hidden="true" />
+          <h2 className="text-base font-semibold text-foreground">Unable to Prepare the Retirement Record</h2>
+          <p className="text-xs text-destructive-subtle-foreground bg-destructive-subtle border border-destructive/20 rounded p-3 w-full">
             {error || "Retirement record not found."}
           </p>
-          <Button variant="outline" size="sm" onClick={handleBack} className="gap-1.5 text-xs">
-            <ArrowLeft size={13} />
+          <Button variant="outline" size="sm" onClick={handleBack}>
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
             Go Back
           </Button>
         </div>
@@ -140,30 +140,30 @@ export function DisposalRecordPrintPage() {
   const { retirement, asset, presentValueAtCompletion } = record;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 py-6 px-4 print:p-0 print:bg-white">
+    <div className="min-h-screen bg-background text-slate-900 py-6 px-4 print:p-0 print:bg-white">
       {/* Top action bar: hidden when printing */}
       <div className="max-w-4xl mx-auto mb-4 flex items-center justify-between gap-3 print:hidden">
-        <Button variant="outline" size="sm" onClick={handleBack} className="gap-1.5 text-xs bg-white">
-          <ArrowLeft size={13} />
+        <Button variant="outline" size="sm" onClick={handleBack}>
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
           Back
         </Button>
-        <Button size="sm" onClick={handlePrint} className="gap-1.5 text-xs">
-          <Printer size={13} />
+        <Button size="sm" onClick={handlePrint}>
+          <Printer className="size-3.5" aria-hidden="true" />
           Print / Save PDF
         </Button>
       </div>
 
       {/* Printable Sheet */}
-      <div className="max-w-4xl mx-auto bg-white border border-slate-300 shadow-sm p-8 print:border-none print:shadow-none print:p-0">
+      <div className="max-w-4xl mx-auto bg-white border border-slate-300 shadow-sm p-8 print:border-none print:shadow-none print:p-0 tabular-nums">
         {/* Header */}
         <div className="border-b-2 border-slate-900 pb-4 mb-6 flex items-center justify-center gap-4">
           <img src={adricLogo} alt="AdRIC logo" className="h-14 w-auto shrink-0 object-contain" />
-          <div className="text-center">
-            <p className="text-xs font-semibold tracking-wider uppercase text-slate-600">De La Salle University - Manila</p>
-            <p className="text-sm font-bold uppercase text-slate-800">College of Computer Studies</p>
-            <p className="text-xs font-semibold uppercase text-slate-600">{ADRIC_FULL_NAME}</p>
-            <h1 className="text-lg font-extrabold uppercase tracking-wide text-slate-950 mt-2">Asset Retirement Record</h1>
-            <p className="text-[11px] text-slate-500 mt-0.5">RET-{retirement.retirementId}</p>
+          <div className="text-center flex flex-col gap-0.5">
+            <p className="text-xs font-medium text-slate-600">De La Salle University - Manila</p>
+            <p className="text-sm font-semibold text-slate-800">College of Computer Studies</p>
+            <p className="text-xs font-medium text-slate-600">{ADRIC_FULL_NAME}</p>
+            <h1 className="text-lg font-semibold text-slate-950 mt-1">Asset Retirement Record</h1>
+            <p className="text-xs font-mono text-slate-500">RET-{retirement.retirementId}</p>
           </div>
         </div>
 
@@ -174,37 +174,37 @@ export function DisposalRecordPrintPage() {
         ) : (
           <>
             {/* Asset section */}
-            <div className="mb-6">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2 border-b border-slate-300 pb-1">Asset</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 border border-slate-200 rounded text-xs">
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Asset Tag</p><p className="font-bold text-slate-900 mt-0.5">{asset.tag}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Name</p><p className="font-semibold text-slate-800 mt-0.5">{asset.name}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Serial Number</p><p className="font-semibold text-slate-800 mt-0.5">{asset.serialNumber ?? "Not recorded"}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Manufacturer</p><p className="font-semibold text-slate-800 mt-0.5">{asset.manufacturer ?? "Not recorded"}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Category</p><p className="font-semibold text-slate-800 mt-0.5">{asset.categoryLabel}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Home Lab</p><p className="font-semibold text-slate-800 mt-0.5">{asset.homeLab.name} ({asset.homeLab.code})</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Home Room</p><p className="font-semibold text-slate-800 mt-0.5">{asset.homeRoom ?? "Not recorded"}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ITS Property Tag</p><p className="font-semibold text-slate-800 mt-0.5">{asset.itsPropertyTag ?? "Not recorded"}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">TSG Tag</p><p className="font-semibold text-slate-800 mt-0.5">{asset.tsgTag ?? "Not recorded"}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Procurement Date</p><p className="font-semibold text-slate-800 mt-0.5">{longDate(asset.procurementDate)}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Acquisition Value</p><p className="font-semibold text-slate-800 mt-0.5">{asset.acquisitionValue === null ? "Not recorded" : peso(asset.acquisitionValue)}</p></div>
-                <div><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Present Value at Completion</p><p className="font-semibold text-slate-800 mt-0.5">{presentValueAtCompletion === null ? "Not recorded" : peso(presentValueAtCompletion)}</p></div>
+            <div className="mb-6 flex flex-col gap-2">
+              <h2 className="text-xs font-semibold text-slate-800 border-b border-slate-300 pb-1">Asset</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-3 p-4 bg-slate-50 border border-slate-200 rounded text-xs">
+                <div><p className="text-xs font-medium text-slate-500">Asset Tag</p><p className="font-mono font-semibold text-slate-900 mt-0.5">{asset.tag}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Name</p><p className="font-semibold text-slate-800 mt-0.5">{asset.name}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Serial Number</p><p className="font-mono font-medium text-slate-800 mt-0.5">{asset.serialNumber ?? "Not recorded"}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Manufacturer</p><p className="font-medium text-slate-800 mt-0.5">{asset.manufacturer ?? "Not recorded"}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Category</p><p className="font-medium text-slate-800 mt-0.5">{asset.categoryLabel}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Home Lab</p><p className="font-medium text-slate-800 mt-0.5">{asset.homeLab.name} ({asset.homeLab.code})</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Home Room</p><p className="font-medium text-slate-800 mt-0.5">{asset.homeRoom ?? "Not recorded"}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">ITS Property Tag</p><p className="font-mono font-medium text-slate-800 mt-0.5">{asset.itsPropertyTag ?? "Not recorded"}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">TSG Tag</p><p className="font-mono font-medium text-slate-800 mt-0.5">{asset.tsgTag ?? "Not recorded"}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Procurement Date</p><p className="font-medium text-slate-800 mt-0.5">{longDate(asset.procurementDate)}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Acquisition Value</p><p className="font-mono font-semibold text-slate-800 mt-0.5">{asset.acquisitionValue === null ? "Not recorded" : peso(asset.acquisitionValue)}</p></div>
+                <div><p className="text-xs font-medium text-slate-500">Present Value at Completion</p><p className="font-mono font-semibold text-slate-800 mt-0.5">{presentValueAtCompletion === null ? "Not recorded" : peso(presentValueAtCompletion)}</p></div>
               </div>
             </div>
 
             {/* Retirement section */}
-            <div className="mb-8">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2 border-b border-slate-300 pb-1">Retirement</h2>
-              <div className="text-xs space-y-2 p-4 bg-slate-50 border border-slate-200 rounded">
-                <p><strong>Reason:</strong> {retirement.reason}</p>
-                <p><strong>Pathway:</strong> {retirement.pathwayLabel ?? "Not recorded"}</p>
-                <p><strong>Disposition Reference:</strong> {retirement.dispositionReference ?? "Not recorded"}</p>
-                <p><strong>Requested by:</strong> {personLabel(retirement.requestedBy)} on {dateTime(retirement.requestedAt)}</p>
-                <p><strong>Approved by:</strong> {personLabel(retirement.decidedBy)} on {dateTime(retirement.decidedAt)}{retirement.decisionRemarks ? ` — ${retirement.decisionRemarks}` : ""}</p>
-                <p><strong>Completed by:</strong> {personLabel(retirement.completedBy)} on {dateTime(retirement.completedAt)}</p>
+            <div className="mb-8 flex flex-col gap-2">
+              <h2 className="text-xs font-semibold text-slate-800 border-b border-slate-300 pb-1">Retirement</h2>
+              <div className="text-xs flex flex-col gap-2 p-4 bg-slate-50 border border-slate-200 rounded">
+                <p><span className="font-semibold">Reason:</span> {retirement.reason}</p>
+                <p><span className="font-semibold">Pathway:</span> {retirement.pathwayLabel ?? "Not recorded"}</p>
+                <p><span className="font-semibold">Disposition Reference:</span> {retirement.dispositionReference ?? "Not recorded"}</p>
+                <p><span className="font-semibold">Requested by:</span> {personLabel(retirement.requestedBy)} on {dateTime(retirement.requestedAt)}</p>
+                <p><span className="font-semibold">Approved by:</span> {personLabel(retirement.decidedBy)} on {dateTime(retirement.decidedAt)}{retirement.decisionRemarks ? `: ${retirement.decisionRemarks}` : ""}</p>
+                <p><span className="font-semibold">Completed by:</span> {personLabel(retirement.completedBy)} on {dateTime(retirement.completedAt)}</p>
                 {retirement.assessmentInspection && (
                   <p>
-                    <strong>Assessment Inspection:</strong> {retirement.assessmentInspection.conditionLabel}
+                    <span className="font-semibold">Assessment Inspection:</span> {retirement.assessmentInspection.conditionLabel}
                     {retirement.assessmentInspection.healthScore !== null ? `, score ${retirement.assessmentInspection.healthScore}` : ""}
                   </p>
                 )}
@@ -212,28 +212,28 @@ export function DisposalRecordPrintPage() {
             </div>
 
             {/* Signatures Section */}
-            <div className="grid grid-cols-2 gap-8 pt-6 border-t border-slate-300 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-8 pt-6 border-t border-slate-300 text-xs">
               <div>
-                <p className="text-[10px] uppercase font-bold text-slate-500 mb-10">Released for retirement by:</p>
+                <p className="text-xs font-medium text-slate-500 mb-10">Released for retirement by:</p>
                 <div className="border-b border-slate-900 w-4/5 pb-1">
                   <span className="font-semibold text-slate-700">TSG Staff Representative</span>
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1">Signature over printed name / Date</p>
+                <p className="text-xs text-slate-500 mt-1">Signature over printed name / Date</p>
               </div>
 
               <div>
-                <p className="text-[10px] uppercase font-bold text-slate-500 mb-10">Approved by:</p>
+                <p className="text-xs font-medium text-slate-500 mb-10">Approved by:</p>
                 <div className="border-b border-slate-900 w-4/5 pb-1">
                   <span className="font-semibold text-slate-700">AdRIC Director / Secretary</span>
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1">Signature over printed name / Date</p>
+                <p className="text-xs text-slate-500 mt-1">Signature over printed name / Date</p>
               </div>
             </div>
           </>
         )}
 
         {/* Footer Policy Reference */}
-        <div className="mt-12 text-[10px] text-slate-400 text-center border-t border-slate-200 pt-3">
+        <div className="mt-12 text-xs text-slate-500 text-center border-t border-slate-200 pt-3">
           This record certifies the retirement of this asset from the DLSU CCS AdRIC registry.
         </div>
       </div>

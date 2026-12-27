@@ -6,6 +6,7 @@
  * Used by: the IT Admin.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { PAGE_TITLES } from "@shared/constants/pageTitles";
 import {
   TICKET_STATUSES, TICKET_STATUS_LABELS, TICKET_TYPES, TICKET_TYPE_LABELS, type TicketStatus, type TicketType,
@@ -14,6 +15,7 @@ import type { Ticket } from "@shared/types/tickets";
 import * as ticketsApi from "@web/api/tickets.api";
 import { TicketDialog } from "@web/features/tickets/TicketDialog";
 import { TicketStatusBadge, ticketTime } from "@web/features/tickets/TicketStatusBadge";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
 import { Label } from "@web/components/ui/label";
@@ -73,48 +75,58 @@ export function TicketsPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">{PAGE_TITLES.tickets}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-foreground">{PAGE_TITLES.tickets}</h1>
         <p className="text-muted-foreground text-sm">
           Support tickets about the system, newest first. Problems with an asset go through Maintenance, not here.
         </p>
       </div>
 
       {notice && (
-        <div role="status" className="mb-4 flex items-center justify-between rounded-md border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-medium text-primary">
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice(null)} className="font-bold ml-4 cursor-pointer hover:underline">Dismiss</button>
-        </div>
+        <Alert variant="success" role="status">
+          <CheckCircle2 className="size-4" aria-hidden="true" />
+          <AlertDescription className="flex items-center justify-between gap-4">
+            <span>{notice}</span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setNotice(null)}>
+              Dismiss
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
-      {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-end gap-3">
-        <div className="space-y-1.5 sm:w-48">
-          <Label htmlFor="tickets-status" className="text-xs font-bold">Status</Label>
+      <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+        <div className="flex flex-col gap-2 sm:w-48">
+          <Label htmlFor="tickets-status">Status</Label>
           <Select value={status} onValueChange={value => setStatus(value as TicketStatus | typeof ALL)}>
-            <SelectTrigger id="tickets-status" className="h-9 text-xs">
+            <SelectTrigger id="tickets-status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL} className="text-xs">All statuses</SelectItem>
+              <SelectItem value={ALL}>All statuses</SelectItem>
               {TICKET_STATUSES.map(value => (
-                <SelectItem key={value} value={value} className="text-xs">{TICKET_STATUS_LABELS[value]}</SelectItem>
+                <SelectItem key={value} value={value}>{TICKET_STATUS_LABELS[value]}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
-        <div className="space-y-1.5 sm:w-48">
-          <Label htmlFor="tickets-type" className="text-xs font-bold">Type</Label>
+        <div className="flex flex-col gap-2 sm:w-48">
+          <Label htmlFor="tickets-type">Type</Label>
           <Select value={type} onValueChange={value => setType(value as TicketType | typeof ALL)}>
-            <SelectTrigger id="tickets-type" className="h-9 text-xs">
+            <SelectTrigger id="tickets-type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL} className="text-xs">All types</SelectItem>
+              <SelectItem value={ALL}>All types</SelectItem>
               {TICKET_TYPES.map(value => (
-                <SelectItem key={value} value={value} className="text-xs">{TICKET_TYPE_LABELS[value]}</SelectItem>
+                <SelectItem key={value} value={value}>{TICKET_TYPE_LABELS[value]}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -124,30 +136,30 @@ export function TicketsPage() {
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
+            <TableRow>
               {["Ticket", "Title", "Type", "From", "Status", "Filed", "Action"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {tickets.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground text-xs">
+                <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                   {loading ? "Loading tickets..." : "No tickets match the filters."}
                 </TableCell>
               </TableRow>
             ) : (
               tickets.map(ticket => (
                 <TableRow key={ticket.ticketId}>
-                  <TableCell className="text-xs font-mono">#{ticket.ticketId}</TableCell>
-                  <TableCell className="text-xs font-semibold max-w-xs truncate">{ticket.title}</TableCell>
-                  <TableCell className="text-xs">{TICKET_TYPE_LABELS[ticket.type]}</TableCell>
-                  <TableCell className="text-xs">{ticket.createdBy.name}</TableCell>
-                  <TableCell className="text-xs"><TicketStatusBadge status={ticket.status} /></TableCell>
-                  <TableCell className="text-xs whitespace-nowrap">{ticketTime(ticket.createdAt)}</TableCell>
+                  <TableCell className="font-mono tabular-nums">#{ticket.ticketId}</TableCell>
+                  <TableCell className="font-semibold text-foreground max-w-xs truncate">{ticket.title}</TableCell>
+                  <TableCell>{TICKET_TYPE_LABELS[ticket.type]}</TableCell>
+                  <TableCell>{ticket.createdBy.name}</TableCell>
+                  <TableCell><TicketStatusBadge status={ticket.status} /></TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">{ticketTime(ticket.createdAt)}</TableCell>
                   <TableCell>
-                    <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpened(ticket)}>Open</Button>
+                    <Button size="sm" variant="outline" onClick={() => setOpened(ticket)}>Open</Button>
                   </TableCell>
                 </TableRow>
               ))

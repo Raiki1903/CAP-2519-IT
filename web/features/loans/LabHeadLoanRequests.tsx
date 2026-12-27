@@ -8,7 +8,7 @@ import { useState, useEffect, useCallback } from "react";
 import {
   CheckCircle,
   XCircle,
-  AlertTriangle,
+  AlertCircle,
   Calendar,
   MapPin,
   User,
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import * as loansApi from "@web/api/loans.api";
 import type { Loan } from "@shared/types/loans";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Badge } from "@web/components/ui/badge";
@@ -147,72 +148,74 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
   const overdueCount = outOnLoan.filter((l) => l.isOverdue).length;
 
   return (
-    <div>
-      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-foreground mb-1">Loan Requests</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-foreground">Requests</h1>
           <p className="text-muted-foreground text-sm">
             Loan requests for {userLab || "your lab"}. Approve or decline pending requests and monitor equipment out on loan.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchRequests} disabled={loading}>
-          <RefreshCw size={13} className={cn(loading && "animate-spin")} />
+          <RefreshCw className={cn("size-4", loading && "animate-spin")} aria-hidden="true" />
           Refresh
         </Button>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className="text-2xl font-extrabold text-foreground">{pendingRequests.length}</p>
-            <p className="text-xs text-muted-foreground">Waiting for Approval</p>
+          <CardContent className="pt-4 pb-4 flex flex-col gap-1">
+            <p className="text-2xl font-semibold metric-value tabular-nums text-foreground">{pendingRequests.length}</p>
+            <p className="text-xs text-muted-foreground">Waiting for approval</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className="text-2xl font-extrabold text-foreground">{outOnLoan.length}</p>
-            <p className="text-xs text-muted-foreground">Out on Loan / Releasing</p>
+          <CardContent className="pt-4 pb-4 flex flex-col gap-1">
+            <p className="text-2xl font-semibold metric-value tabular-nums text-foreground">{outOnLoan.length}</p>
+            <p className="text-xs text-muted-foreground">Out on loan or releasing</p>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-4 pb-4">
-            <p className={cn("text-2xl font-extrabold", overdueCount > 0 ? "text-destructive" : "text-foreground")}>
+          <CardContent className="pt-4 pb-4 flex flex-col gap-1">
+            <p className={cn("text-2xl font-semibold metric-value tabular-nums", overdueCount > 0 ? "text-destructive" : "text-foreground")}>
               {overdueCount}
             </p>
-            <p className="text-xs text-muted-foreground">Overdue Items</p>
+            <p className="text-xs text-muted-foreground">Overdue items</p>
           </CardContent>
         </Card>
       </div>
 
       {error && (
-        <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2 mb-4">
-          {error}
-        </div>
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
       {/* Tab Switcher & Search */}
       <Tabs value={activeSubTab} onValueChange={(val) => setActiveSubTab(val as "requests" | "out")}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <TabsList className="mb-4 h-auto gap-1 bg-muted/40">
+          <TabsList>
             {([
               ["requests", "Requests", pendingRequests.length],
               ["out", "Out on Loan", outOnLoan.length],
             ] as const).map(([value, label, count]) => (
-              <TabsTrigger key={value} value={value} className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-white">
-                {label}
-                <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">{count}</Badge>
+              <TabsTrigger key={value} value={value}>
+                <span>{label}</span>
+                <Badge variant="secondary">{count}</Badge>
               </TabsTrigger>
             ))}
           </TabsList>
 
-          <div className="relative mb-4 w-full sm:w-64">
-            <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative w-full sm:w-64">
+            <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search tag, name, borrower..."
-              className="pl-8 h-9 text-xs"
+              aria-label="Search loan requests"
+              className="pl-9"
             />
           </div>
         </div>
@@ -222,9 +225,9 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
       {activeSubTab === "requests" && (
         <div>
           {loading && loans.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-6 text-center">Loading pending requests...</p>
+            <p className="text-sm text-muted-foreground py-6 text-center">Loading pending requests...</p>
           ) : filteredPending.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground bg-muted/20 border border-dashed border-border rounded-xl">
+            <div className="p-6 text-center text-sm text-muted-foreground bg-muted/30 border border-dashed border-border rounded-xl">
               No pending loan requests for {userLab || "your lab"}.
             </div>
           ) : (
@@ -236,75 +239,75 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
                 const destRoom = loan.destinationRoom ? ` (Room ${loan.destinationRoom})` : "";
 
                 return (
-                  <Card key={loan.loanId} className={cn("border-l-4 overflow-hidden", loanCardAccentClass(loan.status, loan.isOverdue))}>
+                  <Card key={loan.loanId} className={cn("overflow-hidden", loanCardAccentClass(loan.status, loan.isOverdue))}>
                     <CardContent className="p-4">
                       <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="flex-1 min-w-[16rem]">
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-xs font-bold text-primary">LOAN-{loan.loanId}</span>
-                            <Badge variant="outline" className={cn("text-[10px]", loanStatusBadgeClass(loan.status))}>
+                        <div className="flex-1 min-w-0 flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold font-mono tabular-nums text-primary">LOAN-{loan.loanId}</span>
+                            <Badge variant="outline" className={loanStatusBadgeClass(loan.status)}>
                               {loan.statusLabel}
                             </Badge>
                           </div>
 
-                          <p className="text-sm font-bold text-foreground mb-2">
-                            {loan.asset.name} <span className="font-normal text-muted-foreground">({loan.asset.tag})</span>
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-semibold text-foreground">{loan.asset.name}</p>
+                            <Badge variant="tag">{loan.asset.tag}</Badge>
+                          </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground mb-3">
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5 flex items-center gap-1">
-                                <User size={10} /> Borrower
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground">
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                <User className="size-3" aria-hidden="true" /> Borrower
                               </p>
                               <p className="font-semibold text-foreground">{borrowerName}</p>
                             </div>
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5 flex items-center gap-1">
-                                <MapPin size={10} /> Destination
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                <MapPin className="size-3" aria-hidden="true" /> Destination
                               </p>
                               <p className="font-semibold text-foreground">
                                 {destLabCode}
                                 {destRoom}
                               </p>
                             </div>
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5 flex items-center gap-1">
-                                <Calendar size={10} /> Return By
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                <Calendar className="size-3" aria-hidden="true" /> Return by
                               </p>
-                              <p className="font-semibold text-foreground">{loan.returnBy}</p>
+                              <p className="font-semibold tabular-nums text-foreground">{loan.returnBy}</p>
                             </div>
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5">
-                                Requested On
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground">
+                                Requested on
                               </p>
-                              <p className="font-medium text-foreground">
+                              <p className="font-medium tabular-nums text-foreground">
                                 {loan.requestedAt ? new Date(loan.requestedAt).toLocaleDateString() : "N/A"}
                               </p>
                             </div>
                           </div>
 
-                          <div className="bg-muted/30 rounded-md p-2.5 text-xs">
+                          <div className="bg-muted/40 rounded-lg p-3 text-xs">
                             <span className="font-semibold text-foreground">Purpose: </span>
                             <span className="text-muted-foreground">{loan.purpose || "Not specified"}</span>
                           </div>
                         </div>
 
-                        <div className="flex sm:flex-col gap-2 flex-shrink-0">
+                        <div className="flex sm:flex-col gap-2 shrink-0">
                           <Button
                             size="sm"
-                            className="text-xs gap-1"
                             onClick={() => openDecisionModal(loan, "approve")}
                           >
-                            <CheckCircle size={13} />
+                            <CheckCircle className="size-4" aria-hidden="true" />
                             Approve
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-xs gap-1 border-destructive/30 text-destructive hover:text-destructive"
+                            className="border-destructive/30 text-destructive hover:bg-destructive-subtle hover:text-destructive-subtle-foreground"
                             onClick={() => openDecisionModal(loan, "decline")}
                           >
-                            <XCircle size={13} />
+                            <XCircle className="size-4" aria-hidden="true" />
                             Decline
                           </Button>
                         </div>
@@ -322,9 +325,9 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
       {activeSubTab === "out" && (
         <div>
           {loading && loans.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-6 text-center">Loading out-on-loan items...</p>
+            <p className="text-sm text-muted-foreground py-6 text-center">Loading out-on-loan items...</p>
           ) : filteredOut.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground bg-muted/20 border border-dashed border-border rounded-xl">
+            <div className="p-6 text-center text-sm text-muted-foreground bg-muted/30 border border-dashed border-border rounded-xl">
               No assets currently out on loan from {userLab || "your lab"}.
             </div>
           ) : (
@@ -337,73 +340,74 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
                 return (
                   <Card
                     key={loan.loanId}
-                    className={cn("border-l-4 overflow-hidden", loanCardAccentClass(loan.status, loan.isOverdue))}
+                    className={cn("overflow-hidden", loanCardAccentClass(loan.status, loan.isOverdue))}
                   >
                     <CardContent className="p-4">
                       <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="flex-1 min-w-[16rem]">
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-xs font-bold text-primary">LOAN-{loan.loanId}</span>
-                            <Badge variant="outline" className={cn("text-[10px]", loanStatusBadgeClass(loan.status))}>
+                        <div className="flex-1 min-w-0 flex flex-col gap-3">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold font-mono tabular-nums text-primary">LOAN-{loan.loanId}</span>
+                            <Badge variant="outline" className={loanStatusBadgeClass(loan.status)}>
                               {loan.statusLabel}
                             </Badge>
                             {loan.isOverdue && (
-                              <Badge variant="destructive" className="text-[10px] font-bold">
+                              <Badge variant="destructive">
                                 Overdue
                               </Badge>
                             )}
                           </div>
 
-                          <p className="text-sm font-bold text-foreground mb-2">
-                            {loan.asset.name} <span className="font-normal text-muted-foreground">({loan.asset.tag})</span>
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-semibold text-foreground">{loan.asset.name}</p>
+                            <Badge variant="tag">{loan.asset.tag}</Badge>
+                          </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground mb-3">
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5 flex items-center gap-1">
-                                <User size={10} /> Borrower
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground">
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                <User className="size-3" aria-hidden="true" /> Borrower
                               </p>
                               <p className="font-semibold text-foreground">{borrowerName}</p>
                             </div>
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5 flex items-center gap-1">
-                                <MapPin size={10} /> Destination
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                <MapPin className="size-3" aria-hidden="true" /> Destination
                               </p>
                               <p className="font-semibold text-foreground">
                                 {loan.destinationLab?.code ?? "N/A"}
                                 {loan.destinationRoom ? ` (Room ${loan.destinationRoom})` : ""}
                               </p>
                             </div>
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5 flex items-center gap-1">
-                                <Calendar size={10} /> Return By
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                <Calendar className="size-3" aria-hidden="true" /> Return by
                               </p>
-                              <p className={cn("font-semibold", loan.isOverdue ? "text-destructive font-bold" : "text-foreground")}>
+                              <p className={cn("font-semibold tabular-nums", loan.isOverdue ? "text-destructive" : "text-foreground")}>
                                 {loan.returnBy}
                               </p>
                             </div>
-                            <div>
-                              <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase mb-0.5">
-                                Released Date
+                            <div className="flex flex-col gap-1">
+                              <p className="text-xs font-medium text-muted-foreground">
+                                Released date
                               </p>
-                              <p className="font-medium text-foreground">
-                                {loan.releasedAt ? new Date(loan.releasedAt).toLocaleDateString() : "Pending Handover"}
+                              <p className="font-medium tabular-nums text-foreground">
+                                {loan.releasedAt ? new Date(loan.releasedAt).toLocaleDateString() : "Pending handover"}
                               </p>
                             </div>
                           </div>
 
-                          <div className="bg-muted/30 rounded-md p-2.5 text-xs">
+                          <div className="bg-muted/40 rounded-lg p-3 text-xs">
                             <span className="font-semibold text-foreground">Purpose: </span>
                             <span className="text-muted-foreground">{loan.purpose || "Not specified"}</span>
                           </div>
                         </div>
 
-                        <div className="flex sm:flex-col gap-2 flex-shrink-0">
+                        <div className="flex sm:flex-col gap-2 shrink-0">
                           {isReleased ? (
-<AccountabilityFormButton loanId={loan.loanId} />
+                            <AccountabilityFormButton loanId={loan.loanId} />
                           ) : (
-                            <span className="text-[11px] text-muted-foreground italic px-2 py-1">
-                              Awaiting TSG Release
+                            <span className="text-xs text-muted-foreground px-2 py-1">
+                              Awaiting TSG release
                             </span>
                           )}
                         </div>
@@ -436,42 +440,42 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="flex flex-col gap-4 py-2">
             {decisionError && (
-              <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded p-2.5">
-                {decisionError}
-              </div>
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" aria-hidden="true" />
+                <AlertDescription>{decisionError}</AlertDescription>
+              </Alert>
             )}
 
-            <div>
-              <Label htmlFor="remarks" className="text-xs font-semibold">
-                Decision Remarks {decisionType === "decline" && <span className="text-destructive">*</span>}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="remarks">
+                Decision remarks {decisionType === "decline" && <span className="text-destructive">*</span>}
               </Label>
               <Textarea
                 id="remarks"
                 value={decisionRemarks}
                 onChange={(e) => setDecisionRemarks(e.target.value)}
+                aria-invalid={Boolean(decisionError && decisionType === "decline" && !decisionRemarks.trim())}
                 placeholder={
                   decisionType === "approve"
                     ? "Optional notes or conditions..."
                     : "State why this loan request is declined..."
                 }
                 rows={3}
-                className="mt-1.5 text-xs"
               />
               {decisionType === "decline" && (
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground">
                   A reason is required so the researcher knows why their request was declined.
                 </p>
               )}
             </div>
           </div>
 
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={closeDecisionModal}
               disabled={submitting}
             >
@@ -479,10 +483,8 @@ export function LabHeadLoanRequests({ userLab }: LabHeadLoanRequestsProps) {
             </Button>
             <Button
               type="button"
-              size="sm"
               variant={decisionType === "decline" ? "destructive" : "default"}
               disabled={submitting}
-              className="text-xs"
               onClick={handleSubmitDecision}
             >
               {submitting

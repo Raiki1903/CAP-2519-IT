@@ -1,7 +1,7 @@
 /**
  * Insights panel: the advice notes for the signed-in role, as one block at the top of an Analytics page. A header row
  * (icon, title, description, count badge, Collapse or Expand) in the same pattern as the Operations Board, and
- * three sections side by side: High, Medium, and Planning. Read-only; Dismiss hides a card until the page reloads, and
+ * three sections side by side: High, Medium, and Planning. Read-only; Dismiss hides an item until the page reloads, and
  * Collapse or Expand is component state too.
  * Layer: feature component. Called by StaffAnalyticsView, LabHeadAnalyticsView, and DirectorAnalyticsView.
  * Calls api/analytics.api.ts getInsights(), InsightCard.tsx, and insightPriorityStyles.ts.
@@ -15,10 +15,11 @@ import type { Insight, InsightChartKey, InsightPriority } from "@shared/types/an
 import * as analyticsApi from "@web/api/analytics.api";
 import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
-import { Card } from "@web/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@web/components/ui/card";
+import { Skeleton } from "@web/components/ui/skeleton";
 import { cn } from "@web/components/ui/utils";
 import { InsightCard } from "./InsightCard";
-import { INSIGHT_PRIORITY_LABELS, insightPriorityDotClass } from "./insightPriorityStyles";
+import { INSIGHT_PRIORITY_LABELS, insightPriorityBadgeClass } from "./insightPriorityStyles";
 
 const NONE_MESSAGE = "No insights right now.";
 const ERROR_MESSAGE = "Insights are currently unavailable.";
@@ -33,12 +34,12 @@ interface InsightsPanelProps {
   charts?: Partial<Record<InsightChartKey, string>>;
 }
 
-/** A few grey bars while the notes load. */
+/** Placeholder rows while the notes load. */
 function InsightsSkeleton() {
   return (
-    <div className="space-y-2" aria-busy="true" aria-label="Loading insights">
-      <div className="h-16 rounded-xl bg-muted/60 animate-pulse" />
-      <div className="h-16 rounded-xl bg-muted/60 animate-pulse" />
+    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading insights">
+      <Skeleton className="h-16 w-full rounded-lg" />
+      <Skeleton className="h-16 w-full rounded-lg" />
     </div>
   );
 }
@@ -64,51 +65,62 @@ export function InsightsPanel({ centerId = null, charts = {} }: InsightsPanelPro
 
   return (
     <section aria-label="Insights">
-      <Card className="border border-border bg-card shadow-sm rounded-xl p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-base font-extrabold text-foreground flex items-center gap-2">
-              <Lightbulb className="w-5 h-5 text-[#005A36]" /> Insights
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">Notes on what may need attention, from the records.</p>
+      <Card>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <Lightbulb className="size-5 text-primary" aria-hidden="true" />
+              Insights
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Notes on what may need attention, from the records.
+            </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            {data && <Badge className="bg-[#005A36] text-white font-extrabold text-xs px-3 py-1">{shown.length} Insights</Badge>}
+            {data && (
+              <Badge variant="secondary" className="tabular-nums">
+                {shown.length} {shown.length === 1 ? "Insight" : "Insights"}
+              </Badge>
+            )}
             <Button
               variant="outline"
               size="sm"
               aria-expanded={isOpen}
               onClick={() => setIsOpen(!isOpen)}
-              className="text-xs font-bold gap-1 border-border text-foreground hover:bg-muted"
             >
-              {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              {isOpen ? <ChevronUp className="size-4" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}
               {isOpen ? "Collapse" : "Expand"}
             </Button>
           </div>
-        </div>
+        </CardHeader>
 
         {isOpen && (
-          <>
+          <CardContent className="pt-0">
             {isLoading && <InsightsSkeleton />}
             {isError && <p className="text-sm text-muted-foreground">{ERROR_MESSAGE}</p>}
             {data &&
               (shown.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{NONE_MESSAGE}</p>
               ) : (
-                <div className="grid grid-cols-1 divide-y divide-border rounded-lg border border-border lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+                <div className="grid grid-cols-1 divide-y divide-border border-t border-border pt-3 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
                   {SECTIONS.map(priority => {
                     const items = shown.filter(insight => insight.priority === priority);
                     return (
-                      <div key={priority} className="flex flex-col gap-2 p-3" aria-label={`${INSIGHT_PRIORITY_LABELS[priority]} insights`}>
-                        <div className="flex items-center gap-2">
-                          <span className={cn("h-3 w-3 flex-shrink-0 rounded-full", insightPriorityDotClass(priority))} aria-hidden="true" />
-                          <span className="text-sm font-bold text-foreground">{INSIGHT_PRIORITY_LABELS[priority]}</span>
-                          <span className="text-xs font-bold text-muted-foreground">{items.length}</span>
+                      <div
+                        key={priority}
+                        className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 lg:px-4 lg:py-0 lg:first:pl-0 lg:last:pr-0"
+                        aria-label={`${INSIGHT_PRIORITY_LABELS[priority]} insights`}
+                      >
+                        <div className="flex items-center justify-between gap-2 pb-1 border-b border-border">
+                          <span className="text-sm font-semibold text-foreground">{INSIGHT_PRIORITY_LABELS[priority]}</span>
+                          <Badge variant="outline" className={cn("tabular-nums", insightPriorityBadgeClass(priority))}>
+                            {items.length}
+                          </Badge>
                         </div>
-                        {/* Fixed height, about two cards; the rest scrolls. */}
-                        <div className="h-72 space-y-2 overflow-y-auto pr-1">
+                        {/* Fixed height, about two items; the rest scrolls. */}
+                        <div className="h-72 overflow-y-auto pr-1 divide-y divide-border">
                           {items.length === 0 ? (
-                            <p className="py-2 text-xs text-muted-foreground">None</p>
+                            <p className="py-3 text-xs text-muted-foreground">None</p>
                           ) : (
                             items.map(insight => (
                               <InsightCard key={insight.id} insight={insight} chartTitle={charts[insight.chartKey]} onDismiss={dismiss} />
@@ -120,7 +132,7 @@ export function InsightsPanel({ centerId = null, charts = {} }: InsightsPanelPro
                   })}
                 </div>
               ))}
-          </>
+          </CardContent>
         )}
       </Card>
     </section>

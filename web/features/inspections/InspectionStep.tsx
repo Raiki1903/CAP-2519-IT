@@ -4,7 +4,7 @@
  * Calls: useLookups (for metricsByCategory), components/ui/.
  * Used by: Staff asset registration, TSG loan release, and TSG loan return inspection.
  */
-import { useEffect, useState } from "react";
+import { useId } from "react";
 import { Label } from "@web/components/ui/label";
 import { Input } from "@web/components/ui/input";
 import { Textarea } from "@web/components/ui/textarea";
@@ -49,6 +49,7 @@ export function InspectionStep({
   disabled = false,
 }: InspectionStepProps) {
   const { lookups } = useFormLookups();
+  const uid = useId();
 
   const handleConditionChange = (condition: AssetCondition) => {
     const suggestedScore = SUGGESTED_HEALTH_SCORE[condition] ?? 100;
@@ -92,17 +93,17 @@ export function InspectionStep({
     : [];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Condition select */}
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-bold text-foreground">Condition</Label>
+          <Label htmlFor={`${uid}-condition`} className="text-xs font-medium text-foreground">Condition</Label>
           <Select
             value={value.condition}
             disabled={disabled}
             onValueChange={(v) => handleConditionChange(v as AssetCondition)}
           >
-            <SelectTrigger>
+            <SelectTrigger id={`${uid}-condition`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -117,8 +118,9 @@ export function InspectionStep({
 
         {/* Health Score input */}
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-bold text-foreground">Health Score (0-100)</Label>
+          <Label htmlFor={`${uid}-health`} className="text-xs font-medium text-foreground">Health Score (0-100)</Label>
           <Input
+            id={`${uid}-health`}
             type="number"
             min={0}
             max={100}
@@ -126,14 +128,16 @@ export function InspectionStep({
             value={value.healthScore ?? ""}
             onChange={(e) => handleHealthScoreChange(e.target.value)}
             placeholder="Score 0 to 100"
+            className="tabular-nums"
           />
         </div>
       </div>
 
       {/* Missing Accessories */}
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs font-bold text-foreground">Missing Accessories</Label>
+        <Label htmlFor={`${uid}-accessories`} className="text-xs font-medium text-foreground">Missing Accessories</Label>
         <Input
+          id={`${uid}-accessories`}
           type="text"
           disabled={disabled}
           value={value.missingAccessories ?? ""}
@@ -144,30 +148,33 @@ export function InspectionStep({
 
       {/* Remarks */}
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs font-bold text-foreground">Inspection Remarks</Label>
+        <Label htmlFor={`${uid}-remarks`} className="text-xs font-medium text-foreground">Inspection Remarks</Label>
         <Textarea
+          id={`${uid}-remarks`}
           rows={3}
           disabled={disabled}
           value={value.remarks ?? ""}
           onChange={(e) => onChange({ ...value, remarks: e.target.value })}
           placeholder="Technical observations, physical wear, notes, or issues observed..."
-          className="text-xs"
+          className="text-sm"
         />
       </div>
 
       {/* Category Benchmark Metrics if defined */}
       {categoryMetrics.length > 0 && (
-        <div className="pt-2 border-t border-border/40 space-y-3">
-          <p className="text-xs font-bold text-foreground">Category Metrics ({category})</p>
+        <div className="pt-3 border-t border-border flex flex-col gap-3">
+          <p className="text-xs font-semibold text-foreground">Category Metrics ({category})</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {categoryMetrics.map((m) => {
               const currentVal = value.metrics?.find((entry) => entry.metricId === m.metricId)?.value ?? "";
+              const metricInputId = `${uid}-metric-${m.metricId}`;
               return (
-                <div key={m.metricId} className="flex flex-col gap-1">
-                  <Label className="text-[11px] font-medium text-muted-foreground">
+                <div key={m.metricId} className="flex flex-col gap-1.5">
+                  <Label htmlFor={metricInputId} className="text-xs font-medium text-muted-foreground">
                     {m.name} {m.unit ? `(${m.unit})` : ""}
                   </Label>
                   <Input
+                    id={metricInputId}
                     type="number"
                     disabled={disabled}
                     value={currentVal}
@@ -175,6 +182,7 @@ export function InspectionStep({
                       handleMetricValueChange(m.metricId, parseFloat(e.target.value) || 0)
                     }
                     placeholder={`Measured ${m.name}`}
+                    className="tabular-nums"
                   />
                 </div>
               );

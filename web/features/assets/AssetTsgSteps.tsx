@@ -10,6 +10,7 @@ import * as assetsApi from "@web/api/assets.api";
 import { useServerData } from "@web/state/serverData";
 import { CompleteDisposalDialog } from "@web/features/disposals/CompleteDisposalDialog";
 import { EMPTY_INSPECTION, InspectionFields, toInspectionInput, type InspectionFieldsValue } from "@web/features/inspections/InspectionFields";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Label } from "@web/components/ui/label";
 import { Textarea } from "@web/components/ui/textarea";
@@ -59,17 +60,27 @@ export function AssetTsgSteps({ asset }: { asset: { id: string; status: string }
 
   if (asset.status === "PENDING_RETIREMENT") {
     return (
-      <div className="mt-3 rounded-xl border border-red-200 bg-red-50/50 p-3 text-xs">
-        {disposal?.status === "APPROVED" ? (
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-red-800"><strong>RET-{disposal.retirementId}</strong> was approved. Complete it once the asset has left.</p>
-            <Button size="sm" className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs" onClick={() => setOpen("complete")}>
-              <Trash2 size={12} /> Complete Retirement
-            </Button>
-          </div>
-        ) : (
-          <p className="text-red-800">{disposal ? `RET-${disposal.retirementId} is waiting for the Director or the Secretary to decide it.` : "A retirement is waiting for a decision."}</p>
-        )}
+      <div className="mt-2">
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            {disposal?.status === "APPROVED" ? (
+              <>
+                <span>
+                  <span className="font-mono font-semibold">RET-{disposal.retirementId}</span> was approved. Complete it once the asset has left.
+                </span>
+                <Button type="button" size="sm" variant="destructive" onClick={() => setOpen("complete")}>
+                  <Trash2 className="size-4" aria-hidden="true" /> Complete Retirement
+                </Button>
+              </>
+            ) : (
+              <span>
+                {disposal
+                  ? `RET-${disposal.retirementId} is waiting for the Director or the Secretary to decide it.`
+                  : "A retirement is waiting for a decision."}
+              </span>
+            )}
+          </AlertDescription>
+        </Alert>
         {open === "complete" && disposal && (
           <CompleteDisposalDialog retirement={disposal} onClose={() => setOpen(null)} onDone={syncFromDb} />
         )}
@@ -80,52 +91,84 @@ export function AssetTsgSteps({ asset }: { asset: { id: string; status: string }
   if (asset.status !== "AVAILABLE" && asset.status !== "ON_LOAN" && asset.status !== "MISSING") return null;
 
   return (
-    <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3 text-xs">
+    <div className="mt-2 rounded-lg border border-border bg-muted/30 p-3 text-xs flex flex-col gap-3">
       {asset.status === "MISSING" ? (
         open === "found" ? (
           <div className="flex flex-col gap-3">
             <InspectionFields value={inspection} onChange={setInspection} heading="Condition when found" />
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs font-bold text-foreground">Where it was found (optional)</Label>
-              <Textarea value={remarks} onChange={e => setRemarks(e.target.value)} rows={2} maxLength={255} className="text-xs resize-y" />
+              <Label htmlFor="tsg-found-remarks" className="text-xs font-medium text-foreground">
+                Where it was found (optional)
+              </Label>
+              <Textarea
+                id="tsg-found-remarks"
+                value={remarks}
+                onChange={e => setRemarks(e.target.value)}
+                rows={2}
+                maxLength={255}
+                className="text-sm resize-y"
+              />
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-muted-foreground">This asset is Missing.</p>
-            <Button size="sm" variant="outline" className="font-bold text-xs" onClick={() => { setOpen("found"); setError(null); }}>
-              <Search size={12} /> Mark Found
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground">This asset is marked Missing.</p>
+            <Button type="button" size="sm" variant="outline" onClick={() => { setOpen("found"); setError(null); }}>
+              <Search className="size-4" aria-hidden="true" /> Mark Found
             </Button>
           </div>
         )
       ) : open === "missing" ? (
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-bold text-foreground">Why is it missing?</Label>
-          <Textarea value={reason} onChange={e => setReason(e.target.value)} rows={2} maxLength={255} placeholder="For example: not returned after the event, not in the stock room." className="text-xs resize-y" />
+          <Label htmlFor="tsg-missing-reason" className="text-xs font-medium text-foreground">
+            Why is it missing?
+          </Label>
+          <Textarea
+            id="tsg-missing-reason"
+            value={reason}
+            onChange={e => setReason(e.target.value)}
+            rows={2}
+            maxLength={255}
+            placeholder="For example: not returned after the event, not in the stock room."
+            className="text-sm resize-y"
+          />
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-muted-foreground">Cannot be found? A loan the borrower holds ends as lost.</p>
-          <Button size="sm" variant="outline" className="text-red-600 border-red-200 hover:bg-red-50 font-bold text-xs" onClick={() => { setOpen("missing"); setError(null); }}>
-            <PackageX size={12} /> Mark Missing
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="text-destructive border-destructive/30 hover:bg-destructive-subtle"
+            onClick={() => { setOpen("missing"); setError(null); }}
+          >
+            <PackageX className="size-4" aria-hidden="true" /> Mark Missing
           </Button>
         </div>
       )}
 
       {open && open !== "complete" && (
-        <div className="flex items-center justify-end gap-2 mt-3">
-          <Button size="sm" variant="outline" disabled={saving} className="text-xs" onClick={() => { setOpen(null); setError(null); }}>Cancel</Button>
+        <div className="flex items-center justify-end gap-2">
+          <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => { setOpen(null); setError(null); }}>
+            Cancel
+          </Button>
           <Button
+            type="button"
             size="sm"
             disabled={saving || (open === "missing" && !reason.trim())}
-            className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs"
             onClick={() => save(open)}
           >
-            {saving ? "Saving…" : open === "missing" ? "Mark Missing" : "Mark Found"}
+            {saving ? "Saving..." : open === "missing" ? "Mark Missing" : "Mark Found"}
           </Button>
         </div>
       )}
-      {error && <p className="text-[11px] text-red-600 mt-2">{error}</p>}
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }

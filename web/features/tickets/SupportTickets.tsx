@@ -11,13 +11,15 @@ import {
 import type { Ticket } from "@shared/types/tickets";
 import * as ticketsApi from "@web/api/tickets.api";
 import { TicketStatusBadge, ticketTime } from "@web/features/tickets/TicketStatusBadge";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@web/components/ui/card";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@web/components/ui/select";
+import { Skeleton } from "@web/components/ui/skeleton";
 import { Textarea } from "@web/components/ui/textarea";
-import { LifeBuoy } from "lucide-react";
+import { AlertCircle, CheckCircle2, LifeBuoy } from "lucide-react";
 
 /**
  * Shows the form and the person's own tickets, newest first, with each status, the IT Admin's answer and the dates.
@@ -84,53 +86,52 @@ export function SupportTickets() {
   };
 
   return (
-    <Card className="border border-border shadow-sm overflow-hidden">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-          <LifeBuoy size={16} className="text-primary" />
-          Support tickets
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+          <LifeBuoy className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+          New support ticket
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <p className="text-xs text-muted-foreground leading-relaxed">
+      <CardContent className="flex flex-col gap-6">
+        <p className="text-sm text-muted-foreground leading-relaxed">
           Ask the IT Admin about the system: a bug, trouble with your account, or a question. A problem with an asset is not a
           ticket: use Report an issue on the asset instead.
         </p>
 
-        <form onSubmit={send} className="space-y-4">
-          <div className="space-y-1.5 sm:w-56">
-            <Label htmlFor="ticket-type" className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Type</Label>
+        <form onSubmit={send} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2 sm:w-56">
+            <Label htmlFor="ticket-type" className="text-xs font-medium text-foreground">Type</Label>
             <Select value={type} onValueChange={value => setType(value as TicketType)} disabled={sending}>
-              <SelectTrigger id="ticket-type" className="h-9 text-xs">
+              <SelectTrigger id="ticket-type">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {TICKET_TYPES.map(value => (
-                  <SelectItem key={value} value={value} className="text-xs">{TICKET_TYPE_LABELS[value]}</SelectItem>
+                  <SelectItem key={value} value={value}>{TICKET_TYPE_LABELS[value]}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="ticket-title" className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Title</Label>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ticket-title" className="text-xs font-medium text-foreground">Title</Label>
             <Input
               id="ticket-title"
               value={title}
               onChange={e => setTitle(e.target.value)}
               disabled={sending}
               placeholder="A few words about the problem"
-              className="h-9 text-xs"
               aria-invalid={titleLength > TICKET_TITLE_MAX_LENGTH}
             />
-            <p className={titleLength > TICKET_TITLE_MAX_LENGTH ? "text-[11px] text-destructive font-semibold" : "text-[11px] text-muted-foreground"}>
+            <p className={titleLength > TICKET_TITLE_MAX_LENGTH ? "text-xs text-destructive font-medium tabular-nums" : "text-xs text-muted-foreground tabular-nums"}>
               {titleLength} / {TICKET_TITLE_MAX_LENGTH}
               {titleLength > TICKET_TITLE_MAX_LENGTH && ` The title must be at most ${TICKET_TITLE_MAX_LENGTH} characters.`}
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="ticket-description" className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">Description</Label>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="ticket-description" className="text-xs font-medium text-foreground">Description</Label>
             <Textarea
               id="ticket-description"
               value={description}
@@ -138,50 +139,73 @@ export function SupportTickets() {
               disabled={sending}
               rows={4}
               placeholder="What happened, and what you expected"
-              className="text-xs"
               aria-invalid={descriptionLength > TICKET_DESCRIPTION_MAX_LENGTH}
             />
-            <p className={descriptionLength > TICKET_DESCRIPTION_MAX_LENGTH ? "text-[11px] text-destructive font-semibold" : "text-[11px] text-muted-foreground"}>
+            <p className={descriptionLength > TICKET_DESCRIPTION_MAX_LENGTH ? "text-xs text-destructive font-medium tabular-nums" : "text-xs text-muted-foreground tabular-nums"}>
               {descriptionLength} / {TICKET_DESCRIPTION_MAX_LENGTH}
               {descriptionLength > TICKET_DESCRIPTION_MAX_LENGTH && ` The description must be at most ${TICKET_DESCRIPTION_MAX_LENGTH} characters.`}
             </p>
           </div>
 
-          {sendError && <p role="alert" className="text-xs text-destructive">{sendError}</p>}
-          {sent && <p role="status" className="text-xs text-primary font-medium">Ticket sent. The IT Admin's answer will show below.</p>}
+          {sendError && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <AlertDescription className="text-xs">{sendError}</AlertDescription>
+            </Alert>
+          )}
+          {sent && (
+            <Alert variant="success" role="status">
+              <CheckCircle2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <AlertDescription className="text-xs">
+                Ticket sent. The IT Admin's answer will show below.
+              </AlertDescription>
+            </Alert>
+          )}
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={sending || titleBad || descriptionBad} className="text-xs h-9">
+            <Button type="submit" disabled={sending || titleBad || descriptionBad}>
               {sending ? "Sending..." : "Send ticket"}
             </Button>
           </div>
         </form>
 
-        <div className="space-y-3 border-t border-border pt-4">
-          <p className="text-xs font-bold text-foreground uppercase tracking-wide">Your tickets</p>
-          {loadError && <p role="alert" className="text-xs text-destructive">{loadError}</p>}
-          {tickets.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{loading ? "Loading your tickets..." : loadError ? "" : "You have not sent any tickets."}</p>
+        <div className="flex flex-col gap-3 border-t border-border pt-5">
+          <h3 className="text-sm font-semibold text-foreground">Your tickets</h3>
+          {loadError && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <AlertDescription className="text-xs">{loadError}</AlertDescription>
+            </Alert>
+          )}
+          {loading && tickets.length === 0 ? (
+            <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading your tickets">
+              <Skeleton className="h-20 w-full rounded-lg" />
+              <Skeleton className="h-20 w-full rounded-lg" />
+            </div>
+          ) : tickets.length === 0 ? (
+            !loadError && <p className="text-sm text-muted-foreground">You have not sent any tickets.</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="flex flex-col gap-3">
               {tickets.map(ticket => (
-                <li key={ticket.ticketId} className="rounded-md border border-border p-3 space-y-2 text-xs">
+                <li key={ticket.ticketId} className="rounded-lg border border-border p-4 flex flex-col gap-2 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <TicketStatusBadge status={ticket.status} />
                     <span className="font-semibold text-foreground">{ticket.title}</span>
-                    <span className="text-muted-foreground">{TICKET_TYPE_LABELS[ticket.type]}</span>
+                    <span className="text-xs text-muted-foreground">{TICKET_TYPE_LABELS[ticket.type]}</span>
                   </div>
                   <p className="whitespace-pre-wrap break-words text-foreground">{ticket.description}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     Filed {ticketTime(ticket.createdAt)}
                     {ticket.updatedAt !== ticket.createdAt && `. Updated ${ticketTime(ticket.updatedAt)}`}
                   </p>
                   {ticket.resolutionRemarks && (
-                    <div className="rounded-md bg-muted/40 p-2 space-y-1">
-                      <p className="font-bold">Answer</p>
-                      <p className="whitespace-pre-wrap break-words text-foreground">{ticket.resolutionRemarks}</p>
+                    <div className="rounded-lg bg-muted/50 border border-border p-3 flex flex-col gap-1">
+                      <p className="text-xs font-semibold text-foreground">Answer</p>
+                      <p className="whitespace-pre-wrap break-words text-sm text-foreground">{ticket.resolutionRemarks}</p>
                       {ticket.resolvedBy && ticket.resolvedAt && (
-                        <p className="text-[11px] text-muted-foreground">{ticket.resolvedBy.name}, {ticketTime(ticket.resolvedAt)}</p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {ticket.resolvedBy.name}, {ticketTime(ticket.resolvedAt)}
+                        </p>
                       )}
                     </div>
                   )}

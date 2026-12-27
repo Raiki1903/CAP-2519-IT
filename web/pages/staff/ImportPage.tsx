@@ -23,6 +23,7 @@ import {
 } from "@web/features/lookups/useLookups";
 import { useServerData } from "@web/state/serverData";
 import { useSession } from "@web/state/session";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
 import {
@@ -142,68 +143,53 @@ function AllowedValuesPanel({ mode }: { mode: ImportTab }) {
   const projectCodes = lookups?.projects.map(p => p.code) ?? [];
 
   return (
-    <Card className="p-4">
+    <Card className="p-4 gap-0">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen(prev => !prev)}
-        className="flex w-full items-center justify-between text-left text-xs font-bold text-foreground cursor-pointer"
+        className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground cursor-pointer focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 rounded"
       >
         <span>Allowed values</span>
-        {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+        {open ? (
+          <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
+        ) : (
+          <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+        )}
       </button>
 
       {open && (
-        <div className="mt-3 space-y-2.5 text-xs text-muted-foreground border-t border-border pt-3">
+        <div className="mt-3 flex flex-col gap-2.5 text-xs text-muted-foreground border-t border-border pt-3">
           {failed && (
-            <p className="text-destructive">
-              Could not load the lookup values. Refresh the page to try again.
-            </p>
+            <Alert variant="destructive">
+              <AlertDescription>
+                Could not load the lookup values. Refresh the page to try again.
+              </AlertDescription>
+            </Alert>
           )}
           {!lookups && !failed && <p>Loading allowed values...</p>}
           {lookups && (
             <>
               <div>
-                <span className="font-semibold text-foreground">
-                  Lab short codes:{" "}
-                </span>
-                <span>
-                  {labCodes.length > 0 ? labCodes.join(", ") : "None"}
-                </span>
+                <span className="font-semibold text-foreground">Lab short codes: </span>
+                <span>{labCodes.length > 0 ? labCodes.join(", ") : "None"}</span>
               </div>
               <div>
-                <span className="font-semibold text-foreground">
-                  Funding source names:{" "}
-                </span>
-                <span>
-                  {fundingNames.length > 0 ? fundingNames.join(", ") : "None"}
-                </span>
+                <span className="font-semibold text-foreground">Funding source names: </span>
+                <span>{fundingNames.length > 0 ? fundingNames.join(", ") : "None"}</span>
               </div>
               <div>
-                <span className="font-semibold text-foreground">
-                  Categories:{" "}
-                </span>
-                <span>
-                  {categoryLabels.length > 0
-                    ? categoryLabels.join(", ")
-                    : "None"}
-                </span>
+                <span className="font-semibold text-foreground">Categories: </span>
+                <span>{categoryLabels.length > 0 ? categoryLabels.join(", ") : "None"}</span>
               </div>
               <div>
-                <span className="font-semibold text-foreground">
-                  Conditions:{" "}
-                </span>
+                <span className="font-semibold text-foreground">Conditions: </span>
                 <span>{conditionLabels.join(", ")}</span>
               </div>
               {mode === "assets" && (
                 <div>
-                  <span className="font-semibold text-foreground">
-                    Project codes:{" "}
-                  </span>
-                  <span>
-                    {projectCodes.length > 0
-                      ? projectCodes.join(", ")
-                      : "None"}
-                  </span>
+                  <span className="font-semibold text-foreground">Project codes: </span>
+                  <span>{projectCodes.length > 0 ? projectCodes.join(", ") : "None"}</span>
                 </div>
               )}
             </>
@@ -316,9 +302,7 @@ function ImportTabPanel({
         setReadyRowCount(res.rowCount ?? 0);
         setPreviewRows((res.preview ?? []).slice(0, MAX_DISPLAY_PREVIEW_ROWS));
       } else {
-        setServerError(
-          res.error || "Could not check the file. Try again.",
-        );
+        setServerError(res.error || "Could not check the file. Try again.");
       }
     } catch {
       setServerError("Could not reach the server. Please try again.");
@@ -352,9 +336,7 @@ function ImportTabPanel({
         setReadyRowCount(null);
         setPreviewRows([]);
       } else {
-        setServerError(
-          res.error || "Could not complete the import. Try again.",
-        );
+        setServerError(res.error || "Could not complete the import. Try again.");
       }
     } catch {
       setServerError("Could not reach the server. Please try again.");
@@ -371,13 +353,13 @@ function ImportTabPanel({
     : PROJECT_IMPORT_COLUMNS.map(col => ({ key: col, label: col }));
 
   return (
-    <div className="space-y-5">
-      {/* 1. Template */}
-      <Card className="p-4 space-y-4">
+    <div className="flex flex-col gap-5">
+      {/* Template */}
+      <Card className="p-5 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-foreground">1. Template</h2>
-            <p className="text-xs text-muted-foreground">
+            <h2 className="text-base font-semibold text-foreground">CSV Template</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
               Download the CSV header template and fill in up to 500 rows.
             </p>
           </div>
@@ -386,32 +368,25 @@ function ImportTabPanel({
             variant="outline"
             size="sm"
             onClick={() => downloadCsvTemplate(templateFilename, columns)}
-            className="text-xs gap-1.5"
           >
-            <Download size={14} />
-            Download template
+            <Download className="size-4" aria-hidden="true" />
+            Download Template
           </Button>
         </div>
 
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div className="overflow-x-auto rounded-lg border border-border">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/30">
-                <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                  Column
-                </TableHead>
-                <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                  Required
-                </TableHead>
-                <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                  What goes in it
-                </TableHead>
+              <TableRow>
+                <TableHead>Column</TableHead>
+                <TableHead>Required</TableHead>
+                <TableHead>What goes in it</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {columnSpecs.map(col => (
                 <TableRow key={col.name}>
-                  <TableCell className="font-mono text-xs font-semibold text-foreground">
+                  <TableCell className="font-mono text-xs font-medium text-foreground">
                     {col.name}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
@@ -427,18 +402,17 @@ function ImportTabPanel({
         </div>
       </Card>
 
-      {/* 2. Allowed values */}
+      {/* Allowed values */}
       <AllowedValuesPanel key={lookupRevision} mode={mode} />
 
-      {/* 3. File & 4-5. Check and Import */}
-      <Card className="p-4 space-y-4">
+      {/* File, Check, and Import */}
+      <Card className="p-5 flex flex-col gap-4">
         <div>
-          <h2 className="text-sm font-bold text-foreground mb-1">
-            2. Choose and check your CSV file
+          <h2 className="text-base font-semibold text-foreground mb-0.5">
+            Upload and Check CSV File
           </h2>
           <p className="text-xs text-muted-foreground">
-            Select a .csv file (at most 1 MB), check it for problems, then
-            import.
+            Select a .csv file (up to 1 MB), check it for problems, then import.
           </p>
         </div>
 
@@ -449,7 +423,7 @@ function ImportTabPanel({
             disabled={busy}
             onChange={handleFileChange}
             aria-label={isAssets ? "Assets CSV file" : "Projects CSV file"}
-            className="block text-xs text-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-muted/50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-foreground hover:file:bg-muted cursor-pointer"
+            className="block text-xs text-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground hover:file:bg-accent cursor-pointer"
           />
           {selectedFileName && (
             <span className="text-xs text-muted-foreground">
@@ -459,12 +433,9 @@ function ImportTabPanel({
         </div>
 
         {fileError && (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
-          >
-            {fileError}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{fileError}</AlertDescription>
+          </Alert>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
@@ -474,9 +445,8 @@ function ImportTabPanel({
             size="sm"
             disabled={!canCheck}
             onClick={handleCheck}
-            className="text-xs"
           >
-            {checking ? "Checking..." : "Check file"}
+            {checking ? "Checking..." : "Check File"}
           </Button>
 
           <Button
@@ -484,52 +454,40 @@ function ImportTabPanel({
             size="sm"
             disabled={!canImport}
             onClick={handleImport}
-            className="text-xs"
           >
             {importing
               ? "Importing..."
-              : `Import ${readyRowCount ?? 0} rows`}
+              : `Import ${readyRowCount ?? 0} Rows`}
           </Button>
         </div>
 
         {serverError && (
-          <div
-            role="alert"
-            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
-          >
-            {serverError}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{serverError}</AlertDescription>
+          </Alert>
         )}
 
         {/* Validation errors table (from check or 400 save) */}
         {rowErrors && rowErrors.length > 0 && (
-          <div className="space-y-3 pt-2">
-            <p
-              role="alert"
-              className="text-xs font-semibold text-destructive"
-            >
-              {rowErrors.length} problems found. Fix them in the file and choose
-              it again.
-            </p>
-            <div className="overflow-x-auto rounded-md border border-border">
+          <div className="flex flex-col gap-3 pt-2">
+            <Alert variant="destructive">
+              <AlertDescription className="tabular-nums">
+                {rowErrors.length} problems found. Fix them in the file and choose it again.
+              </AlertDescription>
+            </Alert>
+            <div className="overflow-x-auto rounded-lg border border-border">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                      Row
-                    </TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                      Column
-                    </TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                      Problem
-                    </TableHead>
+                  <TableRow>
+                    <TableHead>Row</TableHead>
+                    <TableHead>Column</TableHead>
+                    <TableHead>Problem</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rowErrors.map((err, idx) => (
                     <TableRow key={`${err.row}-${err.column ?? "file"}-${idx}`}>
-                      <TableCell className="font-mono text-xs">
+                      <TableCell className="font-mono text-xs tabular-nums">
                         {err.row === 0 ? "-" : err.row}
                       </TableCell>
                       <TableCell className="font-mono text-xs">
@@ -549,23 +507,19 @@ function ImportTabPanel({
         {/* Ready preview table */}
         {readyRowCount !== null &&
           (rowErrors === null || rowErrors.length === 0) && (
-            <div className="space-y-3 pt-2">
-              <p
-                role="status"
-                className="text-xs font-semibold text-emerald-700"
-              >
-                All {readyRowCount} rows are ready.
-              </p>
+            <div className="flex flex-col gap-3 pt-2">
+              <Alert variant="success">
+                <AlertDescription className="tabular-nums">
+                  All {readyRowCount} rows are ready.
+                </AlertDescription>
+              </Alert>
               {previewRows.length > 0 && (
-                <div className="overflow-x-auto rounded-md border border-border">
+                <div className="overflow-x-auto rounded-lg border border-border">
                   <Table>
                     <TableHeader>
-                      <TableRow className="bg-muted/30">
+                      <TableRow>
                         {previewColumns.map(col => (
-                          <TableHead
-                            key={col.key}
-                            className="text-[10px] font-bold tracking-wider whitespace-nowrap"
-                          >
+                          <TableHead key={col.key} className="whitespace-nowrap">
                             {col.label}
                           </TableHead>
                         ))}
@@ -575,10 +529,7 @@ function ImportTabPanel({
                       {previewRows.map((row, idx) => (
                         <TableRow key={row.row ? String(row.row) : idx}>
                           {previewColumns.map(col => (
-                            <TableCell
-                              key={col.key}
-                              className="text-xs whitespace-nowrap"
-                            >
+                            <TableCell key={col.key} className="text-xs whitespace-nowrap">
                               {row[col.key] !== null &&
                               row[col.key] !== undefined &&
                               row[col.key] !== ""
@@ -597,29 +548,27 @@ function ImportTabPanel({
 
         {/* Created items list (201) */}
         {createdItems && (
-          <div className="space-y-3 pt-2">
-            <p role="status" className="text-xs font-semibold text-emerald-700">
-              {createdItems.length} {isAssets ? "assets" : "projects"} imported.
-            </p>
-            <div className="overflow-x-auto rounded-md border border-border">
+          <div className="flex flex-col gap-3 pt-2">
+            <Alert variant="success">
+              <AlertDescription className="tabular-nums">
+                {createdItems.length} {isAssets ? "assets" : "projects"} imported.
+              </AlertDescription>
+            </Alert>
+            <div className="overflow-x-auto rounded-lg border border-border">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                      Row
-                    </TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-wider">
-                      {isAssets ? "Asset tag" : "Project code"}
-                    </TableHead>
+                  <TableRow>
+                    <TableHead>Row</TableHead>
+                    <TableHead>{isAssets ? "Asset tag" : "Project code"}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {createdItems.map(item => (
                     <TableRow key={`${item.row}-${item.key}`}>
-                      <TableCell className="font-mono text-xs">
+                      <TableCell className="font-mono text-xs tabular-nums">
                         {item.row}
                       </TableCell>
-                      <TableCell className="font-mono text-xs font-semibold text-primary">
+                      <TableCell className="font-mono text-xs font-medium text-primary">
                         {item.key}
                       </TableCell>
                     </TableRow>
@@ -660,9 +609,9 @@ export function ImportPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">Import</h1>
+    <div className="flex flex-col gap-6">
+      <div className="pb-4 border-b border-border">
+        <h1 className="text-foreground text-2xl font-semibold tracking-tight mb-1">Import</h1>
         <p className="text-muted-foreground text-sm">
           Load existing projects and equipment from a CSV file. Import projects
           first, then the assets that name them.
@@ -672,19 +621,14 @@ export function ImportPage() {
       <Tabs
         value={activeTab}
         onValueChange={value => setTab(value as ImportTab)}
+        className="gap-4"
       >
-        <TabsList className="mb-4 h-auto gap-1 bg-muted/40">
-          <TabsTrigger
-            value="projects"
-            className="text-xs data-[state=active]:bg-primary data-[state=active]:text-white"
-          >
+        <TabsList>
+          <TabsTrigger value="projects" className="text-xs">
             Projects
           </TabsTrigger>
           {isTsg && (
-            <TabsTrigger
-              value="assets"
-              className="text-xs data-[state=active]:bg-primary data-[state=active]:text-white"
-            >
+            <TabsTrigger value="assets" className="text-xs">
               Assets
             </TabsTrigger>
           )}
