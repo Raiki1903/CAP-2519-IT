@@ -23,14 +23,16 @@ export function NoAccess() {
   return (
     <div className="flex justify-center pt-10">
       <Card className="max-w-md w-full text-center">
-        <CardContent className="pt-8 pb-8 flex flex-col items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
-            <ShieldAlert size={22} className="text-amber-600" />
+        <CardContent className="py-8 flex flex-col items-center gap-4">
+          <div className="size-12 rounded-xl bg-warning-subtle border border-warning/20 flex items-center justify-center text-warning">
+            <ShieldAlert className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-bold text-foreground">You don't have access to this page</h1>
-          <p className="text-sm text-muted-foreground">
-            You are signed in as {sessionRoleLabel(role, currentUser?.staffUnit)}. This page is for another role.
-          </p>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-lg font-semibold text-foreground">You don't have access to this page</h1>
+            <p className="text-sm text-muted-foreground">
+              You are signed in as {sessionRoleLabel(role, currentUser?.staffUnit)}. This page is for another role.
+            </p>
+          </div>
           <Button className="mt-2" onClick={() => navigate(roleDefaultPath[role])}>
             Go to my home page
           </Button>

@@ -7,9 +7,10 @@
  */
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router";
-import { useSession, roleToSlug, roleDefaultPath, sessionRoleLabel } from "@web/state/session";
+import { useSession, roleDefaultPath, sessionRoleLabel } from "@web/state/session";
 import { useServerData } from "@web/state/serverData";
 import * as notificationsApi from "@web/api/notifications.api";
+import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
 import { Textarea } from "@web/components/ui/textarea";
 import { DisposalDecisionControls } from "@web/features/disposals/DisposalDecisionControls";
@@ -149,9 +150,7 @@ export function NotificationCenter() {
     };
   }, [isOpen]);
 
-  // ────────────────────────────────────────────────────────────────────────────
-  // Calculate Role-Aware Dynamic Notifications Engine
-  // ────────────────────────────────────────────────────────────────────────────
+  // Builds role-specific request and reminder lists from server notifications and shared state.
   const {
     requestsList,
     remindersList,
@@ -205,7 +204,7 @@ export function NotificationCenter() {
           type: "loan",
           title: `Asset Loan Request: ${assetNameOf(n.assetTag)}`,
           description: loan
-            ? `Borrower: ${loan.borrower || "A researcher"} • Purpose: "${loan.purpose || "Research Project Use"}"`
+            ? `Borrower: ${loan.borrower || "A researcher"}. Purpose: "${loan.purpose || "Research Project Use"}"`
             : n.label,
           date: n.date ?? "",
           needsAction: true,
@@ -429,64 +428,73 @@ export function NotificationCenter() {
   return (
     <div className="fixed bottom-6 right-6 z-50">
       {/* Floating Trigger Button */}
-      <button
+      <Button
         type="button"
+        size="icon"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
-        aria-label="Toggle notification center"
-        className="relative flex items-center justify-center w-12 h-12 rounded-full bg-primary hover:bg-[#00462A] text-primary-foreground border border-emerald-700/30 shadow-lg transition-colors duration-150 cursor-pointer"
+        aria-label={
+          totalBadgeCount > 0
+            ? `Toggle notification center (${totalBadgeCount} action required)`
+            : "Toggle notification center"
+        }
+        className="relative size-12 rounded-full shadow-float"
       >
-        {isOpen ? <X size={20} /> : <Bell size={20} />}
+        {isOpen
+          ? <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+          : <Bell className="size-5" strokeWidth={1.75} aria-hidden="true" />}
 
         {totalBadgeCount > 0 && !isOpen && (
-          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-destructive border-2 border-card text-[11px] font-semibold text-white tabular-nums">
+          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-destructive border-2 border-card text-xs font-semibold text-destructive-foreground tabular-nums">
             {totalBadgeCount}
           </span>
         )}
-      </button>
+      </Button>
 
       {/* Slide-out Flyout Panel */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, scale: 0.97, y: 10 }}
+            initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute bottom-14 right-0 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[580px] rounded-xl border border-border bg-card text-card-foreground flex flex-col shadow-xl overflow-hidden"
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-14 right-0 w-[calc(100vw-2rem)] sm:w-104 max-h-144 rounded-xl border border-border bg-card text-card-foreground flex flex-col shadow-float overflow-hidden"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 border-b border-border flex items-center justify-between bg-muted/40">
-              <div>
-                <h3 className="text-sm font-semibold text-foreground tracking-tight">Notification Center</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-muted/40">
+              <div className="flex flex-col gap-1 min-w-0">
+                <h3 className="text-sm font-semibold text-foreground">Notification Center</h3>
+                <p className="text-xs text-muted-foreground truncate">
                   <span className="font-medium text-foreground">{currentUserName}</span> ({sessionRoleLabel(role, currentUser?.staffUnit)})
                 </p>
               </div>
-              <span className="bg-secondary border border-emerald-200 text-secondary-foreground text-xs px-2.5 py-0.5 rounded-md font-semibold tabular-nums">
+              <Badge variant="secondary" className="shrink-0">
                 {totalBadgeCount} Action Required
-              </span>
+              </Badge>
             </div>
 
             {/* Tabs Header Badges */}
-            <div className="flex border-b border-border text-xs font-semibold bg-card">
-              {[
+            <div role="tablist" aria-label="Notification categories" className="flex border-b border-border text-xs font-medium bg-card">
+              {([
                 { id: "requests", label: "Requests", badge: requestsBadge },
-                { id: "reminders", label: "Reminders", badge: remindersBadge }
-              ].map(tab => (
+                { id: "reminders", label: "Reminders", badge: remindersBadge },
+              ] as const).map(tab => (
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 py-2.5 text-center border-b-2 transition-colors duration-150 relative cursor-pointer flex items-center justify-center gap-1.5 ${activeTab === tab.id
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex-1 py-3 text-center border-b-2 transition-colors duration-150 relative cursor-pointer flex items-center justify-center gap-2 ${activeTab === tab.id
                     ? "border-primary text-primary font-semibold bg-secondary/40"
                     : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
                     }`}
                 >
                   <span>{tab.label}</span>
                   {tab.badge > 0 && (
-                    <span className="px-1.5 py-0.2 bg-destructive text-white rounded-full text-[11px] font-semibold tabular-nums">
+                    <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 bg-destructive text-destructive-foreground rounded-full text-xs font-semibold tabular-nums">
                       {tab.badge}
                     </span>
                   )}
@@ -495,85 +503,98 @@ export function NotificationCenter() {
             </div>
 
             {/* Scrollable Notifications Feed */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 max-h-[360px] min-h-[220px]">
+            <div role="tabpanel" className="flex-1 overflow-y-auto p-4 flex flex-col gap-3 max-h-96 min-h-56">
 
               {/* REQUESTS TAB */}
               {activeTab === "requests" && (
                 <>
                   {requestsList.map(item => (
-                    <div
+                    <article
                       key={item.id}
-                      onClick={() => handleCardClick(item.type, item.targetTab)}
-                      className={`p-3.5 rounded-xl border transition-all flex flex-col gap-2 cursor-pointer hover:border-primary/50 group ${item.needsAction
-                        ? "bg-amber-50/50 dark:bg-amber-950/10 border-amber-300/60 shadow-xs"
-                        : "bg-card border-border/80 hover:bg-muted/10"
+                      className={`p-4 rounded-xl border transition-colors duration-150 flex flex-col gap-3 hover:border-primary/50 ${item.needsAction
+                        ? "bg-warning-subtle/60 border-warning/30"
+                        : "bg-card border-border"
                         }`}
                     >
-                      <div className="flex items-start gap-2.5 justify-between">
-                        <div className="flex items-start gap-2.5">
-                          <span className={`p-1.5 rounded-lg flex-shrink-0 mt-0.5 ${item.type === "repair" ? "bg-red-50 text-red-600 border border-red-100" :
-                              item.type === "loan" ? "bg-amber-50 text-amber-600 border border-amber-100" :
-                                item.type === "return" || item.type === "release" ? "bg-emerald-50 text-emerald-600 border border-emerald-100" :
-                                  "bg-purple-50 text-purple-600 border border-purple-100"
-                            }`}>
-                            {item.type === "repair" && <Wrench size={14} />}
-                            {item.type === "loan" && <ClipboardCheck size={14} />}
-                            {(item.type === "return" || item.type === "release") && <ClipboardCheck size={14} />}
-                            {item.type === "disposal" && <Trash2 size={14} />}
+                      <button
+                        type="button"
+                        onClick={() => handleCardClick(item.type, item.targetTab)}
+                        className="w-full text-left flex items-start gap-3 justify-between rounded-lg cursor-pointer group"
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          <span className={`p-2 rounded-lg shrink-0 ${
+                            item.type === "repair"
+                              ? "bg-destructive-subtle text-destructive-subtle-foreground border border-destructive/20"
+                              : item.type === "loan"
+                                ? "bg-warning-subtle text-warning-subtle-foreground border border-warning/20"
+                                : item.type === "return" || item.type === "release"
+                                  ? "bg-success-subtle text-success-subtle-foreground border border-success/20"
+                                  : "bg-info-subtle text-info-subtle-foreground border border-info/20"
+                          }`}>
+                            {item.type === "repair" && <Wrench className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                            {item.type === "loan" && <ClipboardCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                            {(item.type === "return" || item.type === "release") && <ClipboardCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                            {item.type === "disposal" && <Trash2 className="size-4" strokeWidth={1.75} aria-hidden="true" />}
                           </span>
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <h4 className="text-xs font-bold leading-tight group-hover:text-primary transition-colors">{item.title}</h4>
-                              <ExternalLink size={10} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <div className="min-w-0 flex flex-col gap-1">
+                            <div className="flex items-center gap-1">
+                              <h4 className="text-xs font-semibold leading-snug text-foreground group-hover:text-primary transition-colors duration-150">
+                                {item.title}
+                              </h4>
+                              <ExternalLink
+                                className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 shrink-0"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                              />
                             </div>
-                            <p className="text-[10px] text-muted-foreground mt-0.5 leading-normal">{item.description}</p>
+                            <p className="text-xs text-muted-foreground leading-relaxed tabular-nums">{item.description}</p>
                           </div>
                         </div>
-                        {item.needsAction && (
-                          <span className="flex-shrink-0 text-[8px] bg-red-600 text-white font-extrabold uppercase px-1.5 py-0.5 rounded tracking-wider animate-pulse">
+                        {item.needsAction && item.badge && (
+                          <Badge variant="destructive" className="shrink-0">
                             {item.badge}
-                          </span>
+                          </Badge>
                         )}
-                      </div>
+                      </button>
 
                       {/* Dynamic Inline Action Controls */}
                       {item.needsAction && (
-                        <div
-                          className="flex items-center justify-end gap-1.5 border-t border-dashed border-border/60 pt-2 mt-1"
-                          onClick={e => e.stopPropagation()}
-                        >
+                        <div className="flex items-center justify-end gap-2 border-t border-dashed border-border pt-3">
                           {/* TSG receives the asset on the Repairs page, where the inspection is filled in. */}
                           {item.type === "repair" && (
-                            <span className="text-[9px] text-primary font-bold flex items-center gap-1 cursor-pointer hover:underline">
-                              Receive on the Repairs page <ExternalLink size={9} />
-                            </span>
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="h-auto p-0 text-xs"
+                              onClick={() => handleCardClick(item.type, item.targetTab)}
+                            >
+                              <span>Receive on the Repairs page</span>
+                              <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                            </Button>
                           )}
 
                           {/* Equipment Loan Decision Buttons */}
                           {/* Lab Head only: the server refuses a loan decision from any other role (13b role table). */}
                           {item.type === "loan" && role === "LabHead" && (
                             <div className="flex flex-col items-end gap-2 w-full">
-                              <div className="flex gap-1">
+                              <div className="flex gap-2">
                                 <Button
                                   type="button"
                                   size="sm"
-                                  className="h-7 text-[10px] font-bold px-2.5 gap-1"
-                                  onClick={async (e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
+                                  onClick={async () => {
                                     await decideLoanFromBell(item.meta.loanId, "approve");
                                   }}
                                 >
-                                  <CheckCircle size={10} /> Approve
+                                  <CheckCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                                  Approve
                                 </Button>
                                 <Button
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 text-[10px] font-bold px-2.5 border-destructive/30 text-destructive hover:text-destructive"
-                                  onClick={e => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
+                                  className="border-destructive/30 text-destructive hover:text-destructive"
+                                  onClick={() => {
                                     setDecliningLoanId(item.meta.loanId);
                                     setDeclineRemarks("");
                                     setDecisionError(null);
@@ -583,7 +604,7 @@ export function NotificationCenter() {
                                 </Button>
                               </div>
                               {decliningLoanId === item.meta.loanId && (
-                                <div className="w-full flex flex-col gap-1.5">
+                                <div className="w-full flex flex-col gap-2">
                                   <Textarea
                                     value={declineRemarks}
                                     onChange={e => setDeclineRemarks(e.target.value)}
@@ -591,14 +612,13 @@ export function NotificationCenter() {
                                     maxLength={2000}
                                     placeholder="Reason for declining"
                                     aria-label="Reason for declining"
-                                    className="min-h-0 px-2 py-1.5 text-[11px]"
+                                    className="min-h-0 px-3 py-2 text-xs"
                                   />
-                                  <div className="flex justify-end gap-1">
+                                  <div className="flex justify-end gap-2">
                                     <Button
                                       type="button"
                                       size="sm"
                                       variant="outline"
-                                      className="h-7 text-[10px] font-bold px-2.5"
                                       onClick={() => setDecliningLoanId(null)}
                                     >
                                       Cancel
@@ -607,7 +627,6 @@ export function NotificationCenter() {
                                       type="button"
                                       size="sm"
                                       variant="destructive"
-                                      className="h-7 text-[10px] font-bold px-2.5"
                                       disabled={!declineRemarks.trim()}
                                       onClick={async () => { await decideLoanFromBell(item.meta.loanId, "decline"); }}
                                     >
@@ -617,7 +636,7 @@ export function NotificationCenter() {
                                 </div>
                               )}
                               {decisionError?.loanId === item.meta.loanId && (
-                                <p className="text-[10px] text-destructive text-right">{decisionError.message}</p>
+                                <p role="alert" className="text-xs text-destructive text-right">{decisionError.message}</p>
                               )}
                             </div>
                           )}
@@ -627,29 +646,38 @@ export function NotificationCenter() {
                             <DisposalDecisionControls retirement={item.meta} onDecided={syncFromDb} />
                           )}
                           {item.type === "disposal" && item.meta.status === "APPROVED" && (
-                            <button
-                              onClick={e => { e.stopPropagation(); setCompleting(item.meta); }}
-                              className="text-[10px] font-bold text-white bg-red-700 hover:bg-red-800 px-3 py-1 rounded-lg transition-colors cursor-pointer shadow-2xs"
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => setCompleting(item.meta)}
                             >
                               Complete Retirement
-                            </button>
+                            </Button>
                           )}
 
                           {item.type === "return" && (
-                            <span className="text-[9px] text-primary font-bold flex items-center gap-1 cursor-pointer hover:underline">
-                              Inspect Return Item <ExternalLink size={9} />
-                            </span>
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="sm"
+                              className="h-auto p-0 text-xs"
+                              onClick={() => handleCardClick(item.type, item.targetTab)}
+                            >
+                              <span>Inspect Return Item</span>
+                              <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                            </Button>
                           )}
                         </div>
                       )}
-                    </div>
+                    </article>
                   ))}
 
                   {requestsList.length === 0 && (
-                    <div className="flex flex-col items-center justify-center text-center py-12 text-muted-foreground">
-                      <CheckCircle size={32} className="text-emerald-500/50 mb-2" />
-                      <p className="text-xs font-bold text-foreground">No Pending Requests</p>
-                      <p className="text-[10px] mt-0.5">All repair, loan, and retirement requests for your role are up to date.</p>
+                    <div className="flex flex-col items-center justify-center text-center py-12 gap-2 text-muted-foreground">
+                      <CheckCircle className="size-8 text-success/60" strokeWidth={1.75} aria-hidden="true" />
+                      <p className="text-sm font-semibold text-foreground">No pending requests</p>
+                      <p className="text-xs">All repair, loan, and retirement requests for your role are up to date.</p>
                     </div>
                   )}
                 </>
@@ -659,42 +687,46 @@ export function NotificationCenter() {
               {activeTab === "reminders" && (
                 <>
                   {remindersList.map(item => (
-                    <div
+                    <button
+                      type="button"
                       key={item.id}
                       onClick={() => handleCardClick(item.type, item.targetTab)}
-                      className={`p-3.5 rounded-xl border transition-all flex flex-col gap-1.5 cursor-pointer hover:border-primary/50 group ${item.needsAction
-                        ? "bg-red-50/20 dark:bg-red-950/10 border-red-300/40"
-                        : "bg-card border-border/80 hover:bg-muted/10"
+                      className={`w-full text-left p-4 rounded-xl border transition-colors duration-150 flex items-start gap-3 cursor-pointer hover:border-primary/50 group ${item.needsAction
+                        ? "bg-destructive-subtle/50 border-destructive/30"
+                        : "bg-card border-border"
                         }`}
                     >
-                      <div className="flex items-start gap-2.5 justify-between">
-                        <div className="flex items-start gap-2.5">
-                          <span className={`p-1.5 rounded-lg flex-shrink-0 mt-0.5 ${item.type === "overdue" ? "bg-red-50 text-red-600 border border-red-100" :
-                            item.type === "duesoon" || item.type === "statuscheck" ? "bg-amber-50 text-amber-600 border border-amber-100" :
-                              "bg-orange-50 text-orange-600 border border-orange-100"
-                            }`}>
-                            {item.type === "overdue" && <AlertTriangle size={14} />}
-                            {item.type === "duesoon" && <Clock size={14} />}
-                            {item.type === "degraded" && <Activity size={14} />}
-                            {item.type === "statuscheck" && <ClipboardCheck size={14} />}
-                          </span>
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <h4 className="text-xs font-bold leading-tight group-hover:text-primary transition-colors">{item.title}</h4>
-                              <ExternalLink size={10} className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </div>
-                            <p className="text-[10px] text-muted-foreground mt-0.5 leading-normal">{item.description}</p>
-                          </div>
+                      <span className={`p-2 rounded-lg shrink-0 ${
+                        item.type === "overdue"
+                          ? "bg-destructive-subtle text-destructive-subtle-foreground border border-destructive/20"
+                          : "bg-warning-subtle text-warning-subtle-foreground border border-warning/20"
+                      }`}>
+                        {item.type === "overdue" && <AlertTriangle className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                        {item.type === "duesoon" && <Clock className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                        {item.type === "degraded" && <Activity className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                        {item.type === "statuscheck" && <ClipboardCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />}
+                      </span>
+                      <div className="min-w-0 flex flex-col gap-1">
+                        <div className="flex items-center gap-1">
+                          <h4 className="text-xs font-semibold leading-snug text-foreground group-hover:text-primary transition-colors duration-150">
+                            {item.title}
+                          </h4>
+                          <ExternalLink
+                            className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 shrink-0"
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
                         </div>
+                        <p className="text-xs text-muted-foreground leading-relaxed tabular-nums">{item.description}</p>
                       </div>
-                    </div>
+                    </button>
                   ))}
 
                   {remindersList.length === 0 && (
-                    <div className="flex flex-col items-center justify-center text-center py-12 text-muted-foreground">
-                      <CheckCircle size={32} className="text-emerald-500/50 mb-2" />
-                      <p className="text-xs font-bold text-foreground">No Active Reminders</p>
-                      <p className="text-[10px] mt-0.5">No due-soon or overdue loans, status checks or health alerts for your role.</p>
+                    <div className="flex flex-col items-center justify-center text-center py-12 gap-2 text-muted-foreground">
+                      <CheckCircle className="size-8 text-success/60" strokeWidth={1.75} aria-hidden="true" />
+                      <p className="text-sm font-semibold text-foreground">No active reminders</p>
+                      <p className="text-xs">No due-soon or overdue loans, status checks, or health alerts for your role.</p>
                     </div>
                   )}
                 </>
@@ -703,7 +735,7 @@ export function NotificationCenter() {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2.5 border-t border-border bg-muted/40 text-xs text-muted-foreground flex items-center justify-end">
+            <div className="px-4 py-3 border-t border-border bg-muted/40 text-xs text-muted-foreground flex items-center justify-end">
               <span className="font-medium">DLSU CCS AdRIC BEGA</span>
             </div>
 

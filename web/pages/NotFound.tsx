@@ -17,27 +17,26 @@ export function NotFound() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="max-w-md w-full text-center">
-        <CardContent className="pt-8 pb-8 flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center text-destructive">
-            <AlertTriangle size={22} />
+        <CardContent className="py-8 flex flex-col items-center gap-4">
+          <div className="size-12 rounded-xl bg-destructive-subtle border border-destructive/20 flex items-center justify-center text-destructive">
+            <AlertTriangle className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </div>
 
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-              Error 404
-            </p>
-            <h1 className="text-xl font-semibold text-foreground">Page Not Found</h1>
-            <p className="text-sm text-muted-foreground mt-1">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-xl font-semibold text-foreground">Page not found</h1>
+            <p className="text-sm text-muted-foreground">
               This page does not exist or may have been moved.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 w-full">
-            <Button variant="outline" onClick={() => navigate(-1)} className="gap-1.5">
-              <ArrowLeft size={14} /> Go Back
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2 w-full">
+            <Button variant="outline" onClick={() => navigate(-1)}>
+              <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              Go back
             </Button>
-            <Button onClick={() => navigate(role ? roleDefaultPath[role] : "/login")} className="gap-1.5">
-              <Shield size={14} /> {role ? "Go to my home page" : "Return to Login"}
+            <Button onClick={() => navigate(role ? roleDefaultPath[role] : "/login")}>
+              <Shield className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              {role ? "Go to my home page" : "Return to sign in"}
             </Button>
           </div>
         </CardContent>

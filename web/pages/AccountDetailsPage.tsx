@@ -10,15 +10,16 @@ import { useState, useRef, useEffect } from "react";
 import { useSession, sessionRoleLabel } from "@web/state/session";
 import * as authApi from "@web/api/auth.api";
 import { compressImage, PROFILE_PHOTO_MAX_SIDE, PHOTO_UNREADABLE_MESSAGE } from "@web/features/images/compressImage";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@web/components/ui/card";
 import { Label } from "@web/components/ui/label";
 import { Input } from "@web/components/ui/input";
 import { Button } from "@web/components/ui/button";
-import { User, Shield, Lock, Camera, Upload, Check, ChevronLeft, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Camera, Check, ChevronLeft, Eye, EyeOff, Lock, Shield, Upload, User } from "lucide-react";
 import { useNavigate } from "react-router";
 
 const AVATAR_PRESETS = [
-  "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150", // original Joel
+  "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150",
   "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150",
   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150",
   "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&h=150",
@@ -26,18 +27,18 @@ const AVATAR_PRESETS = [
   "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150",
 ];
 
-/**
- * Loads the user's record through authApi.getMe() and saves changes through updateProfile().
- * Choosing a preset picture or uploading one saves at once; the name saves with the form. The lab is shown, read-only,
- * and never sent (issue #73).
- * Takes no props.
- */
 // TODO(M-17): an uploaded picture is sent and stored as a base64 text string. Phase 3.
 /** The person's labs as text, for example "CAR, CITe4D", or "No lab" when they belong to none. */
 function labsText(labs: { code: string }[] | undefined): string {
   return labs && labs.length > 0 ? labs.map(l => l.code).join(", ") : "No lab";
 }
 
+/**
+ * Loads the user's record through authApi.getMe() and saves changes through updateProfile().
+ * Choosing a preset picture or uploading one saves at once; the name saves with the form. The lab is shown, read-only,
+ * and never sent (issue #73).
+ * Takes no props.
+ */
 export function AccountDetailsPage() {
   const { currentUser, role, updateProfile } = useSession();
   // The Director, Staff, and the IT Admin usually belong to no lab, so their page has no Lab line.
@@ -63,7 +64,7 @@ export function AccountDetailsPage() {
   const [pwSuccess, setPwSuccess] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
 
-  // Fetch live user credentials directly from MySQL Database in Prisma Studio
+  // Loads the full account record from the server so fields reflect the latest saved state.
   useEffect(() => {
     if (!currentUser) return;
     authApi.getMe()
@@ -169,66 +170,70 @@ export function AccountDetailsPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-2 mb-4">
+    <div className="max-w-2xl mx-auto flex flex-col gap-6">
+      <div className="flex items-center gap-3">
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={() => navigate(-1)}
-          className="h-8 w-8 text-[#005A36] hover:bg-emerald-50 cursor-pointer"
+          aria-label="Go back"
+          className="text-primary hover:bg-secondary"
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
         </Button>
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 leading-none">Account Settings</h1>
-          <p className="text-xs text-muted-foreground mt-1.5">Your profile and sign-in details.</p>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-semibold text-foreground leading-none">Account settings</h1>
+          <p className="text-xs text-muted-foreground">Your profile and sign-in details.</p>
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-6">
-        <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
-          <div className="h-1.5 bg-[#005A36]" />
-          <CardHeader className="pb-4">
-            <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <User size={16} className="text-[#005A36]" />
-              Personal Credentials Profile
+      <form onSubmit={handleSave} className="flex flex-col gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <User className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+              Profile details
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="flex flex-col gap-6">
             {/* Avatar management */}
-            <div className="flex flex-col sm:flex-row gap-5 items-center pb-4 border-b border-slate-100">
-              <div className="relative w-20 h-20 rounded-full border-2 border-[#005A36] overflow-hidden flex-shrink-0 shadow-sm">
-                <img src={avatar} alt="Profile preview" className="w-full h-full object-cover" />
+            <div className="flex flex-col sm:flex-row gap-5 items-center pb-5 border-b border-border">
+              <div className="relative size-20 rounded-full border-2 border-primary overflow-hidden shrink-0 shadow-sm">
+                <img src={avatar} alt="Profile preview" className="size-full object-cover" />
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute inset-0 bg-black/40 text-white flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                  aria-label="Upload profile photo"
+                  className="absolute inset-0 bg-foreground/50 text-primary-foreground flex items-center justify-center opacity-0 hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer"
                   title="Upload profile picture"
                 >
-                  <Camera size={18} />
+                  <Camera className="size-5" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
-              <div className="flex-1 space-y-2.5">
-                <p className="text-xs font-bold text-slate-700 uppercase tracking-wide">Profile Picture</p>
+              <div className="flex-1 flex flex-col gap-2">
+                <p className="text-xs font-medium text-foreground">Profile picture</p>
                 <div className="flex flex-wrap gap-2">
                   {AVATAR_PRESETS.map((p, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => handlePresetSelect(p)}
-                      className={`w-9 h-9 rounded-full overflow-hidden border-2 cursor-pointer transition-all ${avatar === p ? "border-[#005A36] scale-110" : "border-slate-200 opacity-70 hover:opacity-100"}`}
+                      aria-label={`Select preset avatar ${idx + 1}`}
+                      aria-pressed={avatar === p}
+                      className={`size-9 rounded-full overflow-hidden border-2 cursor-pointer transition-opacity duration-150 ${avatar === p ? "border-primary ring-2 ring-primary/30 opacity-100" : "border-border opacity-75 hover:opacity-100"}`}
                     >
-                      <img src={p} alt="" className="w-full h-full object-cover" />
+                      <img src={p} alt="" className="size-full object-cover" />
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-9 h-9 rounded-full bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
+                    aria-label="Upload custom photo"
+                    className="size-9 rounded-full bg-muted/50 border border-dashed border-input flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer"
                     title="Upload custom image"
                   >
-                    <Upload size={14} />
+                    <Upload className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 </div>
                 <input
@@ -238,52 +243,51 @@ export function AccountDetailsPage() {
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-                <p className="text-[10px] text-muted-foreground">Select from presets or upload a custom institutional avatar photo.</p>
-                {photoError && <p className="text-[11px] font-semibold text-red-600">{photoError}</p>}
+                <p className="text-xs text-muted-foreground">Select from presets or upload a custom profile photo.</p>
+                {photoError && <p role="alert" className="text-xs font-medium text-destructive">{photoError}</p>}
               </div>
             </div>
 
             {/* Editing fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="firstName" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">First Name</Label>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="firstName" className="text-xs font-medium text-foreground">First name</Label>
                 <Input
                   id="firstName"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="e.g. Juan"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="lastName" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Last Name</Label>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="lastName" className="text-xs font-medium text-foreground">Last name</Label>
                 <Input
                   id="lastName"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="e.g. Dela Cruz"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Email Address (Read-only)</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="account-email" className="text-xs font-medium text-muted-foreground">Email address (read-only)</Label>
               <Input
-                value={dbUser?.email || currentUser?.email || "joel.balanay@dlsu.edu.ph"}
+                id="account-email"
+                value={dbUser?.email || currentUser?.email || "-"}
                 disabled
-                className="h-9 text-xs bg-slate-50 text-slate-500 border-slate-200 cursor-not-allowed"
+                className="bg-muted text-muted-foreground"
               />
             </div>
           </CardContent>
         </Card>
 
         {success && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-800 flex items-center gap-2 animate-fadeIn">
-            <Check size={14} className="text-emerald-600" />
-            <span>Profile saved.</span>
-          </div>
+          <Alert variant="success" role="status">
+            <Check className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            <AlertDescription className="text-xs">Profile saved.</AlertDescription>
+          </Alert>
         )}
 
         <div className="flex gap-2 justify-end">
@@ -292,33 +296,30 @@ export function AccountDetailsPage() {
             variant="outline"
             onClick={() => navigate(-1)}
             disabled={saving}
-            className="cursor-pointer"
           >
             Cancel
           </Button>
           <Button
             type="submit"
             disabled={saving || !firstName.trim() || !lastName.trim()}
-            className="bg-[#005A36] hover:bg-[#004225] text-white font-bold text-xs h-9 cursor-pointer"
           >
-            {saving ? "Saving Changes..." : "Save Credentials"}
+            {saving ? "Saving..." : "Save profile"}
           </Button>
         </div>
       </form>
 
       {/* Change Password */}
-      <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
-        <div className="h-1.5 bg-[#005A36]" />
-        <CardHeader className="pb-4">
-          <CardTitle className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-            <Lock size={16} className="text-[#005A36]" />
-            Change Password
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+            <Lock className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+            Change password
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handlePasswordChange} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="cp-current" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Current Password</Label>
+          <form onSubmit={handlePasswordChange} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="cp-current" className="text-xs font-medium text-foreground">Current password</Label>
               <div className="relative">
                 <Input
                   id="cp-current"
@@ -326,23 +327,24 @@ export function AccountDetailsPage() {
                   value={currentPw}
                   onChange={e => setCurrentPw(e.target.value)}
                   placeholder="Your current password"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36] pr-9"
+                  className="pr-10"
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrent(v => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                  tabIndex={-1}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 cursor-pointer"
                   aria-label={showCurrent ? "Hide current password" : "Show current password"}
                 >
-                  {showCurrent ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showCurrent
+                    ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="cp-new" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">New Password</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="cp-new" className="text-xs font-medium text-foreground">New password</Label>
               <div className="relative">
                 <Input
                   id="cp-new"
@@ -350,24 +352,25 @@ export function AccountDetailsPage() {
                   value={newPw}
                   onChange={e => setNewPw(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36] pr-9"
+                  className="pr-10"
                   autoComplete="new-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew(v => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                  tabIndex={-1}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 cursor-pointer"
                   aria-label={showNew ? "Hide new password" : "Show new password"}
                 >
-                  {showNew ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showNew
+                    ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
                 </button>
               </div>
-              <p className="text-[10px] text-muted-foreground">At least 8 characters.</p>
+              <p className="text-xs text-muted-foreground">At least 8 characters.</p>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="cp-confirm" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Confirm New Password</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="cp-confirm" className="text-xs font-medium text-foreground">Confirm new password</Label>
               <div className="relative">
                 <Input
                   id="cp-confirm"
@@ -375,37 +378,41 @@ export function AccountDetailsPage() {
                   value={confirmPw}
                   onChange={e => setConfirmPw(e.target.value)}
                   placeholder="Repeat the new password"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36] pr-9"
+                  className="pr-10"
                   autoComplete="new-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(v => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                  tabIndex={-1}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 cursor-pointer"
                   aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
                 >
-                  {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {showConfirm
+                    ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
-            {pwError && <p role="alert" className="text-xs text-destructive">{pwError}</p>}
+            {pwError && (
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <AlertDescription className="text-xs">{pwError}</AlertDescription>
+              </Alert>
+            )}
             {pwSuccess && (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-800 flex items-center gap-2">
-                <Check size={13} className="text-emerald-600" />
-                <span>Password changed.</span>
-              </div>
+              <Alert variant="success" role="status">
+                <Check className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <AlertDescription className="text-xs">Password changed.</AlertDescription>
+              </Alert>
             )}
 
             <div className="flex justify-end">
               <Button
                 type="submit"
-                size="sm"
                 disabled={pwSaving || !currentPw || newPw.length < 8 || newPw !== confirmPw}
-                className="bg-[#005A36] hover:bg-[#004225] text-white font-bold text-xs h-9 cursor-pointer"
               >
-                {pwSaving ? "Updating..." : "Update Password"}
+                {pwSaving ? "Updating..." : "Update password"}
               </Button>
             </div>
           </form>
@@ -413,63 +420,65 @@ export function AccountDetailsPage() {
       </Card>
 
       {/* Locked Administrative settings */}
-      <Card className="border border-slate-200 shadow-sm bg-slate-50/50 overflow-hidden">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
-            <Shield size={16} className="text-slate-400" />
-            Administrative Bounds &amp; Security Roles
+      <Card className="bg-muted/30">
+        <CardHeader>
+          <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+            <Shield className="size-4 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+            Role and laboratory assignment
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4 text-slate-600">
+        <CardContent className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Role</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="account-role" className="text-xs font-medium text-muted-foreground">Role</Label>
               <div className="relative">
                 <Input
+                  id="account-role"
                   value={getRoleLabel()}
                   disabled
-                  className="h-9 text-xs bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed pr-8"
+                  className="bg-muted text-muted-foreground pr-9"
                 />
-                <Lock size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="size-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">ID Number</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="account-id-number" className="text-xs font-medium text-muted-foreground">ID number</Label>
               <div className="relative">
                 <Input
-                  value={dbUser?.idNumber || currentUser?.idNumber || "12345678"}
+                  id="account-id-number"
+                  value={dbUser?.idNumber || currentUser?.idNumber || "-"}
                   disabled
-                  className="h-9 text-xs bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed pr-8"
+                  className="bg-muted text-muted-foreground font-mono tabular-nums pr-9"
                 />
-                <Lock size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="size-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
               </div>
             </div>
 
             {showsLab && (
-              <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Lab</Label>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="account-lab" className="text-xs font-medium text-muted-foreground">Lab</Label>
                 <div className="relative">
                   <Input
+                    id="account-lab"
                     value={labsText(dbUser?.labs ?? currentUser?.labs)}
                     disabled
-                    className="h-9 text-xs bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed pr-8"
+                    className="bg-muted text-muted-foreground pr-9"
                   />
-                  <Lock size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Lock className="size-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
                 </div>
               </div>
             )}
           </div>
 
-          <div className="rounded-lg bg-slate-100 border border-slate-200 p-3 text-slate-500 text-[10.5px] leading-relaxed flex items-start gap-2 mt-2">
-            <Shield size={14} className="text-slate-500 flex-shrink-0 mt-0.5" />
-            <p>
-              You cannot change your role, user type, or ID number{showsLab ? ", or your lab" : ""} here. Ask the AdRIC Director if one of them is wrong.
-            </p>
-          </div>
+          <Alert variant="default" role="note">
+            <Shield className="size-4 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
+            <AlertDescription className="text-xs text-muted-foreground leading-relaxed">
+              You cannot change your role, user type, ID number{showsLab ? ", or lab" : ""} here. Ask the IT Admin if one of them is wrong.
+            </AlertDescription>
+          </Alert>
         </CardContent>
       </Card>
-
     </div>
   );
 }

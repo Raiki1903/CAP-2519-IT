@@ -7,8 +7,23 @@
  */
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
-import { Eye, EyeOff, Shield, User, Upload, Camera, CheckCircle, ArrowLeft, Building2, CreditCard, Mail } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Building2,
+  Camera,
+  CheckCircle,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Loader2,
+  Mail,
+  Shield,
+  Upload,
+  User,
+} from "lucide-react";
 import dlsuCcsLogo from "@web/assets/dlsu-ccs-logo.jpg";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
@@ -149,45 +164,44 @@ export function Register() {
   if (successMessage !== null) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
-        <div className="w-full max-w-[480px] bg-card rounded-xl border border-border overflow-hidden">
-          <div className="h-1.5 bg-primary" />
-          <div className="p-7 text-center space-y-5">
-            <div className="w-14 h-14 rounded-full bg-secondary text-primary mx-auto flex items-center justify-center">
-              <CheckCircle size={30} />
+        <div className="w-full max-w-lg bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+          <div className="p-6 sm:p-8 text-center flex flex-col gap-5">
+            <div className="size-12 rounded-xl bg-success-subtle border border-success/20 text-success mx-auto flex items-center justify-center">
+              <CheckCircle className="size-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <div>
-              <h1 className="text-xl font-semibold text-foreground">Sign-up Sent</h1>
-              <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                Your account request for <strong className="text-primary">{email.trim().toLowerCase()}</strong> has been received.
+            <div className="flex flex-col gap-2">
+              <h1 className="text-xl font-semibold text-foreground">Sign-up sent</h1>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Your account request for <span className="font-semibold text-primary">{email.trim().toLowerCase()}</span> has been received.
               </p>
             </div>
 
-            <div className="bg-muted/50 border border-border rounded-lg p-4 text-left text-xs space-y-2 text-foreground">
-              <div className="flex justify-between border-b border-border pb-1.5">
+            <div className="bg-muted/50 border border-border rounded-lg p-4 text-left text-xs flex flex-col gap-2 text-foreground">
+              <div className="flex justify-between gap-4 border-b border-border pb-2">
                 <span className="text-muted-foreground">Applicant</span>
                 <span className="font-semibold">{firstName} {lastName}</span>
               </div>
-              <div className="flex justify-between border-b border-border pb-1.5">
-                <span className="text-muted-foreground">ID Number</span>
-                <span className="font-mono font-semibold">{idNumber}</span>
+              <div className="flex justify-between gap-4 border-b border-border pb-2">
+                <span className="text-muted-foreground">ID number</span>
+                <span className="font-mono tabular-nums font-semibold">{idNumber}</span>
               </div>
-              <div className="flex justify-between border-b border-border pb-1.5">
-                <span className="text-muted-foreground">User Type</span>
+              <div className="flex justify-between gap-4 border-b border-border pb-2">
+                <span className="text-muted-foreground">User type</span>
                 <span className="font-semibold text-primary">{USER_TYPE_LABELS[userType]}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Requested Labs</span>
-                <span className="font-semibold">{chosenLabCodes || "None. The IT Admin assigns them."}</span>
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Requested labs</span>
+                <span className="font-semibold text-right">{chosenLabCodes || "None. The IT Admin assigns them."}</span>
               </div>
             </div>
 
-            <div className="rounded-lg bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 text-left flex items-start gap-2.5">
-              <Shield size={16} className="text-amber-600 flex-shrink-0 mt-0.5" />
-              <p className="leading-relaxed">{successMessage}</p>
-            </div>
+            <Alert variant="warning" role="status" className="text-left">
+              <Shield className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              <AlertDescription className="text-xs leading-relaxed">{successMessage}</AlertDescription>
+            </Alert>
 
             <Button onClick={() => navigate("/login")} className="w-full h-10">
-              Return to Sign In
+              Return to sign in
             </Button>
           </div>
         </div>
@@ -197,18 +211,16 @@ export function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 py-8">
-      <div className="w-full max-w-[600px] bg-card rounded-xl border border-border overflow-hidden">
-        <div className="h-1.5 bg-primary" />
-
-        <div className="p-6 sm:p-8">
+      <div className="w-full max-w-xl bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+        <div className="p-6 sm:p-8 flex flex-col gap-6">
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-white border border-border flex items-center justify-center overflow-hidden p-0.5">
-                <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="w-full h-full object-contain" />
+              <div className="size-10 rounded-lg bg-card border border-border flex items-center justify-center overflow-hidden p-1">
+                <img src={dlsuCcsLogo} alt="DLSU CCS logo" className="size-full object-contain" />
               </div>
-              <div>
-                <h1 className="text-lg font-semibold text-foreground leading-tight">Account Registration</h1>
+              <div className="flex flex-col">
+                <h1 className="text-lg font-semibold text-foreground leading-tight">Account registration</h1>
                 <p className="text-xs text-muted-foreground">DLSU CCS AdRIC BEGA</p>
               </div>
             </div>
@@ -217,46 +229,50 @@ export function Register() {
               variant="outline"
               size="sm"
               onClick={() => navigate("/login")}
-              className="gap-1.5"
             >
-              <ArrowLeft size={14} /> Back to Login
+              <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              Back to sign in
             </Button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {/* Avatar Selector */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl">
-              <div className="relative w-16 h-16 rounded-full border-2 border-[#005A36] overflow-hidden flex-shrink-0 shadow-sm">
-                <img src={avatar} alt="Avatar preview" className="w-full h-full object-cover" />
+            <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-muted/40 border border-border rounded-xl">
+              <div className="relative size-16 rounded-full border-2 border-primary overflow-hidden shrink-0 shadow-sm">
+                <img src={avatar} alt="Avatar preview" className="size-full object-cover" />
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute inset-0 bg-black/40 text-white flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
-                  title="Upload avatar"
+                  aria-label="Upload profile photo"
+                  className="absolute inset-0 bg-foreground/50 text-primary-foreground flex items-center justify-center opacity-0 hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 cursor-pointer"
+                  title="Upload photo"
                 >
-                  <Camera size={16} />
+                  <Camera className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
-              <div className="flex-1 space-y-1.5 text-center sm:text-left">
-                <Label className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Profile Picture Avatar</Label>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+              <div className="flex-1 flex flex-col gap-2 text-center sm:text-left">
+                <span className="text-xs font-medium text-foreground">Profile picture</span>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   {AVATAR_PRESETS.map((p, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setAvatar(p)}
-                      className={`w-7 h-7 rounded-full overflow-hidden border cursor-pointer transition-all ${avatar === p ? "border-[#005A36] ring-2 ring-[#005A36]/30 scale-110" : "border-slate-200 opacity-70 hover:opacity-100"}`}
+                      aria-label={`Select preset avatar ${idx + 1}`}
+                      aria-pressed={avatar === p}
+                      className={`size-9 rounded-full overflow-hidden border-2 cursor-pointer transition-opacity duration-150 ${avatar === p ? "border-primary ring-2 ring-primary/30 opacity-100" : "border-border opacity-75 hover:opacity-100"}`}
                     >
-                      <img src={p} alt="" className="w-full h-full object-cover" />
+                      <img src={p} alt="" className="size-full object-cover" />
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-7 h-7 rounded-full bg-white border border-dashed border-slate-300 flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors"
+                    aria-label="Upload custom photo"
+                    className="size-9 rounded-full bg-card border border-dashed border-input flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 cursor-pointer"
                     title="Upload photo"
                   >
-                    <Upload size={12} />
+                    <Upload className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                 </div>
@@ -264,39 +280,40 @@ export function Register() {
             </div>
 
             {/* Name Fields */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="space-y-1.5">
-                <Label htmlFor="regFirstName" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase flex items-center gap-1">
-                  <User size={12} className="text-[#005A36]" /> First Name
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="regFirstName" className="text-xs font-medium text-foreground">
+                  <User className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  First name
                 </Label>
                 <Input
                   id="regFirstName"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="e.g. Maria Clara"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="regLastName" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase flex items-center gap-1">
-                  <User size={12} className="text-[#005A36]" /> Last Name
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="regLastName" className="text-xs font-medium text-foreground">
+                  <User className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  Last name
                 </Label>
                 <Input
                   id="regLastName"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="e.g. Santos"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
                 />
               </div>
             </div>
 
             {/* Email & ID Number */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="space-y-1.5">
-                <Label htmlFor="regEmail" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase flex items-center gap-1">
-                  <Mail size={12} className="text-[#005A36]" /> DLSU Email Address
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="regEmail" className="text-xs font-medium text-foreground">
+                  <Mail className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  DLSU email address
                 </Label>
                 <Input
                   id="regEmail"
@@ -304,90 +321,103 @@ export function Register() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@dlsu.edu.ph"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="regIdNumber" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase flex items-center gap-1">
-                  <CreditCard size={12} className="text-[#005A36]" /> DLSU ID Number
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="regIdNumber" className="text-xs font-medium text-foreground">
+                  <CreditCard className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  DLSU ID number
                 </Label>
                 <Input
                   id="regIdNumber"
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
-                  placeholder="12345678"
+                  placeholder="8-digit ID number"
                   maxLength={8}
-                  className="h-9 text-xs font-mono border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
+                  className="font-mono tabular-nums"
                 />
               </div>
             </div>
 
             {/* User Type. The IT Admin chooses the role when approving. */}
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">User Classification</Label>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="regUserType" className="text-xs font-medium text-foreground">
+                User classification
+              </Label>
               <Select value={userType} onValueChange={(val) => setUserType(val as UserType)}>
-                <SelectTrigger className="h-9 text-xs border-slate-200">
-                  <SelectValue placeholder="Select User Type" />
+                <SelectTrigger id="regUserType">
+                  <SelectValue placeholder="Select user type" />
                 </SelectTrigger>
                 <SelectContent>
                   {USER_TYPES.map((type) => (
-                    <SelectItem key={type} value={type} className="text-xs">{USER_TYPE_LABELS[type]}</SelectItem>
+                    <SelectItem key={type} value={type}>{USER_TYPE_LABELS[type]}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             {/* Labs: one or more, or none for Staff. The IT Admin confirms or changes them when approving. */}
-            <div className="space-y-1.5">
-              <Label className="text-[10px] font-bold tracking-widest text-slate-500 uppercase flex items-center gap-1">
-                <Building2 size={12} className="text-[#005A36]" /> Institutional Labs {userType === "STAFF" ? "(optional for Staff)" : "(choose at least one)"}
+            <div className="flex flex-col gap-2">
+              <Label className="text-xs font-medium text-foreground">
+                <Building2 className="size-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                Institutional labs {userType === "STAFF" ? "(optional for Staff)" : "(choose at least one)"}
               </Label>
               <LabMultiSelect labs={labs} value={centerIds} onChange={setCenterIds} idPrefix="register" disabled={loading} />
-              {lookupsFailed && <p className="text-[10px] text-red-600">Could not load the labs. Reload the page.</p>}
+              {lookupsFailed && (
+                <p role="alert" className="text-xs text-destructive">
+                  Could not load the labs. Reload the page.
+                </p>
+              )}
             </div>
 
             {/* Password Fields */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="space-y-1.5">
-                <Label htmlFor="regPassword" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Security Password</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="regPassword" className="text-xs font-medium text-foreground">
+                  Password
+                </Label>
                 <div className="relative">
                   <Input
                     id="regPassword"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={`Min. ${MIN_PASSWORD_LENGTH} characters`}
-                    className="h-9 text-xs border-slate-200 pr-8 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
+                    placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                    className="pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 cursor-pointer"
                   >
-                    {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showPassword
+                      ? <EyeOff className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                      : <Eye className="size-4" strokeWidth={1.75} aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="regConfirmPassword" className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Confirm Password</Label>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="regConfirmPassword" className="text-xs font-medium text-foreground">
+                  Confirm password
+                </Label>
                 <Input
                   id="regConfirmPassword"
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="h-9 text-xs border-slate-200 focus-visible:ring-[#005A36] focus-visible:border-[#005A36]"
                 />
               </div>
             </div>
 
             {error && (
-              <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 font-medium flex items-center gap-2">
-                <span className="font-semibold">Registration Error:</span> {error}
-              </div>
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                <AlertDescription className="text-xs">{error}</AlertDescription>
+              </Alert>
             )}
 
             <Button
@@ -395,7 +425,14 @@ export function Register() {
               disabled={loading}
               className="w-full h-10 mt-2"
             >
-              {loading ? "Submitting Registration Request..." : "Submit Registration Request for Approval"}
+              {loading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Submitting registration request...</span>
+                </>
+              ) : (
+                <span>Submit registration request</span>
+              )}
             </Button>
           </form>
         </div>

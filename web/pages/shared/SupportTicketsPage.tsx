@@ -9,9 +9,9 @@ import { SupportTickets } from "@web/features/tickets/SupportTickets";
 /** The heading and the ticket form with the person's own tickets. Takes no props. */
 export function SupportTicketsPage() {
   return (
-    <div className="max-w-3xl">
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">Support Tickets</h1>
+    <div className="max-w-3xl flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-foreground">Support Tickets</h1>
         <p className="text-muted-foreground text-sm">Ask the IT Admin a question or report a problem with the system, and see the answers.</p>
       </div>
 
