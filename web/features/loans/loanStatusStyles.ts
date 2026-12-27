@@ -1,28 +1,28 @@
 /**
- * Loan status colours: one badge colour and one card accent per loan status, so every loan list colours a status the same way.
+ * Loan status colours: one badge style and one card border highlight per loan status, so every loan list colours a status the same way.
  * Layer: feature component (style table). Called by LoansPage, ResearcherMyLoans, and LabHeadLoanRequests. Calls nothing.
  * Used by: TSG Returns tab, Researcher My Loans, Lab Head Requests.
  */
 
-/** The badge colours of each loan status. The word on the badge is the server's `statusLabel`, never typed here. */
+/** The semantic badge classes of each loan status. The word on the badge is the server's `statusLabel`, never typed here. */
 const LOAN_STATUS_BADGE: Record<string, string> = {
-  PENDING_APPROVAL: "bg-amber-50 text-amber-700 border-amber-200",
-  PENDING_RELEASE: "bg-blue-50 text-blue-700 border-blue-200",
-  ON_LOAN: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  RETURN_REQUESTED: "bg-purple-50 text-purple-700 border-purple-200",
-  RETURNED: "bg-slate-50 text-slate-700 border-slate-200",
-  DECLINED: "bg-red-50 text-red-700 border-red-200",
-  CANCELLED: "bg-slate-100 text-slate-600 border-slate-300",
-  ENDED_BY_MAINTENANCE: "bg-amber-50 text-amber-700 border-amber-200",
-  ENDED_BY_LOSS: "bg-red-50 text-red-700 border-red-200",
+  PENDING_APPROVAL: "bg-warning-subtle text-warning-subtle-foreground border-warning/25",
+  PENDING_RELEASE: "bg-info-subtle text-info-subtle-foreground border-info/25",
+  ON_LOAN: "bg-success-subtle text-success-subtle-foreground border-success/25",
+  RETURN_REQUESTED: "bg-info-subtle text-info-subtle-foreground border-info/30",
+  RETURNED: "bg-muted text-muted-foreground border-border",
+  DECLINED: "bg-destructive-subtle text-destructive-subtle-foreground border-destructive/25",
+  CANCELLED: "bg-muted text-muted-foreground border-border",
+  ENDED_BY_MAINTENANCE: "bg-warning-subtle text-warning-subtle-foreground border-warning/25",
+  ENDED_BY_LOSS: "bg-destructive-subtle text-destructive-subtle-foreground border-destructive/25",
 };
 
-/** The left-border colour of a loan card for each status. A closed loan is slate. */
+/** Full-perimeter semantic border classes for a loan card. */
 const LOAN_STATUS_ACCENT: Record<string, string> = {
-  PENDING_APPROVAL: "border-l-amber-500",
-  PENDING_RELEASE: "border-l-blue-500",
-  ON_LOAN: "border-l-emerald-500",
-  RETURN_REQUESTED: "border-l-purple-500",
+  PENDING_APPROVAL: "border-warning/30",
+  PENDING_RELEASE: "border-info/30",
+  ON_LOAN: "border-success/30",
+  RETURN_REQUESTED: "border-info/40",
 };
 
 /**
@@ -32,16 +32,16 @@ const LOAN_STATUS_ACCENT: Record<string, string> = {
  * @returns colour classes; a neutral fill for a status not in the table
  */
 export function loanStatusBadgeClass(status: string): string {
-  return LOAN_STATUS_BADGE[status] ?? "bg-muted";
+  return LOAN_STATUS_BADGE[status] ?? "bg-muted text-muted-foreground border-border";
 }
 
 /**
- * Returns the left-border colour of a loan card. An overdue loan is red whatever its status.
+ * Returns the full-perimeter border styling for a loan card. An overdue loan uses the destructive tint whatever its status.
  *
  * @param status a loan status such as "ON_LOAN"
  * @param isOverdue the loan's `isOverdue` flag
  */
 export function loanCardAccentClass(status: string, isOverdue: boolean): string {
-  if (isOverdue) return "border-l-red-500";
-  return LOAN_STATUS_ACCENT[status] ?? "border-l-slate-300";
+  if (isOverdue) return "border-destructive/40 bg-destructive-subtle/20";
+  return LOAN_STATUS_ACCENT[status] ?? "border-border";
 }

@@ -5,13 +5,14 @@
  * Used by: the IT Admin's Users page.
  */
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import type { LookupLab } from "@shared/types/lookups";
 import type { User } from "@shared/types/users";
 import * as usersApi from "@web/api/users.api";
 import { LabMultiSelect } from "@web/features/labs/LabMultiSelect";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
-import { Label } from "@web/components/ui/label";
 
 /**
  * Shows every lab with a tick, the account's own labs ticked. Confirm waits while the labs are unchanged, while a
@@ -67,14 +68,19 @@ export function ChangeLabsDialog({ user, labs, onClose, onChanged }: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-1.5">
-          <Label className="text-xs font-bold">
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium leading-none text-foreground">
             Labs {user.role === "RESEARCHER" ? "(at least one)" : "(optional for this role)"}
-          </Label>
+          </p>
           <LabMultiSelect labs={labs} value={centerIds} onChange={setCenterIds} idPrefix="change-labs" disabled={submitting} />
-          {needsLab && <p className="text-[11px] text-destructive">Choose at least one lab for a Researcher.</p>}
-          {dropsHeadLab && <p className="text-[11px] text-destructive">Change the lab's Head first.</p>}
-          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
+          {needsLab && <p className="text-xs text-destructive">Choose at least one lab for a Researcher.</p>}
+          {dropsHeadLab && <p className="text-xs text-destructive">Change the lab's Head first.</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>

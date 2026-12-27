@@ -9,10 +9,11 @@ import { useSession } from "@web/state/session";
 import { useServerData } from "@web/state/serverData";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  ArrowLeft, CheckCircle, User, MapPin, Calendar, FileText, ChevronRight, Bookmark
+  AlertCircle, ArrowLeft, CheckCircle, User, MapPin, Calendar, FileText, ChevronRight, Bookmark,
 } from "lucide-react";
 import type { AssetDetail } from "@web/features/assets/AssetDetailModal";
 import * as loansApi from "@web/api/loans.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Label } from "@web/components/ui/label";
@@ -38,34 +39,34 @@ interface PipelineStep {
 
 function ApprovalPipeline({ steps }: { steps: PipelineStep[] }) {
   return (
-    <div>
-      <p className="text-[10px] font-extrabold text-muted-foreground tracking-[2px] uppercase mb-3 text-center">
-        Approval Steps
+    <div className="w-full">
+      <p className="text-xs font-medium text-muted-foreground mb-3 text-center">
+        Approval steps
       </p>
       <div className="flex items-start">
         {steps.map((step, i) => (
           <div key={step.label} className="flex items-start flex-1">
             <div className="flex flex-col items-center flex-1">
               <div className={cn(
-                "w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0",
+                "size-8 rounded-lg border-2 flex items-center justify-center text-xs font-semibold tabular-nums shrink-0",
                 step.status === "done" ? "border-primary bg-primary text-primary-foreground" :
-                  step.status === "active" ? "border-primary bg-background text-primary" :
-                    "border-border bg-muted/40 text-muted-foreground"
+                  step.status === "active" ? "border-primary bg-card text-primary" :
+                    "border-border bg-muted/40 text-muted-foreground",
               )}>
-                {step.status === "done" ? <CheckCircle size={14} /> : i + 1}
+                {step.status === "done" ? <CheckCircle className="size-4" aria-hidden="true" /> : i + 1}
               </div>
-              <div className="text-center mt-1.5 px-1">
+              <div className="text-center mt-2 px-1">
                 <p className={cn(
-                  "text-[10px] font-bold leading-tight",
-                  step.status === "pending" ? "text-muted-foreground" : "text-foreground"
+                  "text-xs font-semibold leading-tight",
+                  step.status === "pending" ? "text-muted-foreground" : "text-foreground",
                 )}>{step.label}</p>
-                <p className="text-[9px] text-muted-foreground leading-tight mt-0.5">{step.sublabel}</p>
+                <p className="text-xs text-muted-foreground leading-tight mt-1">{step.sublabel}</p>
               </div>
             </div>
             {i < steps.length - 1 && (
-              <div className="flex-shrink-0 mt-3.5 mx-0.5" style={{ width: 28 }}>
-                <div className={cn("h-0.5", step.status === "done" ? "bg-primary" : "bg-border")} />
-                <ChevronRight size={10} className={cn("mx-auto -mt-1.5", step.status === "done" ? "text-primary" : "text-muted-foreground")} />
+              <div className="shrink-0 mt-3 mx-1 w-6 flex items-center">
+                <div className={cn("h-0.5 flex-1", step.status === "done" ? "bg-primary" : "bg-border")} />
+                <ChevronRight className={cn("size-3 -ml-1", step.status === "done" ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
               </div>
             )}
           </div>
@@ -136,7 +137,7 @@ export function LoanForm({ asset, onBack, onClose }: Props) {
       syncFromDb();
       setSubmitted(true);
     } catch (err: any) {
-      console.error("❌ Loan request failed:", err);
+      console.error("Loan request failed:", err);
       setSubmitError(err.message || "Could not reach the server. Please try again.");
     } finally {
       setSubmitting(false);
@@ -148,77 +149,88 @@ export function LoanForm({ asset, onBack, onClose }: Props) {
       {submitted ? (
         <motion.div
           key="success"
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.18 }}
           className="flex flex-col items-center gap-4 py-8 text-center"
         >
-          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-            <CheckCircle size={32} className="text-primary" />
+          <div className="size-16 rounded-xl bg-secondary flex items-center justify-center">
+            <CheckCircle className="size-8 text-primary" aria-hidden="true" />
           </div>
-          <div>
-            <h3 className="font-extrabold text-foreground mb-1" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+          <div className="flex flex-col gap-1">
+            <h3 className="font-semibold text-foreground">
               Loan Request Sent
             </h3>
             <p className="text-sm text-muted-foreground">
               Your request went to the Lab Head for approval.
             </p>
           </div>
-          <div className="w-full rounded-xl bg-muted/40 border border-border p-4 text-left">
-            <p className="text-[9px] font-extrabold text-muted-foreground tracking-[2px] uppercase mb-2">Loan Reference</p>
-            <p className="text-sm font-bold text-primary font-mono">{refId}</p>
-            <p className="text-[11px] text-muted-foreground mt-1">{asset.name} → {borrower}</p>
+          <div className="w-full rounded-xl bg-muted/40 border border-border p-4 text-left flex flex-col gap-1">
+            <p className="text-xs font-medium text-muted-foreground">Loan reference</p>
+            <p className="text-sm font-semibold text-primary font-mono tabular-nums">{refId}</p>
+            <p className="text-xs text-muted-foreground">{asset.name} for {borrower}</p>
           </div>
           <ApprovalPipeline steps={pipelineSteps} />
-          <Button size="sm" onClick={onClose} className="mt-2">
+          <Button onClick={onClose} className="mt-2">
             Close
           </Button>
         </motion.div>
       ) : (
-        <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
           <div className="flex items-center gap-2 mb-4">
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/10" onClick={onBack}>
-              <ArrowLeft size={16} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-primary hover:bg-secondary"
+              onClick={onBack}
+              aria-label="Back to asset details"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
             </Button>
             <div>
-              <h3 className="font-extrabold text-foreground text-sm leading-none" style={{ fontFamily: "'Montserrat', sans-serif" }}>
+              <h3 className="font-semibold text-foreground text-base leading-none">
                 Request a Loan
               </h3>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-muted/40 p-3 mb-5 flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-              <Bookmark size={15} />
+            <div className="size-8 rounded-lg bg-secondary flex items-center justify-center text-primary shrink-0">
+              <Bookmark className="size-4" aria-hidden="true" />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-foreground line-clamp-1">{asset.name}</p>
-              <p className="text-[10px] text-muted-foreground">{asset.id} · Serial: {asset.serial || "N/A"}</p>
+            <div className="flex-1 min-w-0 flex flex-col gap-1">
+              <p className="text-sm font-semibold text-foreground line-clamp-1">{asset.name}</p>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <Badge variant="tag">{asset.id}</Badge>
+                <span className="tabular-nums">Serial: {asset.serial || "N/A"}</span>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div>
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1.5">
-                <User size={10} /> Borrower (you)
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="loan-borrower" className="text-xs font-medium text-muted-foreground">
+                <User className="size-4" aria-hidden="true" /> Borrower (you)
               </Label>
               <Input
+                id="loan-borrower"
                 value={borrower}
                 readOnly
                 aria-readonly="true"
-                className="h-9 text-xs bg-muted/40 text-muted-foreground cursor-default"
+                className="bg-muted/40 text-muted-foreground cursor-default"
               />
             </div>
 
-            <div>
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1.5">
-                <MapPin size={10} /> Research Lab Destination
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="loan-lab" className="text-xs font-medium text-muted-foreground">
+                <MapPin className="size-4" aria-hidden="true" /> Research lab destination
               </Label>
               <Select
                 value={selectedLabId !== null ? String(selectedLabId) : ""}
                 onValueChange={v => setSelectedLabId(Number(v))}
                 disabled={myLabs.length === 0}
               >
-                <SelectTrigger className="text-xs">
+                <SelectTrigger id="loan-lab">
                   <SelectValue placeholder="Select a lab" />
                 </SelectTrigger>
                 {/* z-[60]: this list opens over AssetDetailModal, whose card is at z-index 51. */}
@@ -228,62 +240,65 @@ export function LoanForm({ asset, onBack, onClose }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-              {myLabs.length === 0 && <p className="text-[10px] text-destructive mt-1">You are not in any lab yet, so you cannot request a loan.</p>}
+              {myLabs.length === 0 && <p className="text-xs text-destructive">You are not in any lab yet, so you cannot request a loan.</p>}
             </div>
 
-            <div>
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1.5">
-                <MapPin size={10} /> Room (optional)
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="loan-room" className="text-xs font-medium text-muted-foreground">
+                <MapPin className="size-4" aria-hidden="true" /> Room (optional)
               </Label>
               <Input
+                id="loan-room"
                 value={room}
                 maxLength={100}
                 onChange={e => setRoom(e.target.value)}
                 placeholder="e.g. Room 301"
-                className="h-9 text-xs"
               />
             </div>
 
-            <div>
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1.5">
-                <FileText size={10} /> Purpose / Project Details
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="loan-purpose" className="text-xs font-medium text-muted-foreground">
+                <FileText className="size-4" aria-hidden="true" /> Purpose or project details
               </Label>
               <Input
+                id="loan-purpose"
                 value={purpose}
                 onChange={e => setPurpose(e.target.value)}
                 placeholder="e.g. Thesis data collection, Deep Learning model testing"
-                className="h-9 text-xs"
               />
             </div>
 
-            <div>
-              <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1.5">
-                <Calendar size={10} /> Return By
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="loan-return-by" className="text-xs font-medium text-muted-foreground">
+                <Calendar className="size-4" aria-hidden="true" /> Return by
               </Label>
               <Input
+                id="loan-return-by"
                 type="date"
                 value={dueDate}
                 min={today}
+                aria-invalid={dueDateInPast}
                 onChange={e => setDueDate(e.target.value)}
-                className="h-9 text-xs"
               />
               {dueDateInPast && (
-                <p className="text-xs text-destructive mt-1">The return-by date cannot be in the past.</p>
+                <p className="text-xs text-destructive">The return-by date cannot be in the past.</p>
               )}
             </div>
 
-            <Separator className="my-2" />
+            <Separator />
 
             {submitError && (
-              <p className="text-xs text-destructive -mt-2">{submitError}</p>
+              <Alert variant="destructive">
+                <AlertCircle className="size-4" aria-hidden="true" />
+                <AlertDescription>{submitError}</AlertDescription>
+              </Alert>
             )}
 
             <div className="flex gap-2 justify-end">
-              <Button variant="outline" size="sm" onClick={onBack} disabled={submitting}>
+              <Button variant="outline" onClick={onBack} disabled={submitting}>
                 Cancel
               </Button>
               <Button
-                size="sm"
                 onClick={handleSubmit}
                 disabled={!canSubmit || submitting}
               >

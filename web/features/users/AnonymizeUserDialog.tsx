@@ -5,8 +5,10 @@
  * Used by: the IT Admin's Users page.
  */
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import type { User } from "@shared/types/users";
 import * as usersApi from "@web/api/users.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@web/components/ui/dialog";
 
@@ -55,19 +57,24 @@ export function AnonymizeUserDialog({ user, onClose, onAnonymized }: {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-2 py-2 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-3 py-2 text-sm text-muted-foreground">
           <p>
             This action cannot be undone. Their name will be set to "Former researcher", their email to an invalid
             address, and their ID number, photo and labs will be removed. The email and ID number are free for a new
             sign-up.
           </p>
           <p>Their loans, inspections, tickets and log entries stay, under the new name.</p>
-          {error && <p role="alert" className="text-destructive">{error}</p>}
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
         </div>
 
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={onClose} disabled={submitting}>Cancel</Button>
-          <Button variant="destructive" size="sm" onClick={anonymize} disabled={submitting}>
+          <Button variant="outline" onClick={onClose} disabled={submitting}>Cancel</Button>
+          <Button variant="destructive" onClick={anonymize} disabled={submitting}>
             {submitting ? "Anonymizing..." : "Confirm Anonymization"}
           </Button>
         </DialogFooter>

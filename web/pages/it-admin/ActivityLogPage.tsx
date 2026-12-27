@@ -5,10 +5,13 @@
  * Used by: the IT Admin.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { ACTIVITY_EVENT_LABELS, ACTIVITY_EVENT_TYPES, type ActivityEventType } from "@shared/constants/activityEvents";
 import { PAGE_TITLES } from "@shared/constants/pageTitles";
 import type { ActivityEntry } from "@shared/types/activityLog";
 import * as activityLogApi from "@web/api/activityLog.api";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
+import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
 import { Input } from "@web/components/ui/input";
@@ -105,81 +108,96 @@ export function ActivityLogPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">{PAGE_TITLES.activityLog}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-foreground">{PAGE_TITLES.activityLog}</h1>
         <p className="text-muted-foreground text-sm">Who did what and when, newest first. Nothing here can be edited.</p>
       </div>
 
-      <div className="mb-4 flex flex-col lg:flex-row lg:items-end gap-3">
-        <div className="space-y-1.5 lg:w-56">
-          <Label htmlFor="log-event" className="text-xs font-bold">Event</Label>
+      <div className="flex flex-col lg:flex-row lg:items-end gap-3">
+        <div className="flex flex-col gap-2 lg:w-56">
+          <Label htmlFor="log-event">Event</Label>
           <Select value={eventType} onValueChange={value => { setEventType(value as ActivityEventType | typeof ALL_EVENTS); setPage(1); }}>
-            <SelectTrigger id="log-event" className="h-9 text-xs">
+            <SelectTrigger id="log-event">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL_EVENTS} className="text-xs">All events</SelectItem>
+              <SelectItem value={ALL_EVENTS}>All events</SelectItem>
               {ACTIVITY_EVENT_TYPES.map(type => (
-                <SelectItem key={type} value={type} className="text-xs">{ACTIVITY_EVENT_LABELS[type]}</SelectItem>
+                <SelectItem key={type} value={type}>{ACTIVITY_EVENT_LABELS[type]}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="log-from" className="text-xs font-bold">From</Label>
-          <Input id="log-from" type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(1); }} aria-invalid={rangeError} className="h-9 text-xs" />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="log-from">From</Label>
+          <Input id="log-from" type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(1); }} aria-invalid={rangeError} />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="log-to" className="text-xs font-bold">To</Label>
-          <Input id="log-to" type="date" value={to} onChange={e => { setTo(e.target.value); setPage(1); }} aria-invalid={rangeError} className="h-9 text-xs" />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="log-to">To</Label>
+          <Input id="log-to" type="date" value={to} onChange={e => { setTo(e.target.value); setPage(1); }} aria-invalid={rangeError} />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="log-asset" className="text-xs font-bold">Asset tag</Label>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="log-asset">Asset tag</Label>
           <Input
             id="log-asset"
             value={assetTagInput}
             maxLength={ASSET_TAG_MAX_LENGTH}
             onChange={e => setAssetTagInput(e.target.value)}
             placeholder="For example TEST-0001"
-            className="h-9 text-xs"
           />
         </div>
 
-        {filtered && <Button variant="outline" size="sm" onClick={clearFilters} className="h-9">Clear filters</Button>}
+        {filtered && <Button variant="outline" onClick={clearFilters}>Clear filters</Button>}
       </div>
 
-      {rangeError && <p role="alert" className="mb-3 text-sm text-destructive">{RANGE_MESSAGE}</p>}
-      {error && !rangeError && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
+      {rangeError && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{RANGE_MESSAGE}</AlertDescription>
+        </Alert>
+      )}
+      {error && !rangeError && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
-              {["Time", "Event", "Actor", "Target", "Asset Tag", "Details"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+            <TableRow>
+              {["Time", "Event", "Actor", "Target", "Asset tag", "Details"].map(h => (
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {entries.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground text-xs">
+                <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                   {loading ? "Loading the activity log..." : "No entries match the filters."}
                 </TableCell>
               </TableRow>
             ) : (
               entries.map(entry => (
                 <TableRow key={entry.logId}>
-                  <TableCell className="text-xs whitespace-nowrap">{when(entry.createdAt)}</TableCell>
-                  <TableCell className="text-xs font-semibold">{entry.eventLabel}</TableCell>
-                  <TableCell className="text-xs">{entry.actor?.name ?? <span className="text-muted-foreground">None</span>}</TableCell>
-                  <TableCell className="text-xs">{entry.targetUser?.name ?? <span className="text-muted-foreground">None</span>}</TableCell>
-                  <TableCell className="text-xs font-mono">{entry.asset?.tag ?? <span className="text-muted-foreground">None</span>}</TableCell>
-                  <TableCell className="text-xs">{entry.details ?? <span className="text-muted-foreground">None</span>}</TableCell>
+                  <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">{when(entry.createdAt)}</TableCell>
+                  <TableCell className="font-semibold text-foreground">{entry.eventLabel}</TableCell>
+                  <TableCell>{entry.actor?.name ?? <span className="text-muted-foreground">None</span>}</TableCell>
+                  <TableCell>{entry.targetUser?.name ?? <span className="text-muted-foreground">None</span>}</TableCell>
+                  <TableCell>
+                    {entry.asset?.tag ? (
+                      <Badge variant="tag">{entry.asset.tag}</Badge>
+                    ) : (
+                      <span className="text-muted-foreground">None</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{entry.details ?? <span className="text-muted-foreground">None</span>}</TableCell>
                 </TableRow>
               ))
             )}
@@ -187,9 +205,9 @@ export function ActivityLogPage() {
         </Table>
       </Card>
 
-      <div className="mt-4 flex items-center justify-end gap-3">
+      <div className="flex items-center justify-end gap-3">
         <Button variant="outline" size="sm" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-        <span className="text-xs text-muted-foreground">Page {page} of {pageCount}</span>
+        <span className="text-xs text-muted-foreground tabular-nums">Page {page} of {pageCount}</span>
         <Button variant="outline" size="sm" disabled={loading || page >= pageCount} onClick={() => setPage(page + 1)}>Next</Button>
       </div>
     </div>

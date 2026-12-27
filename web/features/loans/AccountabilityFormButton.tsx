@@ -16,10 +16,9 @@ export function AccountabilityFormButton({ loanId }: { loanId: number }) {
     <Button
       size="sm"
       variant="outline"
-      className="text-xs gap-1.5"
       onClick={() => window.open(`/loans/${loanId}/accountability-form`, "_blank")}
     >
-      <FileText size={13} />
+      <FileText className="size-4" aria-hidden="true" />
       Accountability Form
     </Button>
   );

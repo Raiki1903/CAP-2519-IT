@@ -6,13 +6,14 @@
  * Used by: the IT Admin.
  */
 import { useEffect, useState } from "react";
-import { PAGE_TITLES } from "@shared/constants/pageTitles";
+import { AlertCircle } from "lucide-react";
 import { USER_TYPE_LABELS } from "@shared/constants/signUp";
 import type { User } from "@shared/types/users";
 import { usePendingSignUps } from "@web/state/pendingSignUps";
 import { useFormLookups } from "@web/features/lookups/useLookups";
 import { ApproveSignUpDialog } from "@web/features/users/ApproveSignUpDialog";
 import { RejectSignUpDialog } from "@web/features/users/RejectSignUpDialog";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Badge } from "@web/components/ui/badge";
 import { Button } from "@web/components/ui/button";
 import { Card } from "@web/components/ui/card";
@@ -40,21 +41,31 @@ export function ApprovalsPage() {
   };
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-foreground mb-1">{PAGE_TITLES.administration}</h1>
-        <p className="text-muted-foreground text-sm">Approvals: review each sign-up, then give it a role and labs or reject it.</p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-foreground">Approvals</h1>
+        <p className="text-muted-foreground text-sm">Review each sign-up, then give it a role and labs or decline it.</p>
       </div>
 
-      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
-      {lookupsFailed && <p role="alert" className="mb-3 text-sm text-red-600">Could not load the labs. Reload the page.</p>}
+      {error && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      {lookupsFailed && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>Could not load the labs. Reload the page.</AlertDescription>
+        </Alert>
+      )}
 
       <Card className="overflow-hidden p-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/30">
-              {["Name", "Email", "ID Number", "User Type", "Requested Labs", "Action"].map(h => (
-                <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>
+            <TableRow>
+              {["Name", "Email", "ID number", "User type", "Requested labs", "Action"].map(h => (
+                <TableHead key={h}>{h}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -68,21 +79,21 @@ export function ApprovalsPage() {
             ) : (
               users.map(user => (
                 <TableRow key={user.userId}>
-                  <TableCell className="text-xs font-semibold">{user.firstName} {user.lastName}</TableCell>
-                  <TableCell className="text-xs">{user.email}</TableCell>
-                  <TableCell className="text-xs font-mono">{user.idNumber}</TableCell>
-                  <TableCell className="text-xs">{USER_TYPE_LABELS[user.userType]}</TableCell>
-                  <TableCell className="text-xs">
+                  <TableCell className="font-semibold text-foreground">{user.firstName} {user.lastName}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                  <TableCell className="font-mono tabular-nums">{user.idNumber}</TableCell>
+                  <TableCell>{USER_TYPE_LABELS[user.userType]}</TableCell>
+                  <TableCell>
                     <div className="flex flex-wrap gap-1">
                       {user.labs.length === 0
                         ? <span className="text-muted-foreground">None</span>
-                        : user.labs.map(lab => <Badge key={lab.centerId} variant="outline" className="text-[10px]">{lab.code}</Badge>)}
+                        : user.labs.map(lab => <Badge key={lab.centerId} variant="outline">{lab.code}</Badge>)}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
                       <Button size="sm" onClick={() => setApproving(user)} disabled={!lookups}>Approve</Button>
-                      <Button size="sm" variant="outline" onClick={() => setRejecting(user)}>Reject</Button>
+                      <Button size="sm" variant="outline" onClick={() => setRejecting(user)}>Decline</Button>
                     </div>
                   </TableCell>
                 </TableRow>

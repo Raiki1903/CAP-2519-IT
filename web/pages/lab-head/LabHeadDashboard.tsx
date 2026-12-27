@@ -1,32 +1,31 @@
 /**
  * Lab Head screen: Requests, Lab Inventory, and Analytics, one tab at a time.
  * Layer: page. Called by app/routes.tsx at /lab-head/* (the tab comes from the URL).
- * Calls: api/assets.api.ts, api/loans.api.ts, features/assets/AssetDetailModal.tsx, features/assets/assetSearch.ts,
- * features/analytics/labHead/LabHeadAnalyticsView.tsx, state/serverData.tsx (the loan list and repairs).
+ * Calls: api/assets.api.ts, features/assets/AssetDetailModal.tsx, features/assets/assetSearch.ts,
+ * features/analytics/labHead/LabHeadAnalyticsView.tsx, features/loans/LabHeadLoanRequests.tsx, state/serverData.tsx.
  * Used by: Lab Head (loan decisions, the lab inventory report).
  */
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "@web/state/session";
 import { useServerData } from "@web/state/serverData";
-import { AlertTriangle, Search, Package, MapPin, Calendar, LayoutGrid, Table2, Printer, Download, CheckCircle, XCircle } from "lucide-react";
+import { AlertCircle, Search, LayoutGrid, Table2, Printer, Download } from "lucide-react";
 import { AssetImagePlaceholder } from "@web/features/assets/AssetImagePlaceholder";
 import { AssetDetailModal, type AssetDetail } from "@web/features/assets/AssetDetailModal";
 import { assetStatusLabel } from "@web/features/assets/assetBadges";
 import { ASSET_SEARCH_PLACEHOLDER, matchesAssetSearch } from "@web/features/assets/assetSearch";
 import { LabHeadAnalyticsView } from "@web/features/analytics/labHead/LabHeadAnalyticsView";
 import { LabHeadLoanRequests } from "@web/features/loans/LabHeadLoanRequests";
-import * as loansApi from "@web/api/loans.api";
 import * as assetsApi from "@web/api/assets.api";
 import { labMatches } from "@web/features/labs/labMatches";
+import { Alert, AlertDescription } from "@web/components/ui/alert";
 import { Button } from "@web/components/ui/button";
 import { Input } from "@web/components/ui/input";
 import { Badge } from "@web/components/ui/badge";
 import { Card, CardContent } from "@web/components/ui/card";
+import { Skeleton } from "@web/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@web/components/ui/table";
 import { cn } from "@web/components/ui/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@web/components/ui/dialog";
-
-const MINT = "#10B981";
 
 /** The average health score of the assets TSG has scored, as "NN", or "None yet" when none has a score. */
 function averageHealthScore(list: { healthScore?: number | null }[]): string {
@@ -34,122 +33,39 @@ function averageHealthScore(list: { healthScore?: number | null }[]): string {
   return scores.length === 0 ? "None yet" : String(Math.round(scores.reduce((acc, s) => acc + s, 0) / scores.length));
 }
 
-const statusClass: Record<string, string> = {
-  AVAILABLE: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  ON_LOAN: "bg-blue-50   text-blue-700   border-blue-200",
-  MAINTENANCE: "bg-amber-50  text-amber-700  border-amber-200",
-  PENDING_RETIREMENT: "bg-orange-50 text-orange-700 border-orange-200",
-  RETIRED: "bg-red-50    text-red-700    border-red-200",
-  MISSING: "bg-slate-100 text-slate-700  border-slate-300",
-};
-
-const txnBadgeClass: Record<string, string> = {
-  Pending: "bg-amber-50  text-amber-700  border-amber-200",
-  Approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  // Approved by the Head, waiting for TSG to hand the asset over; and approved with the borrower asking to return it.
-  "Pending release": "bg-emerald-50 text-emerald-700 border-emerald-200",
-  "Return requested": "bg-blue-50   text-blue-700   border-blue-200",
-  // A loan whose asset came back: the server closes it when the return is finalized. (issue #99)
-  Returned: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Declined: "bg-red-50    text-red-700    border-red-200",
-};
-
-const severityClass: Record<string, string> = {
-  Low: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Medium: "bg-amber-50  text-amber-700  border-amber-200",
-  High: "bg-red-50    text-red-700    border-red-200",
-  Critical: "bg-red-900   text-red-200    border-red-700",
-};
+function statusBadgeVariant(status: string): "success" | "info" | "warning" | "destructive" | "outline" {
+  switch (status) {
+    case "AVAILABLE":
+      return "success";
+    case "ON_LOAN":
+      return "info";
+    case "MAINTENANCE":
+    case "PENDING_RETIREMENT":
+      return "warning";
+    case "RETIRED":
+      return "destructive";
+    default:
+      return "outline";
+  }
+}
 
 // Keys are the Prisma enum member names of `asset_inspections.condition` (underscore
 // form), not the space-separated strings stored in the database; see the @map values
 // in schema.prisma.
 const CONDITION_TEXT_CLASS: Record<string, string> = {
-  PERFECT: "text-emerald-700",
-  OPERATIONAL: "text-blue-700",
-  MINOR_DRIFT: "text-amber-700",
-  DEGRADED: "text-orange-700",
-  CRITICAL_DEFECT: "text-red-700",
+  PERFECT: "text-success-subtle-foreground",
+  OPERATIONAL: "text-info-subtle-foreground",
+  MINOR_DRIFT: "text-warning-subtle-foreground",
+  DEGRADED: "text-warning-subtle-foreground",
+  CRITICAL_DEFECT: "text-destructive-subtle-foreground",
 };
-const CONDITION_DOT_CLASS: Record<string, string> = {
-  PERFECT: "bg-emerald-400",
-  OPERATIONAL: "bg-blue-400",
-  MINOR_DRIFT: "bg-amber-400",
-  DEGRADED: "bg-orange-400",
-  CRITICAL_DEFECT: "bg-red-500",
-};
-function ConditionState({ value }: { value?: string }) {
+
+function ConditionLabel({ value }: { value?: string }) {
   const cond = value || "PERFECT";
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs font-bold", CONDITION_TEXT_CLASS[cond] ?? "text-muted-foreground")}>
-      <span className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", CONDITION_DOT_CLASS[cond] ?? "bg-muted-foreground")} />
+    <span className={cn("text-xs font-medium", CONDITION_TEXT_CLASS[cond] ?? "text-muted-foreground")}>
       {cond.replace(/_/g, " ")}
     </span>
-  );
-}
-
-function VisualTimeline({ status: shownStatus }: { status: string }) {
-  // A returned loan went through every step, so its timeline is drawn as an approved one.
-  const status = shownStatus === "Returned" ? "Approved" : shownStatus;
-  // The Head's approval is done once the loan waits for release, is out, or is coming back; the hand-over is done only
-  // from On Loan on ("Approved" is the word for On Loan).
-  const approvedByHead = status === "Approved" || status === "Pending release" || status === "Return requested";
-  const handedOver = status === "Approved" || status === "Return requested";
-  const steps = [
-    { label: "Initiated", completed: true, active: false, failed: false },
-    {
-      label: status === "Declined" ? "Declined" : "Pending Approval",
-      completed: approvedByHead,
-      active: status === "Pending",
-      failed: status === "Declined"
-    },
-    {
-      label: "Handed Over",
-      completed: handedOver,
-      active: status === "Pending release",
-      failed: status === "Declined"
-    }
-  ];
-
-  return (
-    <div className="flex items-center gap-2 mt-4 px-2 py-3 bg-muted/30 rounded-lg max-w-xl">
-      {steps.map((step, idx) => {
-        const isLast = idx === steps.length - 1;
-        let nodeColor = "bg-muted text-muted-foreground border-muted-foreground/20";
-        if (step.completed) {
-          nodeColor = "bg-emerald-500 text-white border-emerald-500";
-        } else if (step.active) {
-          nodeColor = "bg-amber-500 text-white border-amber-500 animate-pulse";
-        } else if (step.failed) {
-          nodeColor = "bg-red-500 text-white border-red-500";
-        }
-
-        let lineColor = "bg-muted";
-        if (idx === 0 && (approvedByHead || status === "Pending")) {
-          lineColor = "bg-emerald-500";
-        } else if (idx === 0 && status === "Declined") {
-          lineColor = "bg-red-500";
-        } else if (idx === 1 && approvedByHead) {
-          lineColor = "bg-emerald-500";
-        } else if (idx === 1 && status === "Declined") {
-          lineColor = "bg-red-300";
-        }
-
-        return (
-          <div key={idx} className="flex flex-1 items-center min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className={cn("w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border flex-shrink-0", nodeColor)}>
-                {step.completed ? "✓" : step.failed ? "✗" : idx + 1}
-              </div>
-              <span className={cn("text-[11px] font-semibold whitespace-nowrap truncate", step.completed ? "text-emerald-700" : step.active ? "text-amber-700 font-bold" : step.failed ? "text-red-700" : "text-muted-foreground")}>
-                {step.label}
-              </span>
-            </div>
-            {!isLast && <div className={cn("h-0.5 flex-1 mx-3 min-w-[15px]", lineColor)} />}
-          </div>
-        );
-      })}
-    </div>
   );
 }
 
@@ -171,8 +87,7 @@ interface LoanRequest {
 
 /**
  * Shows one Lab Head tab, scoped to the Lab Head's own branch.
- * - custody: the branch's loan requests, with approve and decline (a decline asks for the reason)
- *   (the shared loan list, reloaded through reloadLoans, and loansApi.approveLoan and declineLoan).
+ * - custody: the branch's loan requests, with approve and decline (a decline asks for the reason).
  * - inventory: the branch's assets, decommissioned assets, repairs, custody trail, and a printable inventory report.
  * - health: the Lab Head analytics view for the branch.
  *
@@ -186,7 +101,7 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
   const [selectedAsset, setSelectedAsset] = useState<AssetDetail | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
 
-  // ── Live registry data (via /api/assets) ─────────────
+  // Live registry data (via /api/assets).
   // Fetched again whenever a tab opens, so it shows changes made since the shared list
   // last reloaded. The shared list is used until the first answer arrives.
   const [dbAssets, setDbAssets] = useState<any[]>([]);
@@ -239,59 +154,12 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
     description: eq.description,
   });
 
-  // ── Loan / Borrow Requests (asset_loans) ──────────────────────────────────
-  const [loansLoading, setLoansLoading] = useState(false);
-  const [loanError, setLoanError] = useState<string | null>(null);
-
-  // The shared loan list, so a decision in the bell shows here and one made here leaves the bell. (issue #57)
-  const fetchLoanRequests = useCallback(async () => {
-    setLoansLoading(true);
-    setLoanError(null);
-    try {
-      const data = await reloadLoans();
-      if (!data.success) {
-        setLoanError(data.error || "Failed to load loan requests.");
-      }
-    } catch (err: any) {
-      setLoanError(err.message || "Failed to load loan requests.");
-    } finally {
-      setLoansLoading(false);
-    }
-  }, [reloadLoans]);
-
-  const [loanActionId, setLoanActionId] = useState<number | null>(null);
-
-  // The loan whose Decline box is open, and the reason written in it. The server refuses a decline with no reason.
-  const [decliningLoanId, setDecliningLoanId] = useState<number | null>(null);
-  const [declineRemarks, setDeclineRemarks] = useState("");
-
-  const decideLoan = async (loanId: number, decision: "approve" | "decline") => {
-    setLoanActionId(loanId);
-    setLoanError(null);
-    try {
-      const data = decision === "approve"
-        ? await loansApi.approveLoan(loanId)
-        : await loansApi.declineLoan(loanId, declineRemarks);
-      if (!data.success) {
-        setLoanError(data.error || `Failed to ${decision} loan.`);
-        return;
-      }
-      setDecliningLoanId(null);
-      setDeclineRemarks("");
-      await fetchLoanRequests();
-    } catch (err: any) {
-      setLoanError(err.message || `Failed to ${decision} loan.`);
-    } finally {
-      setLoanActionId(null);
-    }
-  };
-
   // One load of each list per tab: every tab change mounts this screen again (RootLayout keys the page
-  // by its URL). The two loaders never change, so this runs once per tab. (issue #92)
+  // by its URL). The loaders never change, so this runs once per tab. (issue #92)
   useEffect(() => {
     fetchDbAssets();
-    fetchLoanRequests();
-  }, [activeTab, fetchDbAssets, fetchLoanRequests]);
+    reloadLoans();
+  }, [activeTab, fetchDbAssets, reloadLoans]);
 
   const handlePrintAudit = () => {
     const docElement = document.getElementById("audit-document");
@@ -305,62 +173,57 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
         <head>
           <title>Inventory Report - ${userLab}</title>
           <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
             body {
-              font-family: 'Inter', sans-serif;
-              color: #111827;
+              font-family: 'Source Sans 3', system-ui, sans-serif;
+              color: #111814;
               padding: 40px;
               margin: 0;
               background: #ffffff;
             }
-            .border { border: 1px solid #e5e7eb; }
+            h2, h3 {
+              font-family: 'Lexend', system-ui, sans-serif;
+            }
+            .border { border: 1px solid #dce3df; }
+            .border-border { border-color: #dce3df; }
+            .border-primary { border-color: #005a36; }
             .rounded-xl { border-radius: 12px; }
             .p-6 { padding: 24px; }
-            .bg-white { background-color: #ffffff; }
-            .text-black { color: #000000; }
-            .space-y-6 > * + * { margin-top: 24px; }
+            .bg-white, .bg-card { background-color: #ffffff; }
+            .text-black, .text-foreground { color: #111814; }
             .flex { display: flex; }
+            .flex-col { flex-direction: column; }
+            .gap-6 { gap: 24px; }
             .justify-between { justify-content: space-between; }
             .items-start { align-items: flex-start; }
             .items-end { align-items: flex-end; }
-            .border-b-2 { border-bottom-width: 2px; }
-            .border-emerald-800 { border-color: #064e3b; }
+            .border-b-2 { border-bottom-width: 2px; border-bottom-style: solid; }
             .pb-4 { padding-bottom: 16px; }
-            .font-bold { font-weight: 700; }
+            .pb-2 { padding-bottom: 8px; }
+            .mb-3 { margin-bottom: 12px; }
             .font-semibold { font-weight: 600; }
             .font-medium { font-weight: 500; }
-            .uppercase { text-transform: uppercase; }
-            .tracking-wide { letter-spacing: 0.025em; }
-            .tracking-widest { letter-spacing: 0.1em; }
-            .text-emerald-800 { color: #065f46; }
-            .text-emerald-900 { color: #064e3b; }
-            .text-emerald-950 { color: #022c22; }
-            .text-gray-500 { color: #6b7280; }
-            .text-gray-400 { color: #9ca3af; }
+            .text-primary { color: #005a36; }
+            .text-muted-foreground { color: #4b5751; }
+            .text-destructive { color: #dc2626; }
+            .text-right { text-align: right; }
             .text-xs { font-size: 12px; }
             .text-sm { font-size: 14px; }
             .text-lg { font-size: 18px; }
             .text-xl { font-size: 20px; }
+            .tabular-nums { font-variant-numeric: tabular-nums; }
             .grid { display: grid; }
-            .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .grid-cols-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .gap-3 { gap: 12px; }
-            .bg-emerald-50\\/50 { background-color: rgba(236, 253, 245, 0.5); }
+            .bg-secondary\\/50 { background-color: rgba(236, 253, 245, 0.5); }
             .p-4 { padding: 16px; }
-            .border-emerald-100 { border-color: #d1fae5; }
             .text-center { text-align: center; }
-            .mt-0.5 { margin-top: 2px; }
             .mt-1 { margin-top: 4px; }
-            .mt-2 { margin-top: 8px; }
-            .mt-8 { margin-top: 32px; }
-            .border-b { border-bottom: 1px solid #e5e7eb; }
-            .pb-1.5 { padding-bottom: 6px; }
-            .mb-2.5 { margin-bottom: 10px; }
+            .border-b { border-bottom: 1px solid #dce3df; }
             .overflow-x-auto { overflow-x: auto; }
             .min-w-full { width: 100%; }
-            .text-\\[11px\\] { font-size: 11px; }
-            .text-\\[10px\\] { font-size: 10px; }
-            .text-\\[9px\\] { font-size: 9px; }
-            .bg-emerald-50\\/30 { background-color: rgba(236, 253, 245, 0.3); }
+            .max-w-48 { max-width: 192px; }
+            .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             table {
               width: 100%;
               border-collapse: collapse;
@@ -368,36 +231,30 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
             th, td {
               padding: 8px 12px;
               text-align: left;
-              border-bottom: 1px solid #f3f4f6;
+              border-bottom: 1px solid #eef1ef;
             }
             th {
-              font-weight: 700;
+              font-weight: 600;
+              color: #4b5751;
             }
             .font-mono { font-family: monospace; }
-            .italic { font-style: italic; }
-            .border-t { border-top: 1px solid #e5e7eb; }
-            .border-emerald-200 { border-color: #a7f3d0; }
+            .border-t { border-top: 1px solid #dce3df; }
             .pt-6 { padding-top: 24px; }
-            .h-10 { height: 40px; }
-            .w-40 { width: 160px; }
-            
+
             @media print {
               body {
                 padding: 0;
               }
-              .border {
+              .border, .border-border {
                 border-color: #000000 !important;
               }
               th, td {
                 border-bottom-color: #000000 !important;
               }
-              .border-emerald-800 {
+              .border-primary {
                 border-color: #000000 !important;
               }
-              .border-emerald-200 {
-                border-color: #000000 !important;
-              }
-              .bg-emerald-50\\/50, .bg-emerald-50\\/30 {
+              .bg-secondary\\/50 {
                 background-color: transparent !important;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
@@ -449,82 +306,134 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
     return <LabHeadAnalyticsView lab={userLab} />;
   }
 
-  // ── Lab Inventory ──────────────────────────────────────────────────────
+  // Lab Inventory
   const filtered = branchInventory.filter(eq => matchesAssetSearch(eq, search));
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-foreground mb-1">Lab Inventory: {userLab}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-foreground">Lab Inventory: {userLab}</h1>
           <p className="text-muted-foreground text-sm">Only your lab's assets are shown.</p>
-          {loadingDbAssets && (
-            <p className="text-xs text-muted-foreground mt-1">Loading registry data…</p>
-          )}
-          {!loadingDbAssets && dbAssetsError && (
-            <p className="text-xs text-amber-700 mt-1">{dbAssetsError} Showing the last list loaded.</p>
-          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button className="gap-1.5 text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-bold h-8" onClick={() => setShowAuditModal(true)}>
-            <Download size={13} />Inventory Report
+          <Button size="sm" onClick={() => setShowAuditModal(true)}>
+            <Download className="size-4" aria-hidden="true" />
+            Inventory Report
           </Button>
           <div className="flex rounded-lg overflow-hidden border border-border">
-            <Button variant={viewMode === "gallery" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("gallery")} className="rounded-none text-xs gap-1.5"><LayoutGrid size={13} />Gallery</Button>
-            <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="rounded-none text-xs gap-1.5"><Table2 size={13} />Table</Button>
+            <Button variant={viewMode === "gallery" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("gallery")} className="rounded-none">
+              <LayoutGrid className="size-4" aria-hidden="true" />
+              Gallery
+            </Button>
+            <Button variant={viewMode === "table" ? "default" : "ghost"} size="sm" onClick={() => setViewMode("table")} className="rounded-none">
+              <Table2 className="size-4" aria-hidden="true" />
+              Table
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="relative mb-4">
-        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={ASSET_SEARCH_PLACEHOLDER} className="pl-8" />
+      {!loadingDbAssets && dbAssetsError && (
+        <Alert variant="warning">
+          <AlertCircle className="size-4" aria-hidden="true" />
+          <AlertDescription>{dbAssetsError} Showing the last list loaded.</AlertDescription>
+        </Alert>
+      )}
+
+      <div className="relative">
+        <Search className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true" />
+        <Input
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder={ASSET_SEARCH_PLACEHOLDER}
+          aria-label="Search lab assets"
+          className="pl-9"
+        />
       </div>
 
-      {viewMode === "gallery" && (
-        <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))" }}>
-          {filtered.map(eq => (
-            <Card key={eq.id} className={cn("overflow-hidden p-0 gap-0 transition-all cursor-pointer", eq.status === "RETIRED" ? "opacity-60 grayscale bg-muted/20 border-dashed border-muted-foreground/30 shadow-none hover:opacity-75" : "hover:shadow-md")} onClick={() => setSelectedAsset(openAsset(eq))}>
-              <div className="relative">
-                <AssetImagePlaceholder category={eq.category} aspectRatio="4/3" imageUrl={eq.image || (eq as any).image_url} />
-                <Badge className={cn("absolute top-2 right-2 text-[9px]", statusClass[eq.status] ?? statusClass["AVAILABLE"])}>{assetStatusLabel(eq.status)}</Badge>
-                <div className="absolute bottom-0 left-0 right-0 h-1 bg-border">
-                  <div className={cn("h-full w-full", CONDITION_DOT_CLASS[eq.assetCondition] ?? "bg-emerald-400")} />
-                </div>
-              </div>
-              <CardContent className="px-3.5 py-3">
-                <p className="text-[10px] font-bold text-primary mb-1">{eq.id}</p>
-                <p className="text-sm font-bold text-foreground leading-snug mb-2">{eq.name}</p>
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>{eq.custodian || "None"}</span>
-                  <ConditionState value={eq.assetCondition} />
-                </div>
-                <p className="text-[10px] text-muted-foreground mt-1">{eq.category} · {eq.location}</p>
+      {loadingDbAssets && displayedAssets.length === 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3, 4, 5, 6].map(n => (
+            <Card key={n} className="overflow-hidden p-0 gap-0 min-w-0">
+              <Skeleton className="w-full aspect-[4/3] rounded-none" />
+              <CardContent className="p-4 flex flex-col gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-32" />
               </CardContent>
             </Card>
           ))}
         </div>
-      )}
-
-      {viewMode === "table" && (
+      ) : filtered.length === 0 ? (
+        <Card className="text-center p-8 text-sm text-muted-foreground">
+          No lab assets match your search.
+        </Card>
+      ) : viewMode === "gallery" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map(eq => (
+            <button
+              key={eq.id}
+              type="button"
+              onClick={() => setSelectedAsset(openAsset(eq))}
+              className="text-left min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+            >
+              <Card className={cn("overflow-hidden p-0 gap-0 h-full transition-colors duration-150", eq.status === "RETIRED" ? "opacity-60 grayscale bg-muted/20 border-dashed border-muted-foreground/30 shadow-none hover:opacity-75" : "hover:border-primary/40")}>
+                <div className="relative">
+                  <AssetImagePlaceholder category={eq.category} aspectRatio="4/3" imageUrl={eq.image || (eq as any).image_url} />
+                  <Badge variant={statusBadgeVariant(eq.status)} className="absolute top-2 right-2">
+                    {assetStatusLabel(eq.status)}
+                  </Badge>
+                </div>
+                <CardContent className="p-4 flex flex-col gap-2">
+                  <Badge variant="tag">{eq.id}</Badge>
+                  <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">{eq.name}</p>
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <span className="truncate">{eq.custodian || "None"}</span>
+                    <ConditionLabel value={eq.assetCondition} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span>{eq.category}</span>
+                    <span>{eq.location}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </button>
+          ))}
+        </div>
+      ) : (
         <Card className="overflow-hidden p-0">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/30">
-                {["", "Asset ID", "Name", "Category", "Availability", "Custodian", "Location", "Condition", "Funding"].map(h => <TableHead key={h} className="text-[10px] font-bold tracking-wider">{h}</TableHead>)}
+              <TableRow>
+                {["", "Asset ID", "Name", "Category", "Availability", "Custodian", "Location", "Condition", "Funding"].map(h => (
+                  <TableHead key={h}>{h}</TableHead>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.map(eq => (
-                <TableRow key={eq.id} className={cn("cursor-pointer transition-colors", eq.status === "RETIRED" ? "opacity-50 grayscale bg-muted/10 hover:bg-muted/20" : "")} onClick={() => setSelectedAsset(openAsset(eq))}>
+                <TableRow
+                  key={eq.id}
+                  tabIndex={0}
+                  role="button"
+                  onKeyDown={e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedAsset(openAsset(eq));
+                    }
+                  }}
+                  className={cn("cursor-pointer focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]", eq.status === "RETIRED" ? "opacity-50 grayscale bg-muted/10 hover:bg-muted/20" : "")}
+                  onClick={() => setSelectedAsset(openAsset(eq))}
+                >
                   <TableCell><div className="w-10 h-7 rounded overflow-hidden"><AssetImagePlaceholder category={eq.category} aspectRatio="4/3" imageUrl={eq.image || (eq as any).image_url} /></div></TableCell>
-                  <TableCell className="font-bold text-primary text-xs">{eq.id}</TableCell>
-                  <TableCell className="text-xs font-semibold text-foreground">{eq.name}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{eq.category}</TableCell>
-                  <TableCell><Badge className={cn("text-[10px]", statusClass[eq.status] ?? statusClass["AVAILABLE"])}>{assetStatusLabel(eq.status)}</Badge></TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{eq.custodian || "None"}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{eq.currentLocation || eq.location}</TableCell>
-                  <TableCell><ConditionState value={eq.assetCondition} /></TableCell>
-                  <TableCell><Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">{eq.funding}</Badge></TableCell>
+                  <TableCell><Badge variant="tag">{eq.id}</Badge></TableCell>
+                  <TableCell className="font-semibold text-foreground">{eq.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{eq.category}</TableCell>
+                  <TableCell><Badge variant={statusBadgeVariant(eq.status)}>{assetStatusLabel(eq.status)}</Badge></TableCell>
+                  <TableCell className="text-muted-foreground">{eq.custodian || "None"}</TableCell>
+                  <TableCell className="text-muted-foreground">{eq.currentLocation || eq.location}</TableCell>
+                  <TableCell><ConditionLabel value={eq.assetCondition} /></TableCell>
+                  <TableCell><Badge variant="info">{eq.funding}</Badge></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -537,65 +446,65 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
       {/* Inventory Report Dialog */}
       <Dialog open={showAuditModal} onOpenChange={setShowAuditModal}>
         <DialogContent className="max-w-none sm:max-w-[98vw] w-[98vw] max-h-[96vh] h-[95vh] flex flex-col p-6 gap-4 overflow-hidden print:max-h-none print:p-0">
-          <DialogHeader className="print:hidden flex-shrink-0">
-            <DialogTitle className="text-sm font-bold text-foreground">Lab Inventory Report</DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">Preview and print the inventory report for {userLab}.</DialogDescription>
+          <DialogHeader className="print:hidden shrink-0">
+            <DialogTitle>Lab Inventory Report</DialogTitle>
+            <DialogDescription>Preview and print the inventory report for {userLab}.</DialogDescription>
           </DialogHeader>
 
           {/* Inventory Report Content */}
-          <div id="audit-document" className="flex-1 overflow-y-auto border rounded-xl p-6 bg-white text-black font-sans leading-relaxed space-y-6">
+          <div id="audit-document" className="flex-1 overflow-y-auto border border-border rounded-xl p-6 bg-card text-foreground font-sans leading-relaxed flex flex-col gap-6">
             {/* Header */}
-            <div className="flex justify-between items-start border-b-2 border-emerald-800 pb-4">
+            <div className="flex justify-between items-start border-b-2 border-primary pb-4">
               <div>
-                <h2 className="text-xl font-bold uppercase tracking-wide text-emerald-800 font-sans">DLSU AdRIC Research Laboratory</h2>
-                <p className="text-xs text-gray-500 mt-0.5 font-sans">De La Salle University · {userLab}</p>
+                <h2 className="text-xl font-semibold text-primary font-sans">DLSU AdRIC Research Laboratory</h2>
+                <p className="text-xs text-muted-foreground mt-1 font-sans">De La Salle University, {userLab}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs font-bold text-emerald-800 uppercase tracking-widest font-sans">INVENTORY REPORT</p>
-                <p className="text-[11px] text-gray-500 mt-0.5 font-sans">Date Generated: {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
-                <p className="text-[11px] text-gray-500 font-semibold font-sans">Generated by: {currentUser ? `${currentUser.firstName} ${currentUser.lastName}, ` : ""}Lab Head</p>
+                <p className="text-xs font-semibold text-primary font-sans">Inventory Report</p>
+                <p className="text-xs text-muted-foreground mt-1 font-sans tabular-nums">Date generated: {new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
+                <p className="text-xs text-muted-foreground font-medium font-sans">Generated by: {currentUser ? `${currentUser.firstName} ${currentUser.lastName}, ` : ""}Lab Head</p>
               </div>
             </div>
 
             {/* Summary Statistics */}
-            <div className="grid grid-cols-4 gap-3 bg-emerald-50/50 p-4 border border-emerald-100 rounded-xl print:grid-cols-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-secondary/50 p-4 border border-border rounded-xl print:grid-cols-3">
               {[
-                { label: "Assets in Service", val: branchInventory.length },
-                { label: "Repair Tickets", val: branchRepairs.length },
-                { label: "Average Health Score", val: averageHealthScore(branchInventory) }
+                { label: "Assets in service", val: branchInventory.length },
+                { label: "Repair tickets", val: branchRepairs.length },
+                { label: "Average health score", val: averageHealthScore(branchInventory) },
               ].map(({ label, val }) => (
                 <div key={label} className="text-center">
-                  <p className="text-lg font-bold text-emerald-950 font-sans">{val}</p>
-                  <p className="text-[9px] text-emerald-800/80 font-bold uppercase tracking-wider mt-0.5 font-sans">{label}</p>
+                  <p className="text-lg font-semibold tabular-nums text-foreground font-sans">{val}</p>
+                  <p className="text-xs text-muted-foreground font-medium mt-1 font-sans">{label}</p>
                 </div>
               ))}
             </div>
 
             {/* Section 1: Active Asset Inventory */}
             <div>
-              <h3 className="text-xs font-extrabold text-emerald-900 border-b pb-1.5 mb-2.5 uppercase tracking-widest font-sans">I. Assets</h3>
+              <h3 className="text-sm font-semibold text-primary border-b border-border pb-2 mb-3 font-sans">I. Assets</h3>
               <div className="overflow-x-auto">
-                <Table className="min-w-full text-[11px]">
+                <Table className="min-w-full text-xs">
                   <TableHeader>
-                    <TableRow className="bg-emerald-50/30">
-                      {["Asset ID", "Name", "Serial Number", "Manufacturer", "Category", "Funding", "Condition", "Current Location", "Availability", "Custodian"].map(h => (
-                        <TableHead key={h} className="text-[10px] font-bold text-emerald-900">{h}</TableHead>
+                    <TableRow>
+                      {["Asset ID", "Name", "Serial number", "Manufacturer", "Category", "Funding", "Condition", "Current location", "Availability", "Custodian"].map(h => (
+                        <TableHead key={h}>{h}</TableHead>
                       ))}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {branchInventory.map(a => (
                       <TableRow key={a.id}>
-                        <TableCell className="font-bold text-emerald-800">{a.id}</TableCell>
+                        <TableCell className="font-semibold font-mono tabular-nums text-primary">{a.id}</TableCell>
                         <TableCell className="font-semibold">{a.name}</TableCell>
-                        <TableCell className="font-mono">{a.serial}</TableCell>
+                        <TableCell className="font-mono tabular-nums">{a.serial}</TableCell>
                         <TableCell>{a.manufacturer}</TableCell>
                         <TableCell>{a.category}</TableCell>
                         <TableCell>{a.funding}</TableCell>
-                        <TableCell className="font-bold">{(a.assetCondition || "PERFECT").replace(/_/g, " ")}</TableCell>
+                        <TableCell className="font-medium">{(a.assetCondition || "PERFECT").replace(/_/g, " ")}</TableCell>
                         <TableCell>{a.currentLocation || a.location}</TableCell>
                         <TableCell>{assetStatusLabel(a.status)}</TableCell>
-                        <TableCell className="font-medium text-emerald-950">{a.custodian || "None"}</TableCell>
+                        <TableCell className="font-medium text-foreground">{a.custodian || "None"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -603,15 +512,15 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
               </div>
             </div>
 
-            {/* Section 2: loans */}
+            {/* Section 2: Loans */}
             <div>
-              <h3 className="text-xs font-extrabold text-emerald-900 border-b pb-1.5 mb-2.5 uppercase tracking-widest font-sans">II. Loans</h3>
+              <h3 className="text-sm font-semibold text-primary border-b border-border pb-2 mb-3 font-sans">II. Loans</h3>
               <div className="overflow-x-auto">
-                <Table className="min-w-full text-[11px]">
+                <Table className="min-w-full text-xs">
                   <TableHeader>
-                    <TableRow className="bg-emerald-50/30">
-                      {["Request ID", "Type", "Asset Name", "From Custodian", "To Custodian", "Destination Lab", "Date", "Status"].map(h => (
-                        <TableHead key={h} className="text-[10px] font-bold text-emerald-900">{h}</TableHead>
+                    <TableRow>
+                      {["Request ID", "Type", "Asset name", "From custodian", "To custodian", "Destination lab", "Date", "Status"].map(h => (
+                        <TableHead key={h}>{h}</TableHead>
                       ))}
                     </TableRow>
                   </TableHeader>
@@ -635,20 +544,20 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
 
                       if (custodyTrail.length === 0) {
                         return (
-                          <TableRow><TableCell colSpan={8} className="text-center text-gray-400 py-4 font-sans">No loans for {userLab}.</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-4 font-sans">No loans for {userLab}.</TableCell></TableRow>
                         );
                       }
 
                       return custodyTrail.map(entry => (
                         <TableRow key={entry.id}>
-                          <TableCell className="font-bold text-emerald-800">{entry.id}</TableCell>
+                          <TableCell className="font-semibold font-mono tabular-nums text-primary">{entry.id}</TableCell>
                           <TableCell>{entry.type}</TableCell>
                           <TableCell className="font-semibold">{entry.asset} ({entry.assetId})</TableCell>
                           <TableCell>{entry.from}</TableCell>
                           <TableCell>{entry.to}</TableCell>
-                          <TableCell>{entry.destinationLab || "—"}</TableCell>
-                          <TableCell>{entry.date}</TableCell>
-                          <TableCell className="font-bold">{entry.status}</TableCell>
+                          <TableCell>{entry.destinationLab || "-"}</TableCell>
+                          <TableCell className="tabular-nums">{entry.date}</TableCell>
+                          <TableCell className="font-medium">{entry.status}</TableCell>
                         </TableRow>
                       ));
                     })()}
@@ -659,28 +568,28 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
 
             {/* Section 3: Repair & Maintenance Operations History */}
             <div>
-              <h3 className="text-xs font-extrabold text-emerald-900 border-b pb-1.5 mb-2.5 uppercase tracking-widest font-sans">III. Repairs</h3>
+              <h3 className="text-sm font-semibold text-primary border-b border-border pb-2 mb-3 font-sans">III. Repairs</h3>
               <div className="overflow-x-auto">
-                <Table className="min-w-full text-[11px]">
+                <Table className="min-w-full text-xs">
                   <TableHeader>
-                    <TableRow className="bg-emerald-50/30">
-                      {["Ticket ID", "Asset ID", "Asset Name", "Issue Description", "Reported At", "Issue Type", "Status"].map(h => (
-                        <TableHead key={h} className="text-[10px] font-bold text-emerald-900">{h}</TableHead>
+                    <TableRow>
+                      {["Ticket ID", "Asset ID", "Asset name", "Issue description", "Reported at", "Issue type", "Status"].map(h => (
+                        <TableHead key={h}>{h}</TableHead>
                       ))}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {branchRepairs.length === 0 ? (
-                      <TableRow><TableCell colSpan={7} className="text-center text-gray-400 py-4 font-sans">No repair tickets for {userLab}.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-4 font-sans">No repair tickets for {userLab}.</TableCell></TableRow>
                     ) : (
                       branchRepairs.map(r => (
                         <TableRow key={r.maintenanceId}>
-                          <TableCell className="font-bold text-emerald-800">MNT-{r.maintenanceId}</TableCell>
-                          <TableCell className="font-mono">{r.asset.tag}</TableCell>
+                          <TableCell className="font-semibold font-mono tabular-nums text-primary">MNT-{r.maintenanceId}</TableCell>
+                          <TableCell className="font-mono tabular-nums">{r.asset.tag}</TableCell>
                           <TableCell className="font-semibold">{r.asset.name}</TableCell>
-                          <TableCell className="italic max-w-[200px] truncate" title={r.issueDescription}>"{r.issueDescription}"</TableCell>
-                          <TableCell>{new Date(r.reportedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</TableCell>
-                          <TableCell className="font-bold">{r.issueType?.name ?? r.typeLabel}</TableCell>
+                          <TableCell className="max-w-48 truncate" title={r.issueDescription}>"{r.issueDescription}"</TableCell>
+                          <TableCell className="tabular-nums">{new Date(r.reportedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</TableCell>
+                          <TableCell className="font-medium">{r.issueType?.name ?? r.typeLabel}</TableCell>
                           <TableCell className="font-medium">{r.statusLabel}</TableCell>
                         </TableRow>
                       ))
@@ -692,32 +601,32 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
 
             {/* Section 4: Retired Assets Archive */}
             <div>
-              <h3 className="text-xs font-extrabold text-emerald-900 border-b pb-1.5 mb-2.5 uppercase tracking-widest font-sans">IV. Retired Assets</h3>
+              <h3 className="text-sm font-semibold text-primary border-b border-border pb-2 mb-3 font-sans">IV. Retired Assets</h3>
               <div className="overflow-x-auto">
-                <Table className="min-w-full text-[11px]">
+                <Table className="min-w-full text-xs">
                   <TableHeader>
-                    <TableRow className="bg-emerald-50/30">
-                      {["Asset ID", "Retirement ID", "Asset Name", "Retirement Date", "Last Custodian", "Reason", "Pathway", "Retired By"].map(h => (
-                        <TableHead key={h} className="text-[10px] font-bold text-emerald-900">{h}</TableHead>
+                    <TableRow>
+                      {["Asset ID", "Retirement ID", "Asset name", "Retirement date", "Last custodian", "Reason", "Pathway", "Retired by"].map(h => (
+                        <TableHead key={h}>{h}</TableHead>
                       ))}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {decommissionedAssets.length === 0 ? (
-                      <TableRow><TableCell colSpan={8} className="text-center text-gray-400 py-4 font-sans">No retired assets for {userLab}.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-4 font-sans">No retired assets for {userLab}.</TableCell></TableRow>
                     ) : (
                       decommissionedAssets.map(a => (
                         <TableRow key={a.id}>
-                          <TableCell className="font-bold text-red-800">{a.id}</TableCell>
-                          <TableCell className="font-bold text-emerald-800">{a.disposalId || a.id.replace("EQ", "RET")}</TableCell>
+                          <TableCell className="font-semibold font-mono tabular-nums text-destructive">{a.id}</TableCell>
+                          <TableCell className="font-semibold font-mono tabular-nums text-primary">{a.disposalId || a.id.replace("EQ", "RET")}</TableCell>
                           <TableCell className="font-semibold">{a.name}</TableCell>
-                          <TableCell>{a.disposalDetails?.decommissionDate || "—"}</TableCell>
-                          <TableCell>{a.disposalDetails?.lastCustodian || "—"}</TableCell>
-                          <TableCell className="italic max-w-[200px] truncate" title={a.disposalDetails?.breakdownReasons}>
-                            "{a.disposalDetails?.breakdownReasons || "—"}"
+                          <TableCell className="tabular-nums">{a.disposalDetails?.decommissionDate || "-"}</TableCell>
+                          <TableCell>{a.disposalDetails?.lastCustodian || "-"}</TableCell>
+                          <TableCell className="max-w-48 truncate" title={a.disposalDetails?.breakdownReasons}>
+                            {a.disposalDetails?.breakdownReasons ? `"${a.disposalDetails.breakdownReasons}"` : "-"}
                           </TableCell>
-                          <TableCell>{a.disposalDetails?.disposalPathway || "—"}</TableCell>
-                          <TableCell className="font-semibold text-emerald-950">{a.disposalDetails?.decommissionedBy || "—"}</TableCell>
+                          <TableCell>{a.disposalDetails?.disposalPathway || "-"}</TableCell>
+                          <TableCell className="font-medium text-foreground">{a.disposalDetails?.decommissionedBy || "-"}</TableCell>
                         </TableRow>
                       ))
                     )}
@@ -727,10 +636,11 @@ export function LabHeadDashboard({ activeTab }: { activeTab: string }) {
             </div>
           </div>
 
-          <DialogFooter className="print:hidden flex-shrink-0 pt-2 border-t border-border">
+          <DialogFooter className="print:hidden shrink-0 pt-2 border-t border-border">
             <Button variant="outline" onClick={() => setShowAuditModal(false)}>Close</Button>
-            <Button className="bg-emerald-800 hover:bg-emerald-900 text-white font-bold gap-1.5" onClick={handlePrintAudit}>
-              <Printer size={13} />Print Report
+            <Button onClick={handlePrintAudit}>
+              <Printer className="size-4" aria-hidden="true" />
+              Print Report
             </Button>
           </DialogFooter>
         </DialogContent>
